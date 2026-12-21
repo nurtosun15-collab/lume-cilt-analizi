@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply text-slate-800 antialiased;
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 700px at 8% -8%, #fbe8ea 0%, transparent 55%),
+      radial-gradient(900px 650px at 100% 0%, #efe3f1 0%, transparent 50%),
+      radial-gradient(800px 600px at 50% 115%, #faf3e6 0%, transparent 55%),
+      linear-gradient(180deg, #fffafb 0%, #fdf6f7 100%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    @apply bg-blush-200 text-blush-900;
+  }
+}
+
+@layer components {
+  /* Cam (glassmorphism) yüzey — tüm kartların temeli. */
+  .glass {
+    @apply border border-white/60 bg-white/70 backdrop-blur-xl;
+    box-shadow: 0 10px 40px -12px rgba(80, 30, 50, 0.18),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.7);
+  }
+  .glass-soft {
+    @apply border border-white/50 bg-white/55 backdrop-blur-md;
+  }
+
+  /* Marka gradyan metin. */
+  .text-gradient {
+    @apply bg-gradient-brand bg-clip-text text-transparent;
+    background-size: 180% 180%;
+    @apply animate-gradient-shift;
+  }
+
+  /* Parıltılı (shine) buton — gradient + üzerinden geçen ışık. */
+  .btn-shine {
+    @apply relative overflow-hidden bg-gradient-brand text-white;
+    background-size: 180% 180%;
+  }
+  .btn-shine::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0 bg-shimmer;
+    transform: translateX(-120%);
+  }
+  .btn-shine:hover::after {
+    @apply animate-shimmer;
+  }
+
+  /* Hover'da hafif kalkış. */
+  .lift {
+    @apply transition-all duration-300 ease-out;
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 30px 80px -24px rgba(141, 79, 151, 0.5);
+  }
+}
+
+@layer utilities {
+  /* Kademeli (staggered) giriş gecikmeleri. */
+  .delay-0 { animation-delay: 0ms; }
+  .delay-75 { animation-delay: 75ms; }
+  .delay-150 { animation-delay: 150ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
+  .delay-500 { animation-delay: 500ms; }
+  .delay-700 { animation-delay: 700ms; }
+}
+
+/* İnce, temalı kaydırma çubuğu. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #eda7b1, #c79ecd);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #d05568, #8d4f97);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Hareket azaltma tercihine saygı. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

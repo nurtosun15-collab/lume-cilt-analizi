@@ -1,0 +1,888 @@
+[
+  {
+    "id": "maybelline-vivid-rebel-red",
+    "marka": "Maybelline",
+    "isim": "Color Sensational Vivid Matte Liquid",
+    "kategori": "ruj",
+    "renk_adi": "Rebel Red",
+    "hex": "#B7233B",
+    "finish": "mat",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d0b6855d9b603a00f776de498c971b88_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Canlı, cesur renk. Kadifemsi mat finish ve uzun ömürlü formül.",
+    "icerik_ozeti": "Hyalüronik asit, Bal nektarı"
+  },
+  {
+    "id": "maybelline-vivid-fuchsia-ecstasy",
+    "marka": "Maybelline",
+    "isim": "Color Sensational Vivid Matte Liquid",
+    "kategori": "ruj",
+    "renk_adi": "Fuchsia Ecstasy",
+    "hex": "#B12156",
+    "finish": "mat",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d0b6855d9b603a00f776de498c971b88_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Çarpıcı fuşya ton. Soğuk undertone'a sahip ciltler için ideal.",
+    "icerik_ozeti": "Hyalüronik asit, Bal nektarı"
+  },
+  {
+    "id": "maybelline-rebel-bloom-rose-rush",
+    "marka": "Maybelline",
+    "isim": "Color Sensational Rebel Bloom",
+    "kategori": "ruj",
+    "renk_adi": "Rose Rush",
+    "hex": "#BD2629",
+    "finish": "kremsi",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/fb9e6485500135d94163577da4c3579b_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Canlı pastel tonlar, süper doygun pigmentler ve bal nektarı.",
+    "icerik_ozeti": "Bal nektarı, E vitamini, Nem içerikleri"
+  },
+  {
+    "id": "maybelline-buffs-maple-kiss",
+    "marka": "Maybelline",
+    "isim": "Color Sensational The Buffs",
+    "kategori": "ruj",
+    "renk_adi": "Maple Kiss",
+    "hex": "#A95D50",
+    "finish": "kremsi",
+    "undertone_uyum": [
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/27afa69db661563a1d6135bb5f6079dd_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Derin nudo-kahve ton. Sıcak undertone'lu orta-koyu ciltler için mükemmel.",
+    "icerik_ozeti": "Bal nektarı, Kaolin, Doğal pigmentler"
+  },
+  {
+    "id": "loreal-pure-reds-liya",
+    "marka": "L'Oreal Paris",
+    "isim": "Colour Riche Collection Exclusive Pure Reds",
+    "kategori": "ruj",
+    "renk_adi": "Liya's Red",
+    "hex": "#C90E32",
+    "finish": "mat",
+    "undertone_uyum": [
+      "nötr",
+      "soğuk"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/5d0df885cb5721b74b32f64884736ce4_ra,w158,h184_pa,w158,h184.jpg",
+    "aciklama": "Ünlü isimlerden ilham alan 6 özel mat kırmızı ton. Kadifemsi formül, Jojoba yağı.",
+    "icerik_ozeti": "Jojoba yağı, Yumuşak yoğun kadife formül"
+  },
+  {
+    "id": "loreal-pure-reds-eva",
+    "marka": "L'Oreal Paris",
+    "isim": "Colour Riche Collection Exclusive Pure Reds",
+    "kategori": "ruj",
+    "renk_adi": "Eva's Red",
+    "hex": "#8E1305",
+    "finish": "mat",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/5d0df885cb5721b74b32f64884736ce4_ra,w158,h184_pa,w158,h184.jpg",
+    "aciklama": "Derin koyu kırmızı. Sıcak ve nötr undertone'lu koyu ciltlere mükemmel yakışır.",
+    "icerik_ozeti": "Jojoba yağı, Yumuşak yoğun kadife formül"
+  },
+  {
+    "id": "loreal-infallible-cherry-noir",
+    "marka": "L'Oreal Paris",
+    "isim": "Infallible Lipstick",
+    "kategori": "ruj",
+    "renk_adi": "Cherry Noir",
+    "hex": "#692628",
+    "finish": "mat",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/8768b6e9ad0890545f5f261980727caa_ra,w158,h184_pa,w158,h184.jpg",
+    "aciklama": "24 saate kadar kalıcı. Hyalüronik jel ile dolu renk ve nem bir arada.",
+    "icerik_ozeti": "Hyalüronik jel, 24 saat triple-action formül"
+  },
+  {
+    "id": "nyx-luv-out-loud-passionate",
+    "marka": "NYX Professional Makeup",
+    "isim": "Luv Out Loud Liquid Lipstick",
+    "kategori": "ruj",
+    "renk_adi": "Passionate",
+    "hex": "#773950",
+    "finish": "mat",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw063995a2/ProductImages/2017/Lips/Luv_Out_Loud_Liquid_Lipstick/luvoutloudliquidlipstick_main.jpg?sw=390&sh=390&sm=fit",
+    "aciklama": "Kadifemsi mat 6 renkten biri. Güzelliğin gerçek ifadesi için tasarlandı.",
+    "icerik_ozeti": "Vitamin E, Hafif mat formül"
+  },
+  {
+    "id": "nyx-simply-red-candy-apple",
+    "marka": "NYX Professional Makeup",
+    "isim": "Simply Red Lip Cream",
+    "kategori": "ruj",
+    "renk_adi": "Candy Apple",
+    "hex": "#E62E50",
+    "finish": "kremsi saten",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw4879365d/ProductImages/Lips/Simply_Red_Lip_Cream/simplyredlipcream_main.jpg?sw=390&sh=390&sm=fit",
+    "aciklama": "Klasik kırmızı koleksiyonundan canlı renk. Kremsi, nemlendirici formül.",
+    "icerik_ozeti": "Nemlendirici formül, Saten bitiş"
+  },
+  {
+    "id": "nyx-simply-nude-disrobed",
+    "marka": "NYX Professional Makeup",
+    "isim": "Simply Nude Lip Cream",
+    "kategori": "ruj",
+    "renk_adi": "Disrobed",
+    "hex": "#ED9B8F",
+    "finish": "saten mat",
+    "undertone_uyum": [
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw6790cad4/ProductImages/Lips/Simply_Nude_Lip_Cream/simplynudlipcream_main.jpg?sw=390&sh=390&sm=fit",
+    "aciklama": "Sıcak nudo tonlar koleksiyonundan. Kadifemsi, nemlendirici krem formül.",
+    "icerik_ozeti": "Nemlendirici formül, Saten mat bitiş"
+  },
+  {
+    "id": "maybelline-fit-me-stick-classic-ivory",
+    "marka": "Maybelline",
+    "isim": "Fit Me Shine-Free Foundation Stick",
+    "kategori": "fondoten",
+    "renk_adi": "Classic Ivory",
+    "hex": "#FFD9B9",
+    "finish": "mat",
+    "undertone_uyum": [
+      "nötr",
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d04e7c2ed65dabe1dca4eed9aa268e95_ra,w158,h184_pa,w158,h184.png",
+    "kapsama": "orta-tam",
+    "aciklama": "Jel stick fondöten. Anlık mat ve kusursuz görünüm, parlamasızlaştırıcı çekirdek.",
+    "icerik_ozeti": "Parlamasızlaştırıcı bileşenler, Jel formül"
+  },
+  {
+    "id": "maybelline-fit-me-stick-natural-beige",
+    "marka": "Maybelline",
+    "isim": "Fit Me Shine-Free Foundation Stick",
+    "kategori": "fondoten",
+    "renk_adi": "Natural Beige",
+    "hex": "#FACFA8",
+    "finish": "mat",
+    "undertone_uyum": [
+      "nötr",
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d04e7c2ed65dabe1dca4eed9aa268e95_ra,w158,h184_pa,w158,h184.png",
+    "kapsama": "orta-tam",
+    "aciklama": "Orta ten için jel stick fondöten. Seyahatte pratik, mat finish.",
+    "icerik_ozeti": "Parlamasızlaştırıcı bileşenler, Jel formül"
+  },
+  {
+    "id": "maybelline-dream-velvet-ivory",
+    "marka": "Maybelline",
+    "isim": "Dream Velvet Foundation",
+    "kategori": "fondoten",
+    "renk_adi": "Ivory",
+    "hex": "#F6D2BC",
+    "finish": "kadife mat",
+    "undertone_uyum": [
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/24517c6c81c92eda31cd32b6327c1298_ra,w158,h184_pa,w158,h184.png",
+    "kapsama": "orta",
+    "aciklama": "Jel-whipped formül. 12 saat nem, yumuşak kadife mat sonuç.",
+    "icerik_ozeti": "Nemlendirici jel-whipped formül, 12 saat hidrasyon"
+  },
+  {
+    "id": "maybelline-dream-velvet-honey-beige",
+    "marka": "Maybelline",
+    "isim": "Dream Velvet Foundation",
+    "kategori": "fondoten",
+    "renk_adi": "Honey Beige",
+    "hex": "#E4A890",
+    "finish": "kadife mat",
+    "undertone_uyum": [
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/24517c6c81c92eda31cd32b6327c1298_ra,w158,h184_pa,w158,h184.png",
+    "kapsama": "orta",
+    "aciklama": "Sıcak bal rengi ton. Orta ten için 12 saat nem ve kadife mat.",
+    "icerik_ozeti": "Nemlendirici jel-whipped formül, 12 saat hidrasyon"
+  },
+  {
+    "id": "maybelline-dream-matte-classic-ivory",
+    "marka": "Maybelline",
+    "isim": "Dream Matte Mousse Foundation",
+    "kategori": "fondoten",
+    "renk_adi": "Classic Ivory",
+    "hex": "#f3d7b3",
+    "finish": "kadife mat",
+    "undertone_uyum": [
+      "nötr",
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/029889b345c76a70e8bb978b73ed1a87_ra,w158,h184_pa,w158,h184.png",
+    "kapsama": "orta-tam",
+    "aciklama": "Hava-yumuşak mousse formül. %100 kadife mat kompleksiyon, normal-yağlı ciltler için.",
+    "icerik_ozeti": "Mousse formül, mat kompleksiyon teknolojisi"
+  },
+  {
+    "id": "loreal-lumi-cushion-buff-beige",
+    "marka": "L'Oreal Paris",
+    "isim": "True Match Lumi Cushion Foundation",
+    "kategori": "fondoten",
+    "renk_adi": "Buff Beige",
+    "hex": "#D09A7A",
+    "finish": "parlak/ışıltılı",
+    "undertone_uyum": [
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/0350aac08c86bccd97c2a5ca26b15ae9_ra,w158,h184_pa,w158,h184.jpg",
+    "kapsama": "hafif-orta",
+    "aciklama": "Cushion fondöten devrimi. Tek bir dokunuşta taze, ışıltılı parlaklık.",
+    "icerik_ozeti": "Cushion teknolojisi, ışıltı formülü"
+  },
+  {
+    "id": "loreal-lumi-healthy-nude-beige",
+    "marka": "L'Oreal Paris",
+    "isim": "True Match Lumi Healthy Luminous Foundation",
+    "kategori": "fondoten",
+    "renk_adi": "Nude Beige",
+    "hex": "#f0d1b2",
+    "finish": "ışıltılı",
+    "undertone_uyum": [
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/7d8276b94863d7cff212d0161b5c632e_ra,w158,h184_pa,w158,h184.jpeg",
+    "kapsama": "hafif-orta",
+    "aciklama": "%40 saf su içeriği ile gün boyu hidrasyon. SPF 20 koruma, ışıltılı finish.",
+    "icerik_ozeti": "%40 saf su, SPF 20, ışıl ışıl formül"
+  },
+  {
+    "id": "loreal-visible-lift-blur-light-ivory",
+    "marka": "L'Oreal Paris",
+    "isim": "Visible Lift Blur Foundation",
+    "kategori": "fondoten",
+    "renk_adi": "Light Ivory",
+    "hex": "#F9D4B6",
+    "finish": "bulanık/saten",
+    "undertone_uyum": [
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/c207687e567547445338321ae28c9b96_ra,w158,h184_pa,w158,h184.jpeg",
+    "kapsama": "orta",
+    "aciklama": "Opti-Blur teknolojisi ile kırışıklık ve düzensizlikleri gizler. Yastık dokulu.",
+    "icerik_ozeti": "Opti-Blur teknolojisi, yumuşak yastık dokusu"
+  },
+  {
+    "id": "maybelline-fit-me-blush-medium-coral",
+    "marka": "Maybelline",
+    "isim": "Fit Me Blush",
+    "kategori": "allik",
+    "renk_adi": "Medium Coral",
+    "hex": "#FC9D8F",
+    "finish": "mat pudra",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/53d5f825461117c0d96946e1029510b0_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Hafif pigmentler kolayca karışır. Doğal, solmayan yanak rengi.",
+    "icerik_ozeti": "Hafif pudra pigmentleri, mat finish"
+  },
+  {
+    "id": "maybelline-fit-me-blush-light-rose",
+    "marka": "Maybelline",
+    "isim": "Fit Me Blush",
+    "kategori": "allik",
+    "renk_adi": "Light Rose",
+    "hex": "#FFAAAF",
+    "finish": "mat pudra",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/53d5f825461117c0d96946e1029510b0_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Açık pembe gül tonu. Soğuk-nötr ciltlere doğal parlaklık katar.",
+    "icerik_ozeti": "Hafif pudra pigmentleri, mat finish"
+  },
+  {
+    "id": "maybelline-dream-bouncy-fresh-pink",
+    "marka": "Maybelline",
+    "isim": "Dream Bouncy Blush",
+    "kategori": "allik",
+    "renk_adi": "Fresh Pink",
+    "hex": "#ecc3d5",
+    "finish": "krem-pudra",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/51eacb9efebbaee39399e65ffe3d9416_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Silikon elastomer formül. Pudra kadar hafif, krem gibi cilde yerleşir.",
+    "icerik_ozeti": "Silikon elastomer teknolojisi, krem-pudra füzyonu"
+  },
+  {
+    "id": "maybelline-dream-bouncy-peach-satin",
+    "marka": "Maybelline",
+    "isim": "Dream Bouncy Blush",
+    "kategori": "allik",
+    "renk_adi": "Peach Satin",
+    "hex": "#ecbaba",
+    "finish": "krem-pudra",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/51eacb9efebbaee39399e65ffe3d9416_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Saten şeftali tonu. Sıcak undertone'lu ciltlerde güneşten bronzlaşmış görünüm.",
+    "icerik_ozeti": "Silikon elastomer teknolojisi, krem-pudra füzyonu"
+  },
+  {
+    "id": "nyx-rouge-cream-tickled",
+    "marka": "NYX Professional Makeup",
+    "isim": "Rouge Cream Blush",
+    "kategori": "allik",
+    "renk_adi": "Tickled",
+    "hex": "#EC6E71",
+    "finish": "krem",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw91979480/ProductImages/Face/Rouge_Cream_Blush/rougecreamblush_main.jpg?sw=390&sh=390&sm=fit",
+    "aciklama": "Kadifemsi mineral krem allık. Işıltılı renk geçişi, cilde şeffaf renk bırakır.",
+    "icerik_ozeti": "Mineral formül, şeer renk geçişi"
+  },
+  {
+    "id": "nyx-rouge-cream-boho-chic",
+    "marka": "NYX Professional Makeup",
+    "isim": "Rouge Cream Blush",
+    "kategori": "allik",
+    "renk_adi": "Boho Chic",
+    "hex": "#E4878F",
+    "finish": "krem",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw91979480/ProductImages/Face/Rouge_Cream_Blush/rougecreamblush_main.jpg?sw=390&sh=390&sm=fit",
+    "aciklama": "Soğuk pembe ton. Mineral krem formül ile şeer, ışıltılı yanak rengi.",
+    "icerik_ozeti": "Mineral formül, şeer renk geçişi"
+  },
+  {
+    "id": "nyx-baked-blush-ladylike",
+    "marka": "NYX Professional Makeup",
+    "isim": "Baked Blush",
+    "kategori": "allik",
+    "renk_adi": "Ladylike",
+    "hex": "#FAD1CD",
+    "finish": "pırıltılı",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dwfdfb0cd6/ProductImages/Face/Baked_Blush/800897824181_bakedblush_fullonfemme_main.jpg?sw=390&sh=390&sm=fit",
+    "aciklama": "Fırınlanmış lüks formül. Pigment dolu, doğal parlaklık için tasarlandı.",
+    "icerik_ozeti": "Fırınlanmış lüks formül, yüksek pigment"
+  },
+  {
+    "id": "maybelline-electric-pink",
+    "marka": "Maybelline",
+    "isim": "Color Sensational Vivid Matte Liquid",
+    "kategori": "ruj",
+    "renk_adi": "Electric Pink",
+    "hex": "#D81E5B",
+    "finish": "mat",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d0b6855d9b603a00f776de498c971b88_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Elektrik gibi canlı pembe. Soğuk undertone'lara çarpıcı kontrast.",
+    "icerik_ozeti": "Hyalüronik asit, Bal nektarı"
+  },
+  {
+    "id": "maybelline-nude-thrill",
+    "marka": "Maybelline",
+    "isim": "Color Sensational Vivid Matte Liquid",
+    "kategori": "ruj",
+    "renk_adi": "Nude Thrill",
+    "hex": "#C97B6B",
+    "finish": "mat",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d0b6855d9b603a00f776de498c971b88_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Sıcak nude-kahve ton. Günlük, doğal mat görünüm.",
+    "icerik_ozeti": "Hyalüronik asit, Bal nektarı"
+  },
+  {
+    "id": "maybelline-coral-burst",
+    "marka": "Maybelline",
+    "isim": "Color Sensational Rebel Bloom",
+    "kategori": "ruj",
+    "renk_adi": "Coral Burst",
+    "hex": "#E5573B",
+    "finish": "kremsi",
+    "undertone_uyum": [
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/fb9e6485500135d94163577da4c3579b_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Şeftali-mercan tonu. Sıcak ciltlerde taze bir görünüm.",
+    "icerik_ozeti": "Bal nektarı, E vitamini, Nem içerikleri"
+  },
+  {
+    "id": "loreal-blakes-red",
+    "marka": "L'Oreal Paris",
+    "isim": "Colour Riche Collection Exclusive Pure Reds",
+    "kategori": "ruj",
+    "renk_adi": "Blake's Red",
+    "hex": "#B11226",
+    "finish": "mat",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/5d0df885cb5721b74b32f64884736ce4_ra,w158,h184_pa,w158,h184.jpg",
+    "aciklama": "Mavi alt tonlu klasik kırmızı. Dişleri daha beyaz gösterir.",
+    "icerik_ozeti": "E vitamini, Argan yağı"
+  },
+  {
+    "id": "loreal-always-toasted",
+    "marka": "L'Oreal Paris",
+    "isim": "Infallible Lipstick",
+    "kategori": "ruj",
+    "renk_adi": "Always Toasted",
+    "hex": "#8A4B3B",
+    "finish": "mat",
+    "undertone_uyum": [
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/8768b6e9ad0890545f5f261980727caa_ra,w158,h184_pa,w158,h184.jpg",
+    "aciklama": "Kavrulmuş kahve-nude. Uzun ömürlü, transfer etmeyen mat formül.",
+    "icerik_ozeti": "E vitamini, Nemlendirici kompleks"
+  },
+  {
+    "id": "nyx-empowered",
+    "marka": "NYX Professional Makeup",
+    "isim": "Luv Out Loud Liquid Lipstick",
+    "kategori": "ruj",
+    "renk_adi": "Empowered",
+    "hex": "#9B2D4F",
+    "finish": "mat",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw063995a2/ProductImages/2017/Lips/Luv_Out_Loud_Liquid_Lipstick/luvoutloudliquidlipstick_main.jpg?sw=390&sh=390&sm=fit",
+    "aciklama": "Koyu berry tonu. Tek katta tam kapatıcı, mat bitiş.",
+    "icerik_ozeti": "E vitamini"
+  },
+  {
+    "id": "nyx-exposed",
+    "marka": "NYX Professional Makeup",
+    "isim": "Simply Nude Lip Cream",
+    "kategori": "ruj",
+    "renk_adi": "Exposed",
+    "hex": "#D98C7A",
+    "finish": "saten mat",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw6790cad4/ProductImages/Lips/Simply_Nude_Lip_Cream/simplynudlipcream_main.jpg?sw=390&sh=390&sm=fit",
+    "aciklama": "Yumuşak nude saten. Doğal dudak rengini güzelleştirir.",
+    "icerik_ozeti": "Nemlendirici içerikler"
+  },
+  {
+    "id": "maybelline-buff-beige",
+    "marka": "Maybelline",
+    "isim": "Fit Me Shine-Free Foundation Stick",
+    "kategori": "fondoten",
+    "renk_adi": "Buff Beige",
+    "hex": "#EEC09A",
+    "finish": "mat",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d04e7c2ed65dabe1dca4eed9aa268e95_ra,w158,h184_pa,w158,h184.png",
+    "kapsama": "orta-tam",
+    "aciklama": "Açık-orta bej. Parlamayı kontrol eden mat bitiş.",
+    "icerik_ozeti": "Kaolin kil"
+  },
+  {
+    "id": "maybelline-sun-beige",
+    "marka": "Maybelline",
+    "isim": "Fit Me Shine-Free Foundation Stick",
+    "kategori": "fondoten",
+    "renk_adi": "Sun Beige",
+    "hex": "#D8A271",
+    "finish": "mat",
+    "undertone_uyum": [
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d04e7c2ed65dabe1dca4eed9aa268e95_ra,w158,h184_pa,w158,h184.png",
+    "kapsama": "orta-tam",
+    "aciklama": "Sıcak orta ton. Gözenekleri ve parlamayı dengeler.",
+    "icerik_ozeti": "Kaolin kil"
+  },
+  {
+    "id": "maybelline-pure-beige",
+    "marka": "Maybelline",
+    "isim": "Dream Velvet Foundation",
+    "kategori": "fondoten",
+    "renk_adi": "Pure Beige",
+    "hex": "#EBC0A4",
+    "finish": "kadife mat",
+    "undertone_uyum": [
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/24517c6c81c92eda31cd32b6327c1298_ra,w158,h184_pa,w158,h184.png",
+    "kapsama": "orta",
+    "aciklama": "Kadifemsi orta-açık ton. Nemlendirici his bırakan mat bitiş.",
+    "icerik_ozeti": "Su bazlı nemlendirici"
+  },
+  {
+    "id": "maybelline-caramel",
+    "marka": "Maybelline",
+    "isim": "Dream Velvet Foundation",
+    "kategori": "fondoten",
+    "renk_adi": "Caramel",
+    "hex": "#C68A66",
+    "finish": "kadife mat",
+    "undertone_uyum": [
+      "sıcak"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/24517c6c81c92eda31cd32b6327c1298_ra,w158,h184_pa,w158,h184.png",
+    "kapsama": "orta",
+    "aciklama": "Karamel orta-koyu ton. Doğal kadife görünüm.",
+    "icerik_ozeti": "Su bazlı nemlendirici"
+  },
+  {
+    "id": "loreal-natural-beige",
+    "marka": "L'Oreal Paris",
+    "isim": "True Match Lumi Cushion Foundation",
+    "kategori": "fondoten",
+    "renk_adi": "Natural Beige",
+    "hex": "#E0B48F",
+    "finish": "parlak/ışıltılı",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/0350aac08c86bccd97c2a5ca26b15ae9_ra,w158,h184_pa,w158,h184.jpg",
+    "kapsama": "hafif-orta",
+    "aciklama": "Işıltılı orta ton. Cilde nemli, sağlıklı bir parlaklık verir.",
+    "icerik_ozeti": "SPF, Nemlendirici"
+  },
+  {
+    "id": "loreal-nude-beige",
+    "marka": "L'Oreal Paris",
+    "isim": "Visible Lift Blur Foundation",
+    "kategori": "fondoten",
+    "renk_adi": "Nude Beige",
+    "hex": "#ECC4A2",
+    "finish": "bulanık/saten",
+    "undertone_uyum": [
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/c207687e567547445338321ae28c9b96_ra,w158,h184_pa,w158,h184.jpeg",
+    "kapsama": "orta",
+    "aciklama": "Gözenek görünümünü bulanıklaştıran saten bitiş.",
+    "icerik_ozeti": "Optik bulanıklaştırıcı pigmentler"
+  },
+  {
+    "id": "maybelline-deep-wine",
+    "marka": "Maybelline",
+    "isim": "Fit Me Blush",
+    "kategori": "allik",
+    "renk_adi": "Deep Wine",
+    "hex": "#C04A5B",
+    "finish": "mat pudra",
+    "undertone_uyum": [
+      "soğuk"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/53d5f825461117c0d96946e1029510b0_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Koyu şarap tonu. Soğuk ciltlerde belirgin, mat etki.",
+    "icerik_ozeti": "Hafif pudra formül"
+  },
+  {
+    "id": "maybelline-nude-blush",
+    "marka": "Maybelline",
+    "isim": "Fit Me Blush",
+    "kategori": "allik",
+    "renk_adi": "Nude",
+    "hex": "#E8A48C",
+    "finish": "mat pudra",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/53d5f825461117c0d96946e1029510b0_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Doğal nude-şeftali. Günlük, fark edilir ama abartısız.",
+    "icerik_ozeti": "Hafif pudra formül"
+  },
+  {
+    "id": "maybelline-hot-tamale",
+    "marka": "Maybelline",
+    "isim": "Dream Bouncy Blush",
+    "kategori": "allik",
+    "renk_adi": "Hot Tamale",
+    "hex": "#E67A8E",
+    "finish": "krem-pudra",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal",
+      "karma"
+    ],
+    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/51eacb9efebbaee39399e65ffe3d9416_ra,w158,h184_pa,w158,h184.png",
+    "aciklama": "Canlı pembe krem-pudra. Yanaklara taze, dolgun bir renk.",
+    "icerik_ozeti": "Jel-pudra hibrit"
+  },
+  {
+    "id": "nyx-natural-rouge",
+    "marka": "NYX Professional Makeup",
+    "isim": "Rouge Cream Blush",
+    "kategori": "allik",
+    "renk_adi": "Natural",
+    "hex": "#D98A7E",
+    "finish": "krem",
+    "undertone_uyum": [
+      "sıcak",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "kuru",
+      "normal"
+    ],
+    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw91979480/ProductImages/Face/Rouge_Cream_Blush/rougecreamblush_main.jpg?sw=390&sh=390&sm=fit",
+    "aciklama": "Doğal gül-nude krem allık. Cilde kaynayan ışıltılı bitiş.",
+    "icerik_ozeti": "Krem formül"
+  },
+  {
+    "id": "nyx-spanish-rose",
+    "marka": "NYX Professional Makeup",
+    "isim": "Baked Blush",
+    "kategori": "allik",
+    "renk_adi": "Spanish Rose",
+    "hex": "#E07A8A",
+    "finish": "pırıltılı",
+    "undertone_uyum": [
+      "soğuk",
+      "nötr"
+    ],
+    "cilt_tipi_uyum": [
+      "normal",
+      "karma",
+      "yağlı"
+    ],
+    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dwfdfb0cd6/ProductImages/Face/Baked_Blush/800897824181_bakedblush_fullonfemme_main.jpg?sw=390&sh=390&sm=fit",
+    "aciklama": "Pişirilmiş gül tonu. Hafif pırıltılı, aydınlatıcı etki.",
+    "icerik_ozeti": "Pişirilmiş pudra"
+  }
+]
