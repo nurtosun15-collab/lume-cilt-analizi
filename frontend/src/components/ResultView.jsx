@@ -8,22 +8,27 @@ function TahminBadge() {
   );
 }
 
-function ColorSwatch({ hex, size = "h-6 w-6" }) {
+function ColorSwatch({ hex, isim, size = "h-8 w-8" }) {
   if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return null;
   return (
-    <span
-      className={`${size} inline-block flex-shrink-0 rounded-md shadow-sm ring-1 ring-slate-200/80 transition-transform duration-200 hover:scale-110`}
-      style={{ backgroundColor: hex }}
-      title={hex}
-    />
+    <div className="flex flex-col items-center gap-1">
+      <span
+        className={`${size} inline-block flex-shrink-0 rounded-lg shadow-sm ring-1 ring-slate-200/80 transition-transform duration-200 hover:scale-110 cursor-default`}
+        style={{ backgroundColor: hex }}
+        title={`${isim || ""} ${hex}`}
+      />
+      {isim && (
+        <span className="text-center text-[10px] leading-tight text-slate-500 max-w-[56px]">{isim}</span>
+      )}
+    </div>
   );
 }
 
 function Info({ label, value }) {
   return (
     <div>
-      <span className="text-slate-500">{label}</span>
-      <p className="font-medium text-slate-800">{value || "—"}</p>
+      <span className="text-xs text-slate-400 uppercase tracking-wide">{label}</span>
+      <p className="font-medium text-slate-800 mt-0.5">{value || "—"}</p>
     </div>
   );
 }
@@ -38,12 +43,27 @@ function SectionTitle({ children, badge }) {
   );
 }
 
+function Tag({ children, color = "blush" }) {
+  const cls = {
+    blush: "bg-blush-50 text-blush-700",
+    emerald: "bg-emerald-50 text-emerald-700",
+    amber: "bg-amber-50 text-amber-700",
+    plum: "bg-purple-50 text-purple-700",
+  }[color] || "bg-slate-100 text-slate-700";
+  return (
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>
+      {children}
+    </span>
+  );
+}
+
 export default function ResultView({ result, previewUrl, onReset }) {
   const analiz = result?.cilt_analizi || {};
   const mevsim = result?.mevsimsel_renk_analizi || {};
   const makyaj = result?.makyaj_onerileri || [];
   const dermo = result?.dermatoloji_raporu || {};
   const bakim = result?.cilt_bakim || {};
+  const sac = result?.sac_rengi_onerisi || {};
   const kullanmali = bakim?.kullanmali || [];
   const kacinmali = bakim?.kacinmali || [];
   const tahminAlanlari = result?.tahmin_edilen_alanlar || [];
@@ -59,6 +79,22 @@ export default function ResultView({ result, previewUrl, onReset }) {
       : dermo.genel_deger === "dikkat gerektirir"
       ? "bg-red-100 text-red-700"
       : "bg-amber-100 text-amber-700";
+
+  // Renk listesini normalize et — eski format string[], yeni format {hex, isim}[]
+  function normalizeColors(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map((c) =>
+      typeof c === "string" ? { hex: c, isim: null } : c
+    );
+  }
+
+  const uyumluRenkler = normalizeColors(mevsim.uyumlu_renkler);
+  const kacinilacakRenkler = normalizeColors(mevsim.kacinilamasi_gereken_renkler);
+  const enIyiNotral = mevsim.en_iyi_notral
+    ? (typeof mevsim.en_iyi_notral === "string"
+        ? { hex: mevsim.en_iyi_notral, isim: null }
+        : mevsim.en_iyi_notral)
+    : null;
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
@@ -77,9 +113,9 @@ export default function ResultView({ result, previewUrl, onReset }) {
 
       {/* Cilt Analizi */}
       <div className="rounded-3xl glass p-6 shadow-glow animate-fade-up delay-75 lift">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
           {previewUrl && (
-            <div className="relative">
+            <div className="relative flex-shrink-0">
               <div className="absolute -inset-1 rounded-2xl bg-gradient-brand opacity-60 blur" />
               <img
                 src={previewUrl}
@@ -90,17 +126,27 @@ export default function ResultView({ result, previewUrl, onReset }) {
           )}
           <div className="flex-1">
             <SectionTitle>Cilt Analizi</SectionTitle>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-3">
               <Info label="Ton" value={analiz.ton} />
               <Info label="Alt ton (undertone)" value={analiz.undertone} />
               <Info label="Güven" value={analiz.guven} />
               <div>
-                <span className="text-slate-500">Tahmini renk</span>
-                <div className="mt-1 flex items-center gap-2">
-                  {validHex && <ColorSwatch hex={hex} size="h-7 w-7" />}
+                <span className="text-xs text-slate-400 uppercase tracking-wide">Tahmini renk</span>
+                <div className="mt-1.5 flex items-center gap-2">
+                  {validHex && (
+                    <span
+                      className="h-7 w-7 rounded-lg shadow-sm ring-1 ring-slate-200"
+                      style={{ backgroundColor: hex }}
+                    />
+                  )}
                   <span className="font-medium text-slate-800">{hex || "—"}</span>
                 </div>
               </div>
+              {analiz.karakter && (
+                <div className="col-span-2">
+                  <Info label="Cilt karakteri" value={analiz.karakter} />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -110,45 +156,142 @@ export default function ResultView({ result, previewUrl, onReset }) {
       {mevsim.mevsim && (
         <div className="rounded-3xl glass p-6 shadow-glow animate-fade-up delay-150 lift">
           <SectionTitle>Mevsimsel Renk Analizi</SectionTitle>
-          <div className="flex flex-col gap-4 sm:flex-row">
-            <div className="flex-1">
-              <p className="font-display text-3xl font-semibold text-gradient">{mevsim.mevsim}</p>
-              {mevsim.alt_tip && (
-                <p className="text-sm font-medium text-slate-600">{mevsim.alt_tip}</p>
-              )}
-              {mevsim.aciklama && (
-                <p className="mt-2 text-sm leading-relaxed text-slate-500">{mevsim.aciklama}</p>
-              )}
-            </div>
-            <div className="space-y-3">
-              {mevsim.uyumlu_renkler?.length > 0 && (
-                <div>
-                  <p className="mb-1.5 text-xs font-semibold text-emerald-700">Uyumlu Renkler</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {mevsim.uyumlu_renkler.map((c, i) => (
-                      <ColorSwatch key={i} hex={c} size="h-9 w-9" />
-                    ))}
-                  </div>
+          <div className="mb-4">
+            <p className="font-display text-3xl font-semibold text-gradient">{mevsim.mevsim}</p>
+            {mevsim.alt_tip && (
+              <p className="text-sm font-medium text-slate-600 mt-0.5">{mevsim.alt_tip}</p>
+            )}
+            {mevsim.aciklama && (
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">{mevsim.aciklama}</p>
+            )}
+            {mevsim.kisisel_renk_hikayesi && (
+              <p className="mt-2 text-sm italic leading-relaxed text-blush-600">
+                "{mevsim.kisisel_renk_hikayesi}"
+              </p>
+            )}
+          </div>
+
+          {/* Palet */}
+          <div className="space-y-5">
+            {uyumluRenkler.length > 0 && (
+              <div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                  Uyumlu Renkler ({uyumluRenkler.length})
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {uyumluRenkler.map((c, i) => (
+                    <ColorSwatch key={i} hex={c.hex} isim={c.isim} size="h-10 w-10" />
+                  ))}
                 </div>
-              )}
-              {mevsim.kacinilamasi_gereken_renkler?.length > 0 && (
-                <div>
-                  <p className="mb-1.5 text-xs font-semibold text-red-600">Kaçınılması Gerekenler</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {mevsim.kacinilamasi_gereken_renkler.map((c, i) => (
-                      <ColorSwatch key={i} hex={c} size="h-9 w-9" />
-                    ))}
-                  </div>
+              </div>
+            )}
+
+            {kacinilacakRenkler.length > 0 && (
+              <div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-red-600">
+                  Kaçınılması Gerekenler ({kacinilacakRenkler.length})
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {kacinilacakRenkler.map((c, i) => (
+                    <ColorSwatch key={i} hex={c.hex} isim={c.isim} size="h-10 w-10" />
+                  ))}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
+
+            {enIyiNotral && (
+              <div className="flex items-center gap-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">En İyi Nötr</p>
+                <ColorSwatch hex={enIyiNotral.hex} isim={enIyiNotral.isim} size="h-8 w-8" />
+              </div>
+            )}
+          </div>
+
+          {/* Takı & Kıyafet */}
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {mevsim.taki_onerisi && (
+              <div className="rounded-2xl bg-amber-50/60 p-4 ring-1 ring-amber-100">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-700">Takı Önerisi</p>
+                <p className="font-semibold text-slate-800 capitalize">{mevsim.taki_onerisi}</p>
+                {mevsim.taki_gerekce && (
+                  <p className="mt-1 text-sm text-slate-500">{mevsim.taki_gerekce}</p>
+                )}
+              </div>
+            )}
+            {mevsim.kiyafet_tarz_onerisi && (
+              <div className="rounded-2xl bg-purple-50/60 p-4 ring-1 ring-purple-100">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-purple-700">Kıyafet & Stil</p>
+                <p className="text-sm text-slate-700">{mevsim.kiyafet_tarz_onerisi}</p>
+              </div>
+            )}
           </div>
         </div>
       )}
 
+      {/* Saç Rengi Önerisi */}
+      {(sac.onerilen_tonlar?.length > 0 || sac.aciklama) && (
+        <div className="rounded-3xl glass p-6 shadow-glow animate-fade-up delay-200 lift">
+          <SectionTitle>Saç Rengi Önerisi</SectionTitle>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {sac.onerilen_tonlar?.length > 0 && (
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-700">Yakışacaklar</p>
+                <div className="flex flex-wrap gap-2">
+                  {sac.onerilen_tonlar.map((t, i) => (
+                    <Tag key={i} color="emerald">{t}</Tag>
+                  ))}
+                </div>
+              </div>
+            )}
+            {sac.kacinilacak_tonlar?.length > 0 && (
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-red-600">Kaçınılacaklar</p>
+                <div className="flex flex-wrap gap-2">
+                  {sac.kacinilacak_tonlar.map((t, i) => (
+                    <span key={i} className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          {sac.aciklama && (
+            <p className="mt-3 text-sm leading-relaxed text-slate-500">{sac.aciklama}</p>
+          )}
+        </div>
+      )}
+
+      {/* Makyaj Önerileri */}
+      <section className="animate-fade-up delay-300">
+        <SectionTitle>Makyaj Önerileri</SectionTitle>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {makyaj.map((item, i) => (
+            <div
+              key={i}
+              className="rounded-2xl glass p-5 shadow-soft lift animate-fade-up"
+              style={{ animationDelay: `${300 + i * 60}ms` }}
+            >
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wide text-blush-500">
+                  {item.kategori}
+                </span>
+                {item.ton && (
+                  <span className="rounded-full bg-blush-50 px-2.5 py-0.5 text-xs font-medium text-blush-700">
+                    {item.ton}
+                  </span>
+                )}
+              </div>
+              <p className="font-semibold text-slate-800">{item.oneri}</p>
+              {item.gerekce && <p className="mt-1.5 text-sm text-slate-500">{item.gerekce}</p>}
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Dermatoloji Raporu */}
       {dermo.genel_deger && (
-        <div className="rounded-3xl glass p-6 shadow-glow animate-fade-up delay-200 lift">
+        <div className="rounded-3xl glass p-6 shadow-glow animate-fade-up delay-400 lift">
           <SectionTitle>Dermatoloji Raporu</SectionTitle>
           <div className="mb-4 flex items-center gap-3">
             <span className={`rounded-full px-3 py-1 text-sm font-semibold ${dermoRenkClass}`}>
@@ -183,36 +326,43 @@ export default function ResultView({ result, previewUrl, onReset }) {
         </div>
       )}
 
-      {/* Makyaj Önerileri */}
-      <section className="animate-fade-up delay-300">
-        <SectionTitle>Makyaj Önerileri</SectionTitle>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {makyaj.map((item, i) => (
-            <div
-              key={i}
-              className="rounded-2xl glass p-5 shadow-soft lift animate-fade-up"
-              style={{ animationDelay: `${300 + i * 80}ms` }}
-            >
-              <div className="mb-1 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-blush-500">
-                  {item.kategori}
-                </span>
-                {item.ton && (
-                  <span className="rounded-full bg-blush-50 px-2.5 py-0.5 text-xs font-medium text-blush-700">
-                    {item.ton}
-                  </span>
-                )}
-              </div>
-              <p className="font-semibold text-slate-800">{item.oneri}</p>
-              {item.gerekce && <p className="mt-1.5 text-sm text-slate-500">{item.gerekce}</p>}
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Cilt Bakımı */}
       <section className="animate-fade-up delay-500">
         <SectionTitle badge={ciltTipiTahmin ? <TahminBadge /> : null}>Cilt Bakımı</SectionTitle>
+
+        {/* Rutin */}
+        {(bakim.sabah_rutini?.length > 0 || bakim.aksam_rutini?.length > 0) && (
+          <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {bakim.sabah_rutini?.length > 0 && (
+              <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
+                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700">☀ Sabah Rutini</h4>
+                <ol className="space-y-1">
+                  {bakim.sabah_rutini.map((s, i) => (
+                    <li key={i} className="flex gap-2 text-sm text-slate-600">
+                      <span className="font-semibold text-amber-500">{i + 1}.</span>
+                      {s}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            {bakim.aksam_rutini?.length > 0 && (
+              <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
+                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-indigo-700">🌙 Akşam Rutini</h4>
+                <ol className="space-y-1">
+                  {bakim.aksam_rutini.map((s, i) => (
+                    <li key={i} className="flex gap-2 text-sm text-slate-600">
+                      <span className="font-semibold text-indigo-400">{i + 1}.</span>
+                      {s}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Kullanmalı / Kaçınmalı */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5 lift">
             <h4 className="mb-3 flex items-center gap-2 font-semibold text-emerald-700">
@@ -243,6 +393,12 @@ export default function ResultView({ result, previewUrl, onReset }) {
             </ul>
           </div>
         </div>
+
+        {bakim.haftalik_bakim && (
+          <p className="mt-3 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600 ring-1 ring-slate-100">
+            <span className="font-semibold">Haftalık: </span>{bakim.haftalik_bakim}
+          </p>
+        )}
       </section>
 
       {uyari && (
