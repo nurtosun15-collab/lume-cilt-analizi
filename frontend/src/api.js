@@ -14,6 +14,11 @@ function resolveApiUrl() {
 
 const API_URL = resolveApiUrl();
 
+// Sayfa açılınca backend'i önceden uyandır (Render ücretsiz plan uyku modu).
+export function warmupBackend() {
+  fetch(`${API_URL}/api/health`).catch(() => {});
+}
+
 async function _post(path, body) {
   let response;
   try {
