@@ -66,14 +66,14 @@ function Hero() {
     <header className="mx-auto mb-10 max-w-3xl text-center">
       <div className="mb-5 inline-flex items-center gap-2 rounded-full glass-soft px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-blush-600 animate-fade-up">
         <span className="h-1.5 w-1.5 animate-glow-pulse rounded-full bg-blush-500" />
-        Yapay Zekâ Destekli Güzellik Analizi
+        Yapay Zeka Destekli Kişisel Cilt Analizi
       </div>
       <h1 className="font-display text-4xl font-semibold leading-tight text-slate-800 animate-fade-up delay-75 sm:text-5xl">
-        Cildini tanı, <span className="text-gradient">rengini keşfet</span>.
+        Cildini bul, <span className="text-gradient">kendini keşfet</span>.
       </h1>
       <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-500 animate-fade-up delay-150">
-        Tek bir fotoğrafla cilt tonu, mevsimsel renk tipolojisi, dermatolojik
-        değerlendirme ve sana özel makyaj &amp; bakım önerileri — saniyeler içinde.
+        Bir fotoğraf yükle — sana özel renk paleti, mevsimsel tip analizi, makyaj
+        önerileri, saç rengi rehberi ve kişisel bakım rutini saniyeler içinde hazır.
       </p>
     </header>
   );
@@ -156,7 +156,7 @@ export default function App() {
       <footer className="mt-20 flex flex-col items-center gap-2 text-center">
         <LogoMark size={26} className="opacity-70" />
         <p className="text-xs text-slate-400">
-          Lumé · Bitirme/demo projesidir · Tıbbi teşhis amacı taşımaz.
+          Cildimi Bul · Tıbbi teşhis amacı taşımaz · Uzman görüşünün yerini tutmaz.
         </p>
       </footer>
     </div>

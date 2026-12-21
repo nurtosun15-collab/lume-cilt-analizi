@@ -18,8 +18,8 @@ from prompts import (
 )
 
 MODEL = "claude-haiku-4-5-20251001"
-MAX_TOKENS = 2000
-CHAT_MAX_TOKENS = 800
+MAX_TOKENS = 3500
+CHAT_MAX_TOKENS = 600
 COMPARE_MAX_TOKENS = 2000
 
 
@@ -94,12 +94,16 @@ def analyze_skin(
             model=MODEL,
             max_tokens=MAX_TOKENS,
             system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": user_content}],
+            messages=[
+                {"role": "user", "content": user_content},
+                {"role": "assistant", "content": "{"},
+            ],
         )
     except Exception as exc:
         raise ClaudeError(f"Claude API çağrısı başarısız: {exc}") from exc
 
     raw_text = message.content[0].text if message.content else ""
+    raw_text = "{" + raw_text  # prefill tamamlama
     print("=== Claude ham çıktı (analiz) ===")
     print(raw_text[:600])
     print("=================================")

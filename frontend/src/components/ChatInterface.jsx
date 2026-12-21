@@ -7,7 +7,7 @@ export default function ChatInterface({ skinAnalysis }) {
     {
       role: "assistant",
       content:
-        "Merhaba! Cilt analizin hazır. Sonuçlar hakkında merak ettiklerini sorabilirsin — ürün önerileri, bakım rutini, undertone'un ne anlama geldiği, her şey! 💬",
+        "Merhaba! Analizin tamamlandı. Hangi rengin sana neden yakıştığını, hangi ürünü nasıl kullanacağını, bakım rutinini nasıl düzenleyeceğini — aklına takılan her şeyi sorabilirsin.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -53,10 +53,10 @@ export default function ChatInterface({ skinAnalysis }) {
           <LogoMark size={34} className="relative" />
         </span>
         <div>
-          <h3 className="font-display font-semibold text-slate-800">Lumé Danışman</h3>
+          <h3 className="font-display font-semibold text-slate-800">Cilt Danışmanın</h3>
           <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-glow-pulse" />
-            Analiz sonuçların hakkında her şeyi sorabilirsin
+            Analizin hakkında aklına takılan her şeyi sor
           </p>
         </div>
       </div>

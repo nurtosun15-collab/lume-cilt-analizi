@@ -44,24 +44,10 @@ GENEL KURALLAR:
     "aciklama": "Bu kişiye özel 2-3 cümle; neden bu mevsim tipine ait olduğunu açıkla.",
     "kisisel_renk_hikayesi": "Bu kişinin doğal renk uyumunu anlatan 1-2 özgün cümle.",
     "uyumlu_renkler": [
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"}
+      {"hex": "#HEX", "isim": "Türkçe ad"}
     ],
     "kacinilamasi_gereken_renkler": [
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"},
-      {"hex": "#HEX", "isim": "Türkçe renk adı"}
+      {"hex": "#HEX", "isim": "Türkçe ad"}
     ],
     "en_iyi_notral": {"hex": "#HEX", "isim": "Türkçe renk adı"},
     "taki_onerisi": "altın / gümüş / rose gold / bronz",

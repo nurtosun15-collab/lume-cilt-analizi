@@ -66,11 +66,11 @@ export default function Logo({ size = 40, withText = true, tagline = true, class
       {withText && (
         <span className="flex flex-col leading-none">
           <span className="font-display text-2xl font-semibold tracking-tight text-gradient">
-            Lumé
+            Cildimi Bul
           </span>
           {tagline && (
             <span className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.22em] text-blush-500/80">
-              Cilt &amp; Renk Analizi
+              Cildini Tanı · Rengini Keşfet
             </span>
           )}
         </span>

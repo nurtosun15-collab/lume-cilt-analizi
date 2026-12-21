@@ -101,7 +101,7 @@ export default function ResultView({ result, previewUrl, onReset }) {
       {/* Başlık */}
       <div className="flex items-center justify-between animate-fade-up">
         <h2 className="font-display text-3xl font-semibold text-slate-800">
-          Analiz <span className="text-gradient">Sonucun</span>
+          İşte <span className="text-gradient">Cildin</span>
         </h2>
         <button
           onClick={onReset}
