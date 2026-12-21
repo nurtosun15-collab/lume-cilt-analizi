@@ -14,7 +14,7 @@ load_dotenv()
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from claude_client import analyze_skin, chat_followup, compare_products, ClaudeError
+from claude_client import analyze_skin, chat_followup, compare_products, analyze_tryon, ClaudeError
 
 app = Flask(__name__)
 
@@ -138,6 +138,48 @@ def compare():
         return jsonify({"error": str(exc)}), 502
     except Exception as exc:
         print(f"Beklenmeyen hata (compare): {exc}")
+        return jsonify({"error": "Sunucuda beklenmeyen bir hata oluştu."}), 500
+
+    return jsonify(result), 200
+
+
+@app.post("/api/tryon")
+def tryon():
+    """
+    Zorunlu: product_image_base64, product_media_type
+    Opsiyonel: user_photo_base64, user_photo_media_type, skin_analysis
+    """
+    data = request.get_json(silent=True) or {}
+
+    product_b64_raw = data.get("product_image_base64", "")
+    product_media_type = data.get("product_media_type", "image/jpeg")
+    user_photo_raw = data.get("user_photo_base64")
+    user_photo_media_type = data.get("user_photo_media_type", "image/jpeg")
+    skin_analysis = data.get("skin_analysis", {})
+
+    if not product_b64_raw:
+        return jsonify({"error": "Ürün fotoğrafı gerekli."}), 400
+
+    if product_media_type not in ALLOWED_MEDIA_TYPES:
+        return jsonify({"error": "Geçersiz görsel türü. Sadece JPG veya PNG kabul edilir."}), 400
+
+    product_b64, err = _decode_image(product_b64_raw, "Ürün fotoğrafı")
+    if err:
+        return jsonify({"error": err}), 400
+
+    user_photo_b64 = None
+    if user_photo_raw:
+        user_photo_b64, err = _decode_image(user_photo_raw, "Kullanıcı fotoğrafı")
+        if err:
+            return jsonify({"error": err}), 400
+
+    try:
+        result = analyze_tryon(product_b64, product_media_type, user_photo_b64, user_photo_media_type, skin_analysis)
+    except ClaudeError as exc:
+        print(f"ClaudeError (tryon): {exc}")
+        return jsonify({"error": str(exc)}), 502
+    except Exception as exc:
+        print(f"Beklenmeyen hata (tryon): {exc}")
         return jsonify({"error": "Sunucuda beklenmeyen bir hata oluştu."}), 500
 
     return jsonify(result), 200
