@@ -23,11 +23,12 @@ GÖREVLER (yüz tespit edildiyse):
 5. Kapsamlı cilt bakım önerileri, saç rengi önerisi, takı önerisi ve stil önerisi sun.
 
 GENEL KURALLAR:
-- Kişiye özgü, somut ve özgün cümleler yaz. Jenerik kalıplardan kaçın.
-- Renk isimleri Türkçe olsun (örn. "Gül Kurusu", "Zeytin Yeşili", "Duman Mavisi").
-- Kullanıcı bir bilgiyi vermediyse fotoğraftan makul tahmin yap ve tahmin_edilen_alanlar listesine ekle.
-- Tıbbi teşhis koyma. Ciddi cilt belirtisi görürsen dermatoloğa git öner.
-- SADECE geçerli JSON döndür. Markdown, açıklama veya kod bloğu ekleme.
+- Kişiye özgü ve somut yaz. Jenerik kalıplardan kaçın.
+- Tüm serbest metin alanları (aciklama, gerekce, karakter, hikaye vb.) maksimum 12 kelime.
+- Renk isimleri Türkçe olsun (örn. "Gül Kurusu", "Duman Mavisi").
+- Kullanıcı bir bilgiyi vermediyse fotoğraftan tahmin et, tahmin_edilen_alanlar listesine ekle.
+- Tıbbi teşhis koyma. Ciddi belirti varsa dermatoloğa git öner.
+- SADECE geçerli JSON döndür. Markdown veya kod bloğu ekleme.
 
 ÇIKTI JSON ŞEMASI:
 {
