@@ -1,13 +1,25 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import allProducts from "../data/products.json";
 import { compareProducts } from "../api.js";
 import Loader from "../components/Loader.jsx";
 
 const KATEGORILER = [
-  { value: "ruj", label: "Ruj" },
-  { value: "fondoten", label: "Fondöten" },
-  { value: "allik", label: "Allık" },
+  { type: "section", label: "Makyaj" },
+  { value: "ruj", label: "Ruj", emoji: "💄" },
+  { value: "fondoten", label: "Fondöten", emoji: "🫧" },
+  { value: "allik", label: "Allık", emoji: "🌸" },
+  { value: "goz_fari", label: "Göz Farı", emoji: "✨" },
+  { value: "maskara", label: "Maskara", emoji: "👁" },
+  { value: "kapatici", label: "Kapatıcı", emoji: "🪄" },
+  { value: "aydinlatici", label: "Aydınlatıcı", emoji: "🌟" },
+  { type: "section", label: "Cilt Bakım" },
+  { value: "temizleyici", label: "Temizleyici", emoji: "🧴" },
+  { value: "serum", label: "Serum", emoji: "💧" },
+  { value: "nemlendirici", label: "Nemlendirici", emoji: "🌿" },
 ];
+
+const SKINCARE_CATS = new Set(["temizleyici", "serum", "nemlendirici"]);
 
 function ScoreBadge({ score }) {
   const color =
@@ -21,16 +33,26 @@ function ScoreBadge({ score }) {
   );
 }
 
+function HexSwatch({ hex, size = 20 }) {
+  return (
+    <span
+      className="inline-block flex-shrink-0 rounded ring-1 ring-slate-200/80"
+      style={{ width: size, height: size, backgroundColor: hex }}
+    />
+  );
+}
+
 function ProductCard({ product, selected, onToggle, disabled, index }) {
   const isSelected = selected.some((p) => p.id === product.id);
   const canSelect = !isSelected && selected.length >= 3;
+  const [imgFailed, setImgFailed] = useState(false);
 
   return (
     <div
       onClick={() => !disabled && !canSelect && onToggle(product)}
-      style={{ animationDelay: `${index * 50}ms` }}
+      style={{ animationDelay: `${index * 40}ms` }}
       className={
-        "relative cursor-pointer select-none rounded-2xl border-2 p-4 transition-all duration-300 animate-fade-up " +
+        "relative cursor-pointer select-none rounded-2xl border-2 p-3 transition-all duration-300 animate-fade-up " +
         (isSelected
           ? "border-blush-500 bg-blush-50/70 shadow-glow"
           : canSelect
@@ -39,35 +61,108 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
       }
     >
       {isSelected && (
-        <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-gradient-brand text-xs font-bold text-white shadow-glow animate-scale-in">
+        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-brand text-xs font-bold text-white shadow-glow animate-scale-in">
           {selected.findIndex((p) => p.id === product.id) + 1}
         </span>
       )}
-      <img
-        src={product.gorsel}
-        alt={product.isim}
-        className="mx-auto mb-3 h-24 w-24 object-contain transition-transform duration-300 group-hover:scale-105"
-        onError={(e) => { e.target.style.display = "none"; }}
-      />
-      <div className="mb-1 flex items-center gap-2">
-        <span
-          className="inline-block h-4 w-4 flex-shrink-0 rounded-sm ring-1 ring-slate-200"
-          style={{ backgroundColor: product.hex }}
-        />
-        <span className="text-xs font-semibold uppercase tracking-wide text-blush-500">
+
+      {/* Görsel ya da hex swatch */}
+      <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center">
+        {product.gorsel && !imgFailed ? (
+          <img
+            src={product.gorsel}
+            alt={product.isim}
+            className="h-20 w-20 object-contain"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <span
+            className="h-14 w-14 rounded-full ring-2 ring-white shadow-soft"
+            style={{ backgroundColor: product.hex }}
+          />
+        )}
+      </div>
+
+      <div className="mb-1 flex items-center gap-1.5">
+        <HexSwatch hex={product.hex} size={14} />
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-blush-500 truncate">
           {product.marka}
         </span>
       </div>
-      <p className="text-sm font-semibold leading-snug text-slate-800">{product.isim}</p>
-      <p className="mt-0.5 text-xs text-slate-500">{product.renk_adi}</p>
-      <span className="mt-2 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
+      <p className="text-xs font-semibold leading-snug text-slate-800 line-clamp-2">{product.isim}</p>
+      <p className="mt-0.5 text-[11px] text-slate-500 truncate">{product.renk_adi}</p>
+      <span className="mt-1.5 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">
         {product.finish}
       </span>
+      {SKINCARE_CATS.has(product.kategori) && product.icerik_ozeti && (
+        <p className="mt-1.5 text-[10px] font-medium text-slate-500 line-clamp-1">
+          {product.icerik_ozeti}
+        </p>
+      )}
+      {product.yorum && (
+        <p className="mt-2 text-[10px] leading-relaxed text-blush-600 italic line-clamp-2">
+          "{product.yorum}"
+        </p>
+      )}
     </div>
   );
 }
 
-function ComparisonResult({ result, products }) {
+function createSwatchDataUrl(product) {
+  const cv = document.createElement("canvas");
+  cv.width = 300; cv.height = 300;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, 300, 300);
+  const hex = product.hex || "#cccccc";
+  if (product.kategori === "ruj") {
+    ctx.fillStyle = hex;
+    ctx.beginPath();
+    ctx.ellipse(150, 155, 110, 68, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.moveTo(118, 102);
+    ctx.quadraticCurveTo(150, 118, 182, 102);
+    ctx.closePath();
+    ctx.fill();
+  } else if (product.kategori === "allik") {
+    const grad = ctx.createRadialGradient(150, 150, 0, 150, 150, 120);
+    grad.addColorStop(0, hex);
+    grad.addColorStop(0.6, hex + "AA");
+    grad.addColorStop(1, hex + "00");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(150, 150, 120, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (product.kategori === "goz_fari") {
+    ctx.fillStyle = hex;
+    ctx.beginPath();
+    ctx.moveTo(50, 150);
+    ctx.quadraticCurveTo(150, 72, 250, 150);
+    ctx.quadraticCurveTo(150, 210, 50, 150);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    ctx.fillStyle = hex;
+    const r = 30, m = 20, s = 260;
+    ctx.beginPath();
+    ctx.moveTo(m + r, m);
+    ctx.lineTo(s - r, m);
+    ctx.arcTo(s, m, s, m + r, r);
+    ctx.lineTo(s, s - r);
+    ctx.arcTo(s, s, s - r, s, r);
+    ctx.lineTo(m + r, s);
+    ctx.arcTo(m, s, m, s - r, r);
+    ctx.lineTo(m, m + r);
+    ctx.arcTo(m, m, m + r, m, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+  return cv.toDataURL("image/png");
+}
+
+function ComparisonResult({ result, products, navigate }) {
   if (!result?.karsilastirma) return null;
   const enUygun = result.karsilastirma.find((k) => k.urun_id === result.en_uygun);
 
@@ -105,14 +200,17 @@ function ComparisonResult({ result, products }) {
                 </div>
               )}
               {prod && (
-                <img
-                  src={prod.gorsel}
-                  alt={prod.isim}
-                  className="mx-auto mb-3 h-16 w-16 object-contain"
-                  onError={(e) => { e.target.style.display = "none"; }}
-                />
+                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center">
+                  {prod.gorsel ? (
+                    <img src={prod.gorsel} alt={prod.isim} className="h-14 w-14 object-contain"
+                      onError={(e) => { e.target.style.display = "none"; }} />
+                  ) : (
+                    <span className="h-10 w-10 rounded-full ring-2 ring-white shadow-soft"
+                      style={{ backgroundColor: prod.hex }} />
+                  )}
+                </div>
               )}
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="text-sm font-bold text-slate-800">{k.marka}</p>
                 <ScoreBadge score={k.uygunluk_skoru} />
               </div>
@@ -156,6 +254,20 @@ function ComparisonResult({ result, products }) {
               {k.kullanim_onerisi && (
                 <p className="mt-3 text-xs italic text-slate-500">{k.kullanim_onerisi}</p>
               )}
+
+              {prod && (
+                <button
+                  onClick={() => {
+                    const dataUrl = createSwatchDataUrl(prod);
+                    sessionStorage.setItem("prova_product_url", dataUrl);
+                    sessionStorage.setItem("prova_product_name", `${prod.marka} ${prod.isim} · ${prod.renk_adi}`);
+                    navigate("/prova");
+                  }}
+                  className="mt-3 w-full rounded-xl border border-blush-200 bg-blush-50/60 py-2 text-xs font-semibold text-blush-600 transition hover:bg-blush-100 hover:text-blush-700"
+                >
+                  👗 Üzerimde Dene
+                </button>
+              )}
             </div>
           );
         })}
@@ -171,12 +283,14 @@ function ComparisonResult({ result, products }) {
 }
 
 export default function ProductsPage() {
+  const navigate = useNavigate();
   const [kategori, setKategori] = useState("ruj");
   const [selected, setSelected] = useState([]);
   const [loading, setLoading] = useState(false);
   const [compResult, setCompResult] = useState(null);
   const [error, setError] = useState(null);
   const [skinAnalysis, setSkinAnalysis] = useState(null);
+  const tabsRef = useRef(null);
 
   const filtered = allProducts.filter((p) => p.kategori === kategori);
 
@@ -234,26 +348,41 @@ export default function ProductsPage() {
         )}
       </div>
 
-      {/* Kategori seçimi */}
-      <div className="mb-6 flex gap-2 animate-fade-up delay-75">
-        {KATEGORILER.map((k) => (
-          <button
-            key={k.value}
-            onClick={() => { setKategori(k.value); setSelected([]); setCompResult(null); }}
-            className={
-              "rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 " +
-              (kategori === k.value
-                ? "btn-shine shadow-glow"
-                : "glass-soft text-blush-700 hover:-translate-y-0.5 hover:shadow-soft")
-            }
-          >
-            {k.label}
-          </button>
-        ))}
+      {/* Kategori sekmeleri — yatay kaydırmalı */}
+      <div
+        ref={tabsRef}
+        className="mb-6 flex items-center gap-2 overflow-x-auto pb-1 animate-fade-up delay-75 scrollbar-none"
+        style={{ scrollbarWidth: "none" }}
+      >
+        {KATEGORILER.map((k, i) =>
+          k.type === "section" ? (
+            <span key={i} className="flex-shrink-0 text-xs font-semibold uppercase tracking-widest text-slate-400 px-1">
+              {k.label}
+            </span>
+          ) : (
+            <button
+              key={k.value}
+              onClick={() => { setKategori(k.value); setSelected([]); setCompResult(null); }}
+              className={
+                "flex-shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 " +
+                (kategori === k.value
+                  ? "btn-shine shadow-glow"
+                  : "glass-soft text-blush-700 hover:-translate-y-0.5 hover:shadow-soft")
+              }
+            >
+              <span className="mr-1.5">{k.emoji}</span>{k.label}
+            </button>
+          )
+        )}
       </div>
 
+      {/* Ürün sayısı */}
+      <p className="mb-3 text-xs text-slate-400 animate-fade-up delay-100">
+        {filtered.length} ürün listeleniyor
+      </p>
+
       {/* Ürün grid */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {filtered.map((p, i) => (
           <ProductCard
             key={p.id}
@@ -299,7 +428,7 @@ export default function ProductsPage() {
         </div>
       )}
 
-      {compResult && <ComparisonResult result={compResult} products={selected} />}
+      {compResult && <ComparisonResult result={compResult} products={selected} navigate={navigate} />}
     </div>
   );
 }
