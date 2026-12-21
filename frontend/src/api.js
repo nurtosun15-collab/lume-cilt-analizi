@@ -14,9 +14,16 @@ function resolveApiUrl() {
 
 const API_URL = resolveApiUrl();
 
-// Sayfa açılınca backend'i önceden uyandır (Render ücretsiz plan uyku modu).
-export function warmupBackend() {
-  fetch(`${API_URL}/api/health`).catch(() => {});
+// Sayfa açılınca backend'i uyandır; Promise döner — hazır olana kadar beklenebilir.
+export async function warmupBackend() {
+  for (let i = 0; i < 5; i++) {
+    try {
+      const res = await fetch(`${API_URL}/api/health`, { signal: AbortSignal.timeout(12000) });
+      if (res.ok) return true;
+    } catch (_) {}
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  return false;
 }
 
 async function _post(path, body) {
