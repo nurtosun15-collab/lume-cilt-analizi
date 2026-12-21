@@ -1,54 +1,24 @@
-import { useId } from "react";
 
 /**
  * Lumé marka logosu — degrade "squircle" üzerinde zarif bir sparkle (parıltı) motifi.
  * AI + güzellik/renk analizi temasını temsil eder.
  */
-export function LogoMark({ size = 40, className = "", glow = true }) {
-  const id = useId().replace(/:/g, "");
+export function LogoMark({ size = 40, className = "" }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 48 48"
-      fill="none"
+      viewBox="0 0 512 512"
       className={className}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={`tile-${id}`} x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#e07a8a" />
-          <stop offset="0.5" stopColor="#a96fb2" />
-          <stop offset="1" stopColor="#c79a4b" />
-        </linearGradient>
-        <radialGradient id={`shine-${id}`} cx="0.32" cy="0.26" r="0.85">
-          <stop stopColor="#ffffff" stopOpacity="0.55" />
-          <stop offset="0.5" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`spark-${id}`} x1="14" y1="10" x2="34" y2="38" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#ffffff" />
-          <stop offset="1" stopColor="#fbe8ea" />
-        </linearGradient>
-      </defs>
-
-      {/* Squircle tile */}
-      <rect x="2" y="2" width="44" height="44" rx="14" fill={`url(#tile-${id})`} />
-      <rect x="2" y="2" width="44" height="44" rx="14" fill={`url(#shine-${id})`} />
-      {glow && (
-        <rect x="2.6" y="2.6" width="42.8" height="42.8" rx="13.4" fill="none" stroke="#ffffff" strokeOpacity="0.35" />
-      )}
-
-      {/* Büyük sparkle (AI parıltısı) */}
-      <path
-        d="M24 9c1 7.6 6.4 13 14 14-7.6 1-13 6.4-14 14-1-7.6-6.4-13-14-14 7.6-1 13-6.4 14-14Z"
-        fill={`url(#spark-${id})`}
-      />
-      {/* Küçük sparkle */}
-      <path
-        d="M34.5 11.5c.4 2.7 2.3 4.6 5 5-2.7.4-4.6 2.3-5 5-.4-2.7-2.3-4.6-5-5 2.7-.4 4.6-2.3 5-5Z"
-        fill="#ffffff"
-        fillOpacity="0.9"
-      />
+      <rect width="512" height="512" rx="116" fill="#F5D3D9" />
+      <g transform="translate(250 256) scale(1.42)">
+        <path d="M46.9 -88.3A100 100 0 1 0 46.9 88.3" fill="none" stroke="#C9405F" strokeWidth="42" strokeLinecap="round" />
+        <circle cx="87.5" cy="-48.5" r="21" fill="#FFF3E8" />
+        <circle cx="100" cy="0" r="21" fill="#C98A62" />
+        <circle cx="87.5" cy="48.5" r="21" fill="#7D4A33" />
+      </g>
     </svg>
   );
 }
