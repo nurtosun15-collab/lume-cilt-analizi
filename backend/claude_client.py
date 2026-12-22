@@ -16,8 +16,8 @@ from prompts import (
     build_compare_user_text,
 )
 
-VISION_MODEL = "llama-3.2-90b-vision-preview"   # görsel analiz
-TEXT_MODEL   = "llama-3.3-70b-versatile"         # metin/karşılaştırma/sohbet
+VISION_MODEL = "qwen/qwen3.8-27b"        # görsel analiz (Groq'ta aktif vision modeli)
+TEXT_MODEL   = "openai/gpt-oss-120b"    # metin/karşılaştırma/sohbet
 MAX_TOKENS        = 3500
 CHAT_MAX_TOKENS   = 600
 COMPARE_MAX_TOKENS= 2000
