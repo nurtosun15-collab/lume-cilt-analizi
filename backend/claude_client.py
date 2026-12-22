@@ -7,6 +7,7 @@ import os
 import re
 import json
 import base64
+import time
 
 from google import genai
 from google.genai import types
@@ -19,16 +20,7 @@ from prompts import (
     build_compare_user_text,
 )
 
-# Modeller sırayla denenir — 503/404 alınırsa bir sonrakine geçilir
-MODELS = [
-    "gemini-3.8-flash",
-    "gemini-3.5-flash",
-    "gemini-3.0-flash",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash-lite",
-    "gemini-1.5-flash-latest",
-]
+MODEL = "gemini-3.8-flash"
 MAX_TOKENS = 3500
 CHAT_MAX_TOKENS = 600
 COMPARE_MAX_TOKENS = 2000
@@ -99,21 +91,19 @@ def _cfg(system: str, max_tokens: int, json_out: bool = True) -> types.GenerateC
 
 
 def _generate(contents, cfg: types.GenerateContentConfig) -> str:
-    """Modeller listesini sırayla dener, ilk başarılıyı döner."""
-    last_exc = None
-    for model in MODELS:
+    """503 yoğunluk hatalarında 3 kez retry yapar."""
+    for attempt in range(3):
         try:
-            resp = _client.models.generate_content(model=model, contents=contents, config=cfg)
-            print(f"[OK] model={model}")
+            resp = _client.models.generate_content(model=MODEL, contents=contents, config=cfg)
             return resp.text
         except Exception as exc:
             msg = str(exc)
-            if "503" in msg or "404" in msg or "not found" in msg.lower() or "no longer available" in msg.lower():
-                print(f"[SKIP] {model}: {msg[:80]}")
-                last_exc = exc
+            if "503" in msg and attempt < 2:
+                print(f"[RETRY {attempt+1}] 503 yoğunluk, {2**attempt}s bekleniyor...")
+                time.sleep(2 ** attempt)
                 continue
             raise ClaudeError(f"Gemini API çağrısı başarısız: {exc}") from exc
-    raise ClaudeError(f"Hiçbir model yanıt vermedi: {last_exc}")
+    raise ClaudeError("Gemini şu an yoğun, lütfen birkaç saniye bekleyip tekrar deneyin.")
 
 
 def analyze_skin(
