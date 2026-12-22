@@ -20,7 +20,7 @@ from prompts import (
     build_compare_user_text,
 )
 
-MODEL = "gemini-3.8-flash"
+MODEL = "gemini-3.5-flash"
 MAX_TOKENS = 3500
 CHAT_MAX_TOKENS = 600
 COMPARE_MAX_TOKENS = 2000
