@@ -88,11 +88,11 @@ function shiftHue(srcData, originHue, targetHue, tolerance) {
   return out;
 }
 
-/* ─── Arka plan temizleyici (köşelerden renk tespiti + flood-fill) ──────── */
+/* ─── Arka plan temizleyici ─────────────────────────────────────────────── */
 function removeBackground(srcData, width, height) {
   const data = new Uint8ClampedArray(srcData);
 
-  // Köşe ve kenar orta noktalarından arka plan rengini örnekle
+  // 1. Köşelerden arka plan rengini otomatik tespit et
   const pts = [
     [0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1],
     [Math.floor(width / 2), 0], [Math.floor(width / 2), height - 1],
@@ -105,7 +105,8 @@ function removeBackground(srcData, width, height) {
   });
   bgR /= pts.length; bgG /= pts.length; bgB /= pts.length;
 
-  // Kenardan flood-fill — arka plan rengine yakın pikselleri sil
+  // 2. Kenardan flood-fill — arka plan rengine yakın pikselleri say
+  const isTransparent = new Uint8Array(width * height);
   const visited = new Uint8Array(width * height);
   const stack = [];
   for (let x = 0; x < width; x++) { stack.push(x, 0, x, height - 1); }
@@ -122,9 +123,56 @@ function removeBackground(srcData, width, height) {
     const dr = data[pi] - bgR, dg = data[pi + 1] - bgG, db = data[pi + 2] - bgB;
     if (Math.sqrt(dr * dr + dg * dg + db * db) < THRESHOLD) {
       data[pi + 3] = 0;
+      isTransparent[idx] = 1;
       stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
     }
   }
+
+  // 3. Bağlı bileşen analizi: en büyük opak bölge = ürün,
+  //    küçük izole parçalar (aksesuarlar) = sil
+  const labeled = new Int32Array(width * height).fill(-1);
+  const compSizes = [];
+  const compPixels = [];
+  let cid = 0;
+
+  for (let sy = 0; sy < height; sy++) {
+    for (let sx = 0; sx < width; sx++) {
+      const si = sy * width + sx;
+      if (isTransparent[si] || labeled[si] !== -1) continue;
+      const pxList = [];
+      const bfs = [sx, sy];
+      let qi = 0;
+      labeled[si] = cid;
+      pxList.push(si);
+      while (qi < bfs.length) {
+        const cx = bfs[qi++], cy = bfs[qi++];
+        for (let d = 0; d < 4; d++) {
+          const nx = cx + (d === 0 ? 1 : d === 1 ? -1 : 0);
+          const ny = cy + (d === 2 ? 1 : d === 3 ? -1 : 0);
+          if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+          const ni = ny * width + nx;
+          if (isTransparent[ni] || labeled[ni] !== -1) continue;
+          labeled[ni] = cid;
+          pxList.push(ni);
+          bfs.push(nx, ny);
+        }
+      }
+      compSizes.push(pxList.length);
+      compPixels.push(pxList);
+      cid++;
+    }
+  }
+
+  if (compSizes.length > 1) {
+    const maxSz = Math.max(...compSizes);
+    for (let c = 0; c < compSizes.length; c++) {
+      // %8'den küçük bileşenleri kaldır (aksesuarlar)
+      if (compSizes[c] < maxSz * 0.08) {
+        for (const idx of compPixels[c]) data[idx * 4 + 3] = 0;
+      }
+    }
+  }
+
   return data;
 }
 
@@ -818,12 +866,17 @@ function ProductInputZone({ onLoad, preview, required }) {
     setUrlLoading(true);
     setUrlError(null);
     try {
-      // Her URL backend üzerinden çek — CORS sorununu tamamen ortadan kaldırır
-      // (hem trendyol.com hem cdn.dsmcdn.com hem başka siteler)
       const data = await fetchProductImage(url);
       onLoad(`data:${data.media_type};base64,${data.image_base64}`, data.media_type);
     } catch (err) {
-      setUrlError(err.message);
+      // Trendyol ve benzeri siteler sunucu tarafı erişimi engelliyor.
+      // Kullanıcıya dosya olarak indirip yükleme yönlendirmesi göster.
+      const isTrendyol = /trendyol|dsmcdn/i.test(url);
+      setUrlError(
+        isTrendyol
+          ? "Trendyol görseli doğrudan çekilemiyor. Ürün fotoğrafına uzun bas (mobil) veya sağ tıkla → 'Görüntüyü kaydet' → Fotoğraf sekmesinden yükle."
+          : err.message
+      );
     } finally {
       setUrlLoading(false);
     }
