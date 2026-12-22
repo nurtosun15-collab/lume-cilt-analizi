@@ -1,8 +1,3 @@
-
-/**
- * Lumé marka logosu — degrade "squircle" üzerinde zarif bir sparkle (parıltı) motifi.
- * AI + güzellik/renk analizi temasını temsil eder.
- */
 export function LogoMark({ size = 40, className = "" }) {
   return (
     <svg
@@ -23,16 +18,19 @@ export function LogoMark({ size = 40, className = "" }) {
   );
 }
 
-/**
- * Mark + kelime markası (wordmark) + opsiyonel alt başlık.
- */
+export function LogoHero({ size = 72 }) {
+  return (
+    <div className="relative inline-flex items-center justify-center">
+      <div className="absolute rounded-full bg-blush-300/30 blur-3xl" style={{ width: size * 1.8, height: size * 1.8 }} />
+      <LogoMark size={size} className="relative drop-shadow-sm" />
+    </div>
+  );
+}
+
 export default function Logo({ size = 40, withText = true, tagline = true, className = "" }) {
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
-      <span className="relative">
-        <span className="absolute inset-0 rounded-[14px] bg-blush-400/40 blur-lg animate-glow-pulse" aria-hidden="true" />
-        <LogoMark size={size} className="relative drop-shadow-sm" />
-      </span>
+      <LogoMark size={size} className="drop-shadow-sm" />
       {withText && (
         <span className="flex flex-col leading-none">
           <span className="font-display text-2xl font-semibold tracking-tight text-gradient">

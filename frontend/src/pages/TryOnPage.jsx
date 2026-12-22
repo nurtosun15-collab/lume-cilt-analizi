@@ -735,42 +735,16 @@ function ProductInputZone({ onLoad, preview, required }) {
     reader.readAsDataURL(file);
   }
 
-  function isProductPage(url) {
-    return /trendyol\.com|hepsiburada\.com|n11\.com|amazon\.|gittigidiyor|morhipo/i.test(url)
-      && !/\.(jpg|jpeg|png|webp)(\?|$)/i.test(url);
-  }
-
   async function handleUrlLoad() {
     const url = urlValue.trim();
     if (!url) return;
     setUrlLoading(true);
     setUrlError(null);
     try {
-      // Ürün sayfası URL'i → backend üzerinden görsel çek
-      if (isProductPage(url)) {
-        const data = await fetchProductImage(url);
-        onLoad(`data:${data.media_type};base64,${data.image_base64}`, data.media_type);
-        return;
-      }
-
-      // Direkt görsel URL'i → doğrudan yükle
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = () => reject(new Error("Görsel yüklenemedi. URL geçerli mi?"));
-        img.src = url;
-      });
-      try {
-        const cv = document.createElement("canvas");
-        cv.width = img.naturalWidth;
-        cv.height = img.naturalHeight;
-        cv.getContext("2d").drawImage(img, 0, 0);
-        onLoad(cv.toDataURL("image/jpeg", 0.9), "image/jpeg");
-      } catch {
-        setUrlError("Bu site görseli işlememize izin vermiyor. Görseli indirip dosya olarak yükle.");
-        onLoad(url, "image/jpeg");
-      }
+      // Her URL backend üzerinden çek — CORS sorununu tamamen ortadan kaldırır
+      // (hem trendyol.com hem cdn.dsmcdn.com hem başka siteler)
+      const data = await fetchProductImage(url);
+      onLoad(`data:${data.media_type};base64,${data.image_base64}`, data.media_type);
     } catch (err) {
       setUrlError(err.message);
     } finally {

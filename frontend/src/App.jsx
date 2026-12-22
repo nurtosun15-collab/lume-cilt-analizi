@@ -1,28 +1,21 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 import UploadForm from "./components/UploadForm.jsx";
 import ResultView from "./components/ResultView.jsx";
 import Loader from "./components/Loader.jsx";
 import ProductsPage from "./pages/ProductsPage.jsx";
-import Logo, { LogoMark } from "./components/Logo.jsx";
+import TryOnPage from "./pages/TryOnPage.jsx";
+import Logo, { LogoMark, LogoHero } from "./components/Logo.jsx";
 import { analyzeImage } from "./api.js";
 
-/* Sayfanın arkasında süzülen yumuşak degrade "blob"lar — derinlik ve hareket katar. */
 function Background() {
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute -left-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-blush-300/40 blur-3xl animate-blob" />
-      <div className="absolute right-[-6rem] top-10 h-[24rem] w-[24rem] rounded-full bg-plum-300/40 blur-3xl animate-blob [animation-delay:4s]" />
-      <div className="absolute bottom-[-8rem] left-1/3 h-[26rem] w-[26rem] rounded-full bg-gold-200/50 blur-3xl animate-blob [animation-delay:8s]" />
-      {/* ince doku */}
-      <div
-        className="absolute inset-0 opacity-[0.025]"
-        style={{
-          backgroundImage:
-            "radial-gradient(#723d7c 1px, transparent 1px)",
-          backgroundSize: "22px 22px",
-        }}
-      />
+      <div className="absolute -left-40 -top-40 h-[42rem] w-[42rem] rounded-full bg-blush-200/30 blur-3xl" />
+      <div className="absolute right-[-10rem] top-16 h-[32rem] w-[32rem] rounded-full bg-plum-200/22 blur-3xl" />
+      <div className="absolute bottom-[-12rem] left-1/3 h-[34rem] w-[34rem] rounded-full bg-rose-100/28 blur-3xl" />
+      <div className="absolute inset-0 opacity-[0.013]"
+        style={{ backgroundImage: "radial-gradient(#c9405f 1px,transparent 1px)", backgroundSize: "36px 36px" }} />
     </div>
   );
 }
@@ -56,25 +49,63 @@ function NavBar() {
       <div className="flex items-center gap-1">
         <NavLink to="/" active={pathname === "/"}>Analiz</NavLink>
         <NavLink to="/urunler" active={pathname === "/urunler"}>Karşılaştırma</NavLink>
+        <NavLink to="/prova" active={pathname === "/prova"}>Prova</NavLink>
       </div>
     </nav>
   );
 }
 
+const FEATURES = [
+  { label: "Renk Paleti" },
+  { label: "Mevsimsel Tip" },
+  { label: "Makyaj Önerileri" },
+  { label: "Saç Rengi" },
+  { label: "Bakım Rutini" },
+];
+
 function Hero() {
   return (
-    <header className="mx-auto mb-10 max-w-3xl text-center">
-      <div className="mb-5 inline-flex items-center gap-2 rounded-full glass-soft px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-blush-600 animate-fade-up">
-        <span className="h-1.5 w-1.5 animate-glow-pulse rounded-full bg-blush-500" />
-        Yapay Zeka Destekli Kişisel Cilt Analizi
+    <header className="mx-auto mb-14 max-w-3xl">
+      {/* Badge */}
+      <div className="mb-8 flex justify-center animate-fade-up">
+        <span className="inline-flex items-center gap-2 rounded-full border border-blush-200/80 bg-white/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-blush-600 shadow-sm backdrop-blur-sm">
+          <span className="h-1.5 w-1.5 rounded-full bg-blush-400" />
+          AI Destekli Kişisel Cilt &amp; Renk Analizi
+        </span>
       </div>
-      <h1 className="font-display text-4xl font-semibold leading-tight text-slate-800 animate-fade-up delay-75 sm:text-5xl">
-        Cildini bul, <span className="text-gradient">kendini keşfet</span>.
-      </h1>
-      <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-500 animate-fade-up delay-150">
-        Bir fotoğraf yükle — sana özel renk paleti, mevsimsel tip analizi, makyaj
-        önerileri, saç rengi rehberi ve kişisel bakım rutini saniyeler içinde hazır.
+
+      {/* Logo mark */}
+      <div className="mb-8 flex justify-center animate-fade-up">
+        <LogoHero size={68} />
+      </div>
+
+      {/* Headline */}
+      <div className="text-center animate-fade-up delay-75">
+        <h1 className="font-display text-5xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-6xl">
+          Cildini tanı,
+        </h1>
+        <h1 className="font-display text-5xl font-bold leading-[1.08] tracking-tight sm:text-6xl">
+          <span className="text-gradient">rengini keşfet</span>.
+        </h1>
+      </div>
+
+      {/* Subtitle */}
+      <p className="mx-auto mt-6 max-w-md text-center text-[15px] leading-relaxed text-slate-500 animate-fade-up delay-150">
+        Bir fotoğraf yeterli — yapay zeka ile sana özel mevsimsel tip,
+        renk paleti ve kişisel makyaj önerileri saniyeler içinde hazır.
       </p>
+
+      {/* Feature pills */}
+      <div className="mt-7 flex flex-wrap justify-center gap-2 animate-fade-up delay-200">
+        {FEATURES.map((f) => (
+          <span
+            key={f.label}
+            className="rounded-full border border-slate-100 bg-white/60 px-3.5 py-1 text-xs font-medium text-slate-500 shadow-sm backdrop-blur-sm"
+          >
+            {f.label}
+          </span>
+        ))}
+      </div>
     </header>
   );
 }
@@ -86,9 +117,9 @@ function AnalysisPage() {
   const [errorMsg, setErrorMsg] = useState(null);
   const [backendReady, setBackendReady] = useState(false);
 
-  useState(() => {
+  useEffect(() => {
     (window.__backendReady || Promise.resolve(true)).then(() => setBackendReady(true));
-  });
+  }, []);
 
   async function handleAnalyze({ imageBase64, mediaType, previewUrl, reportBase64, reportMediaType, form }) {
     setPreviewUrl(previewUrl);
@@ -135,7 +166,7 @@ function AnalysisPage() {
       )}
       {status === "error" && (
         <div className="mx-auto max-w-md rounded-3xl glass p-8 text-center shadow-glow animate-scale-in">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blush-50 text-4xl animate-floaty">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blush-50 text-4xl">
             😕
           </div>
           <h2 className="mb-2 text-lg font-semibold text-slate-800">Bir şeyler ters gitti</h2>
@@ -163,6 +194,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<AnalysisPage />} />
           <Route path="/urunler" element={<ProductsPage />} />
+          <Route path="/prova" element={<TryOnPage />} />
         </Routes>
       </div>
       <footer className="mt-20 flex flex-col items-center gap-2 text-center">
