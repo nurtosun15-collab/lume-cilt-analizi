@@ -63,6 +63,8 @@ def _require_client():
 
 def _strip_json_fences(text: str) -> str:
     text = text.strip()
+    # Qwen3 thinking tags
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
     m = re.search(r"```(?:json)?\s*(.*?)\s*```", text, re.DOTALL)
     if m:
         return m.group(1).strip()
@@ -88,20 +90,25 @@ def _vision(system: str, user_parts: list, max_tokens: int) -> str:
 
 
 def _text(system: str, user_text: str, max_tokens: int, json_mode: bool = True) -> str:
-    kwargs = {"response_format": {"type": "json_object"}} if json_mode else {}
-    try:
-        resp = _client.chat.completions.create(
-            model=TEXT_MODEL,
-            messages=[
-                {"role": "system", "content": system},
-                {"role": "user",   "content": user_text},
-            ],
-            max_tokens=max_tokens,
-            **kwargs,
-        )
-        return resp.choices[0].message.content or ""
-    except Exception as exc:
-        raise ClaudeError(f"Groq text çağrısı başarısız: {exc}") from exc
+    # JSON mode: önce dene, model desteklemiyorsa onsuz tekrar dene
+    for use_json in ([True, False] if json_mode else [False]):
+        kwargs = {"response_format": {"type": "json_object"}} if use_json else {}
+        try:
+            resp = _client.chat.completions.create(
+                model=TEXT_MODEL,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user",   "content": user_text},
+                ],
+                max_tokens=max_tokens,
+                **kwargs,
+            )
+            return resp.choices[0].message.content or ""
+        except Exception as exc:
+            if use_json and "json" in str(exc).lower():
+                continue  # JSON mode desteklenmiyor, onsuz dene
+            raise ClaudeError(f"Groq text çağrısı başarısız: {exc}") from exc
+    raise ClaudeError("Groq text çağrısı başarısız.")
 
 
 def analyze_skin(
