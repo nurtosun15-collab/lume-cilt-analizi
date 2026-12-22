@@ -1,16 +1,12 @@
 """
-Gemini Vision çağrıları: cilt analizi, sohbet, ürün karşılaştırma.
-API key sadece burada okunur, frontend'e asla gönderilmez.
+Groq Vision + Text çağrıları: cilt analizi, sohbet, ürün karşılaştırma.
+Groq ücretsiz — günde 14.400 istek, kredi kartı gerekmez.
 """
 
 import os
 import re
 import json
-import base64
-import time
-
-from google import genai
-from google.genai import types
+from groq import Groq
 
 from prompts import (
     SYSTEM_PROMPT,
@@ -20,11 +16,12 @@ from prompts import (
     build_compare_user_text,
 )
 
-MODEL = "gemini-3.5-flash"
-MAX_TOKENS = 3500
-CHAT_MAX_TOKENS = 600
-COMPARE_MAX_TOKENS = 2000
-TRYON_MAX_TOKENS = 1200
+VISION_MODEL = "llama-3.2-90b-vision-preview"   # görsel analiz
+TEXT_MODEL   = "llama-3.3-70b-versatile"         # metin/karşılaştırma/sohbet
+MAX_TOKENS        = 3500
+CHAT_MAX_TOKENS   = 600
+COMPARE_MAX_TOKENS= 2000
+TRYON_MAX_TOKENS  = 1200
 
 TRYON_SYSTEM_PROMPT = """Sen samimi, sıcak bir Türk stil danışmanısın. Kullanıcı sana bir ürün fotoğrafı (ruj, kıyafet, göz farı, fondöten, kıyafet vb.) yolluyor; bazen kendi selfie'sini de ekliyor. Sen bu ürünün o kişiye uyumunu değerlendirip dürüst, arkadaşça öneriler yapacaksın.
 
@@ -32,9 +29,7 @@ Türkçe konuş. Samimi ol — aşırı resmi olmadan gerçekten faydalı ol.
 
 ÖNEMLI: benzer_oneriler ve samimi_yorum alanlarında Türkiye'de bulunan markaların SPESIFIK ürün ve ton adlarını ver.
 Örnekler: "Flormar Perfect Matte 23 Ruby Red", "Golden Rose Velvet Matte 09 Nude Beige", "NYX Soft Matte Lip Cream Amsterdam",
-"Maybelline Color Sensational 630 Berry Stain", "Unfilter Beauty 02 Blush Gloss", "MAC Ruby Woo",
-"Charlotte Tilbury Pillow Talk", "Rimmel Stay Matte 210 Rose Blush", "Farmasi Rouge Mat 05".
-Sadece ürün adı değil, neden önerdiğini de kısaca söyle.
+"Maybelline Color Sensational 630 Berry Stain", "MAC Ruby Woo", "Charlotte Tilbury Pillow Talk".
 
 Aşağıdaki JSON şemasını döndür (Türkçe içerikle), başka hiçbir şey yazma:
 {
@@ -44,7 +39,7 @@ Aşağıdaki JSON şemasını döndür (Türkçe içerikle), başka hiçbir şey
   "renk_uyumu": "<ürünün rengi ile kişinin undertone/cilt tonu uyumu hakkında>",
   "stil_ipuclari": ["<ipucu 1>", "<ipucu 2>", "<ipucu 3>"],
   "benzer_oneriler": ["<Marka Ürün Ton — neden öneriyorum>", "<Marka Ürün Ton — neden>", "<Marka Ürün Ton — neden>"],
-  "samimi_yorum": "<sana özel, samimi, kısa bir yorum — 'Flormar 23 nolu ruj soğuk tonun için biçilmiş kaftan' tarzında>"
+  "samimi_yorum": "<sana özel, samimi, kısa bir yorum>"
 }
 
 Selfie yoksa cilt tonu analizi yoktur, sadece genel stil/renk değerlendirmesi yap.
@@ -52,19 +47,18 @@ JSON'dan önce veya sonra hiçbir açıklama yazma."""
 
 
 class ClaudeError(Exception):
-    """API çağrısı veya JSON parse başarısız olduğunda fırlatılır."""
     def __init__(self, message: str, raw: str | None = None):
         super().__init__(message)
         self.raw = raw
 
 
-_api_key = os.getenv("GOOGLE_API_KEY")
-_client = genai.Client(api_key=_api_key) if _api_key else None
+_api_key = os.getenv("GROQ_API_KEY")
+_client  = Groq(api_key=_api_key) if _api_key else None
 
 
 def _require_client():
     if not _client:
-        raise ClaudeError("GOOGLE_API_KEY tanımlı değil. backend/.env dosyasını doldurun.")
+        raise ClaudeError("GROQ_API_KEY tanımlı değil. backend/.env dosyasını doldurun.")
 
 
 def _strip_json_fences(text: str) -> str:
@@ -78,32 +72,36 @@ def _strip_json_fences(text: str) -> str:
     return text
 
 
-def _img_part(b64: str, media_type: str) -> types.Part:
-    return types.Part.from_bytes(data=base64.b64decode(b64), mime_type=media_type)
+def _vision(system: str, user_parts: list, max_tokens: int) -> str:
+    try:
+        resp = _client.chat.completions.create(
+            model=VISION_MODEL,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user",   "content": user_parts},
+            ],
+            max_tokens=max_tokens,
+        )
+        return resp.choices[0].message.content or ""
+    except Exception as exc:
+        raise ClaudeError(f"Groq vision çağrısı başarısız: {exc}") from exc
 
 
-def _cfg(system: str, max_tokens: int, json_out: bool = True) -> types.GenerateContentConfig:
-    return types.GenerateContentConfig(
-        system_instruction=system,
-        max_output_tokens=max_tokens,
-        response_mime_type="application/json" if json_out else "text/plain",
-    )
-
-
-def _generate(contents, cfg: types.GenerateContentConfig) -> str:
-    """503 yoğunluk hatalarında 3 kez retry yapar."""
-    for attempt in range(3):
-        try:
-            resp = _client.models.generate_content(model=MODEL, contents=contents, config=cfg)
-            return resp.text
-        except Exception as exc:
-            msg = str(exc)
-            if "503" in msg and attempt < 2:
-                print(f"[RETRY {attempt+1}] 503 yoğunluk, {2**attempt}s bekleniyor...")
-                time.sleep(2 ** attempt)
-                continue
-            raise ClaudeError(f"Gemini API çağrısı başarısız: {exc}") from exc
-    raise ClaudeError("Gemini şu an yoğun, lütfen birkaç saniye bekleyip tekrar deneyin.")
+def _text(system: str, user_text: str, max_tokens: int, json_mode: bool = True) -> str:
+    kwargs = {"response_format": {"type": "json_object"}} if json_mode else {}
+    try:
+        resp = _client.chat.completions.create(
+            model=TEXT_MODEL,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user",   "content": user_text},
+            ],
+            max_tokens=max_tokens,
+            **kwargs,
+        )
+        return resp.choices[0].message.content or ""
+    except Exception as exc:
+        raise ClaudeError(f"Groq text çağrısı başarısız: {exc}") from exc
 
 
 def analyze_skin(
@@ -114,19 +112,17 @@ def analyze_skin(
     report_media_type: str | None = None,
 ) -> dict:
     _require_client()
-    contents = [_img_part(base64_image, media_type)]
+
+    user_parts = [
+        {"type": "image_url", "image_url": {"url": f"data:{media_type};base64,{base64_image}"}},
+    ]
     if report_base64:
-        contents.append(_img_part(report_base64, report_media_type or "image/jpeg"))
-    contents.append(types.Part.from_text(text=build_user_context(form)))
+        user_parts.append({"type": "image_url", "image_url": {"url": f"data:{report_media_type or 'image/jpeg'};base64,{report_base64}"}})
+    user_parts.append({"type": "text", "text": build_user_context(form)})
 
-    try:
-        raw = _generate(contents, _cfg(SYSTEM_PROMPT, MAX_TOKENS))
-    except ClaudeError:
-        raise
-    except Exception as exc:
-        raise ClaudeError(f"Gemini API çağrısı başarısız: {exc}") from exc
+    raw = _vision(SYSTEM_PROMPT, user_parts, MAX_TOKENS)
+    print("=== Groq (analiz) ===\n", raw[:400])
 
-    print("=== Gemini (analiz) ===\n", raw[:400])
     cleaned = _strip_json_fences(raw)
     try:
         data = json.loads(cleaned)
@@ -142,38 +138,28 @@ def chat_followup(conversation_history: list, skin_analysis: dict) -> str:
     _require_client()
     system = build_chat_system(skin_analysis)
 
-    # Claude formatı → Gemini history formatı
-    history = []
-    for msg in conversation_history[:-1]:
-        role = "model" if msg["role"] == "assistant" else "user"
-        history.append(types.Content(role=role, parts=[types.Part.from_text(text=msg.get("content", ""))]))
-
-    last = conversation_history[-1].get("content", "") if conversation_history else ""
+    # Geçmişi Groq formatına çevir (content string olmalı)
+    messages = [{"role": "system", "content": system}]
+    for msg in conversation_history:
+        role = "assistant" if msg["role"] == "assistant" else "user"
+        messages.append({"role": role, "content": msg.get("content", "")})
 
     try:
-        chat = _client.chats.create(
-            model=MODEL,
-            config=_cfg(system, CHAT_MAX_TOKENS, json_out=False),
-            history=history,
+        resp = _client.chat.completions.create(
+            model=TEXT_MODEL,
+            messages=messages,
+            max_tokens=CHAT_MAX_TOKENS,
         )
-        resp = chat.send_message(last)
-        return resp.text
+        return resp.choices[0].message.content or ""
     except Exception as exc:
-        raise ClaudeError(f"Sohbet API çağrısı başarısız: {exc}") from exc
+        raise ClaudeError(f"Sohbet çağrısı başarısız: {exc}") from exc
 
 
 def compare_products(skin_analysis: dict, products: list) -> dict:
     _require_client()
     user_text = build_compare_user_text(skin_analysis, products)
-
-    try:
-        raw = _generate([types.Part.from_text(text=user_text)], _cfg(COMPARE_SYSTEM_PROMPT, COMPARE_MAX_TOKENS))
-    except ClaudeError:
-        raise
-    except Exception as exc:
-        raise ClaudeError(f"Karşılaştırma API çağrısı başarısız: {exc}") from exc
-
-    print("=== Gemini (karşılaştırma) ===\n", raw[:400])
+    raw = _text(COMPARE_SYSTEM_PROMPT, user_text, COMPARE_MAX_TOKENS)
+    print("=== Groq (karşılaştırma) ===\n", raw[:400])
     cleaned = _strip_json_fences(raw)
     try:
         return json.loads(cleaned)
@@ -189,9 +175,12 @@ def analyze_tryon(
     skin_analysis: dict,
 ) -> dict:
     _require_client()
-    contents = [_img_part(product_b64, product_media_type)]
+
+    user_parts = [
+        {"type": "image_url", "image_url": {"url": f"data:{product_media_type};base64,{product_b64}"}},
+    ]
     if user_photo_b64:
-        contents.append(_img_part(user_photo_b64, user_photo_media_type or "image/jpeg"))
+        user_parts.append({"type": "image_url", "image_url": {"url": f"data:{user_photo_media_type or 'image/jpeg'};base64,{user_photo_b64}"}})
 
     ctx = ["Bu ürünü bana analiz et."]
     if skin_analysis:
@@ -201,16 +190,10 @@ def analyze_tryon(
         if ct: ctx.append(f"Cilt tonu: {ct}")
     if user_photo_b64:
         ctx.append("İkinci fotoğraf kişinin selfie'si.")
-    contents.append(types.Part.from_text(text=" ".join(ctx)))
+    user_parts.append({"type": "text", "text": " ".join(ctx)})
 
-    try:
-        raw = _generate(contents, _cfg(TRYON_SYSTEM_PROMPT, TRYON_MAX_TOKENS))
-    except ClaudeError:
-        raise
-    except Exception as exc:
-        raise ClaudeError(f"Prova API çağrısı başarısız: {exc}") from exc
-
-    print("=== Gemini (tryon) ===\n", raw[:400])
+    raw = _vision(TRYON_SYSTEM_PROMPT, user_parts, TRYON_MAX_TOKENS)
+    print("=== Groq (tryon) ===\n", raw[:400])
     cleaned = _strip_json_fences(raw)
     try:
         return json.loads(cleaned)
