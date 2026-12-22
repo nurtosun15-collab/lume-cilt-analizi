@@ -48,6 +48,35 @@ def health():
     return jsonify({"status": "ok"})
 
 
+@app.get("/api/find-model")
+def find_model():
+    """Çalışan Gemini modelini bulur — geçici debug endpoint."""
+    from claude_client import _client, _cfg
+    from google.genai import types
+    test_models = [
+        "gemini-3.8-flash", "gemini-3.8-flash-lite",
+        "gemini-3.5-flash", "gemini-3.5-flash-lite",
+        "gemini-3.0-flash", "gemini-2.5-flash",
+        "gemini-2.5-flash-lite", "gemini-2.5-pro",
+        "gemini-2.0-flash", "gemini-2.0-flash-lite",
+        "gemini-2.0-flash-exp", "gemini-1.5-flash",
+        "gemini-1.5-flash-002", "gemini-1.5-flash-latest",
+    ]
+    results = {}
+    for m in test_models:
+        try:
+            resp = _client.models.generate_content(
+                model=m,
+                contents=[types.Part.from_text(text="Merhaba, kısaca tanıt kendini.")],
+                config=types.GenerateContentConfig(max_output_tokens=50),
+            )
+            results[m] = "OK: " + (resp.text or "")[:60]
+            break  # ilk çalışanı bul
+        except Exception as e:
+            results[m] = str(e)[:80]
+    return jsonify(results)
+
+
 @app.post("/api/analyze")
 def analyze():
     """
