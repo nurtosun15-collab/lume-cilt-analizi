@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { analyzeProductMatch } from "../api.js";
+import { analyzeProductMatch, fetchProductImage } from "../api.js";
 import allProducts from "../data/products.json";
 
 /* ─── Renk yardımcıları ─────────────────────────────────────────────────── */
@@ -88,13 +88,30 @@ function shiftHue(srcData, originHue, targetHue, tolerance) {
   return out;
 }
 
-/* ─── Beyaz arka plan temizleyici (edge flood-fill) ─────────────────────── */
-function removeWhiteBg(srcData, width, height) {
+/* ─── Arka plan temizleyici (köşelerden renk tespiti + flood-fill) ──────── */
+function removeBackground(srcData, width, height) {
   const data = new Uint8ClampedArray(srcData);
+
+  // Köşe ve kenar orta noktalarından arka plan rengini örnekle
+  const pts = [
+    [0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1],
+    [Math.floor(width / 2), 0], [Math.floor(width / 2), height - 1],
+    [0, Math.floor(height / 2)], [width - 1, Math.floor(height / 2)],
+  ];
+  let bgR = 0, bgG = 0, bgB = 0;
+  pts.forEach(([x, y]) => {
+    const pi = (y * width + x) * 4;
+    bgR += srcData[pi]; bgG += srcData[pi + 1]; bgB += srcData[pi + 2];
+  });
+  bgR /= pts.length; bgG /= pts.length; bgB /= pts.length;
+
+  // Kenardan flood-fill — arka plan rengine yakın pikselleri sil
   const visited = new Uint8Array(width * height);
   const stack = [];
   for (let x = 0; x < width; x++) { stack.push(x, 0, x, height - 1); }
   for (let y = 1; y < height - 1; y++) { stack.push(0, y, width - 1, y); }
+
+  const THRESHOLD = 60;
   while (stack.length) {
     const y = stack.pop(), x = stack.pop();
     if (x < 0 || x >= width || y < 0 || y >= height) continue;
@@ -102,9 +119,8 @@ function removeWhiteBg(srcData, width, height) {
     if (visited[idx]) continue;
     visited[idx] = 1;
     const pi = idx * 4;
-    const avg = (data[pi] + data[pi + 1] + data[pi + 2]) / 3;
-    const spread = Math.max(data[pi], data[pi + 1], data[pi + 2]) - Math.min(data[pi], data[pi + 1], data[pi + 2]);
-    if (avg > 218 && spread < 42) {
+    const dr = data[pi] - bgR, dg = data[pi + 1] - bgG, db = data[pi + 2] - bgB;
+    if (Math.sqrt(dr * dr + dg * dg + db * db) < THRESHOLD) {
       data[pi + 3] = 0;
       stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
     }
@@ -369,7 +385,7 @@ function CanvasTryOn({ productDataUrl, userDataUrl }) {
   const [productImg, setProductImg] = useState(null);
   const [productAspect, setProductAspect] = useState(1);
   const [cvDims, setCvDims] = useState({ w: 1, h: 1 });
-  const [pos, setPos] = useState({ x: 0.25, y: 0.1, scale: 0.5, opacity: 0.92 });
+  const [pos, setPos] = useState({ x: 0.05, y: 0.28, scale: 0.88, opacity: 0.95 });
   const [isDragging, setIsDragging] = useState(false);
   const [bgProcessed, setBgProcessed] = useState(false);
   const dragRef = useRef({ offsetX: 0, offsetY: 0 });
@@ -401,7 +417,7 @@ function CanvasTryOn({ productDataUrl, userDataUrl }) {
       try {
         ctx.drawImage(img, 0, 0, w, h);
         const id = ctx.getImageData(0, 0, w, h);
-        const processed = removeWhiteBg(id.data, w, h);
+        const processed = removeBackground(id.data, w, h);
         ctx.putImageData(new ImageData(processed, w, h), 0, 0);
         cleaned = true;
       } catch {
@@ -564,7 +580,7 @@ function CanvasTryOn({ productDataUrl, userDataUrl }) {
               İndir
             </button>
             <button
-              onClick={() => setPos({ x: 0.25, y: 0.1, scale: 0.5, opacity: 0.92 })}
+              onClick={() => setPos({ x: 0.05, y: 0.28, scale: 0.88, opacity: 0.95 })}
               className="rounded-xl border border-slate-200 bg-white/60 px-4 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
             >
               Sıfırla
@@ -719,12 +735,25 @@ function ProductInputZone({ onLoad, preview, required }) {
     reader.readAsDataURL(file);
   }
 
+  function isProductPage(url) {
+    return /trendyol\.com|hepsiburada\.com|n11\.com|amazon\.|gittigidiyor|morhipo/i.test(url)
+      && !/\.(jpg|jpeg|png|webp)(\?|$)/i.test(url);
+  }
+
   async function handleUrlLoad() {
     const url = urlValue.trim();
     if (!url) return;
     setUrlLoading(true);
     setUrlError(null);
     try {
+      // Ürün sayfası URL'i → backend üzerinden görsel çek
+      if (isProductPage(url)) {
+        const data = await fetchProductImage(url);
+        onLoad(`data:${data.media_type};base64,${data.image_base64}`, data.media_type);
+        return;
+      }
+
+      // Direkt görsel URL'i → doğrudan yükle
       const img = new Image();
       img.crossOrigin = "anonymous";
       await new Promise((resolve, reject) => {
@@ -739,9 +768,8 @@ function ProductInputZone({ onLoad, preview, required }) {
         cv.getContext("2d").drawImage(img, 0, 0);
         onLoad(cv.toDataURL("image/jpeg", 0.9), "image/jpeg");
       } catch {
-        // CORS blocked canvas extraction — still show image but warn
-        setUrlError("Bu site görseli işlememize izin vermiyor. Renk değiştirici çalışmaz, Stil Analizi için görsel indir ve yükle.");
-        onLoad(url, "image/jpeg"); // pass URL directly for display only
+        setUrlError("Bu site görseli işlememize izin vermiyor. Görseli indirip dosya olarak yükle.");
+        onLoad(url, "image/jpeg");
       }
     } catch (err) {
       setUrlError(err.message);

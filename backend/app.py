@@ -8,6 +8,8 @@ Akış:
 """
 
 import base64
+import re as _re
+import urllib.request
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -46,6 +48,86 @@ def _decode_image(b64_raw: str, field_name: str = "Görsel"):
 @app.get("/api/health")
 def health():
     return jsonify({"status": "ok"})
+
+
+@app.get("/api/fetch-product-image")
+def fetch_product_image():
+    """
+    Trendyol veya başka bir ürün sayfasından görseli çekip base64 döndürür.
+    url param: ürün sayfası URL'i veya direkt görsel URL'i
+    """
+    url = request.args.get("url", "").strip()
+    if not url:
+        return jsonify({"error": "url parametresi gerekli"}), 400
+
+    _HEADERS = {
+        "User-Agent": (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/120.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,*/*;q=0.9",
+        "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+    }
+
+    def _fetch(target_url, headers=None):
+        req = urllib.request.Request(target_url, headers=headers or _HEADERS)
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return r.read(), r.headers.get("Content-Type", "image/jpeg")
+
+    try:
+        # Direkt görsel URL'i mi?
+        if _re.search(r'\.(jpg|jpeg|png|webp)(\?|$)', url, _re.IGNORECASE):
+            img_data, ct = _fetch(url)
+            media_type = ct.split(";")[0].strip() or "image/jpeg"
+            return jsonify({
+                "image_base64": base64.b64encode(img_data).decode(),
+                "media_type": media_type,
+            })
+
+        # Ürün sayfası — HTML'den og:image çek
+        html_bytes, _ = _fetch(url)
+        html = html_bytes.decode("utf-8", errors="ignore")
+
+        # og:image meta tag
+        m = _re.search(
+            r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+            html, _re.IGNORECASE
+        ) or _re.search(
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+            html, _re.IGNORECASE
+        )
+
+        # Trendyol CDN fallback
+        if not m:
+            m = _re.search(r'(https://cdn\.dsmcdn\.com[^\s"\'\\]+\.jpg)', html)
+
+        if not m:
+            return jsonify({
+                "error": (
+                    "Ürün görseli bulunamadı. Trendyol'da ürün fotoğrafına sağ tıkla → "
+                    "'Görüntüyü yeni sekmede aç' → o URL'i kopyala ve buraya yapıştır."
+                )
+            }), 404
+
+        img_url = m.group(1)
+        img_data, ct = _fetch(img_url, {"User-Agent": _HEADERS["User-Agent"]})
+        media_type = ct.split(";")[0].strip() or "image/jpeg"
+        if "text" in media_type:
+            media_type = "image/jpeg"
+
+        return jsonify({
+            "image_base64": base64.b64encode(img_data).decode(),
+            "media_type": media_type,
+        })
+
+    except Exception as exc:
+        return jsonify({
+            "error": (
+                f"Görsel çekilemedi ({str(exc)[:80]}). "
+                "Trendyol'da ürün fotoğrafına sağ tıkla → 'Görüntüyü yeni sekmede aç' → o URL'i kopyala."
+            )
+        }), 502
 
 
 @app.post("/api/analyze")

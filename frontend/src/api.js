@@ -14,11 +14,11 @@ function resolveApiUrl() {
 
 const API_URL = resolveApiUrl();
 
-// Sayfa açılınca backend'i uyandır; Promise döner — hazır olana kadar beklenebilir.
+// Sayfa açılınca backend'i uyandır — Render cold start 60 sn sürebilir.
 export async function warmupBackend() {
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 20; i++) {
     try {
-      const res = await fetch(`${API_URL}/api/health`, { signal: AbortSignal.timeout(12000) });
+      const res = await fetch(`${API_URL}/api/health`, { signal: AbortSignal.timeout(10000) });
       if (res.ok) return true;
     } catch (_) {}
     await new Promise((r) => setTimeout(r, 3000));
@@ -29,20 +29,29 @@ export async function warmupBackend() {
 async function _post(path, body) {
   let response;
   try {
+    // /api/analyze için 85 sn timeout — Render free tier 90 sn'de keser
+    const timeoutMs = path.includes("analyze") ? 85000 : 30000;
     response = await fetch(`${API_URL}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
     });
-  } catch {
-    throw new Error("Sunucuya bağlanılamadı. Backend'in çalıştığından emin olun.");
+  } catch (err) {
+    if (err.name === "TimeoutError" || err.name === "AbortError") {
+      throw new Error("Analiz çok uzun sürdü. Lütfen tekrar deneyin.");
+    }
+    throw new Error("Sunucuya bağlanılamadı. Lütfen birkaç saniye bekleyip tekrar deneyin.");
   }
 
   let data;
   try {
     data = await response.json();
-  } catch {
-    throw new Error("Sunucudan geçersiz yanıt alındı.");
+  } catch (err) {
+    if (err.name === "TimeoutError" || err.name === "AbortError") {
+      throw new Error("Analiz çok uzun sürdü. Lütfen tekrar deneyin.");
+    }
+    throw new Error(`Sunucudan geçersiz yanıt alındı (HTTP ${response.status}). Lütfen tekrar deneyin.`);
   }
 
   if (!response.ok) {
@@ -71,6 +80,32 @@ export async function sendChatMessage({ conversationHistory, skinAnalysis }) {
 export async function compareProducts({ products, skinAnalysis }) {
   return _post("/api/compare", {
     products,
+    skin_analysis: skinAnalysis,
+  });
+}
+
+export async function fetchProductImage(url) {
+  const response = await fetch(
+    `${API_URL}/api/fetch-product-image?url=${encodeURIComponent(url)}`,
+    { signal: AbortSignal.timeout(20000) }
+  );
+  const data = await response.json();
+  if (!response.ok) throw new Error(data?.error || "Görsel getirilemedi.");
+  return data; // { image_base64, media_type }
+}
+
+export async function analyzeProductMatch({
+  productImageBase64,
+  productMediaType,
+  userPhotoBase64,
+  userPhotoMediaType,
+  skinAnalysis,
+}) {
+  return _post("/api/tryon", {
+    product_image_base64: productImageBase64,
+    product_media_type: productMediaType,
+    user_photo_base64: userPhotoBase64 || null,
+    user_photo_media_type: userPhotoMediaType || null,
     skin_analysis: skinAnalysis,
   });
 }
