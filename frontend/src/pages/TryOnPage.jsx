@@ -669,16 +669,84 @@ function ResultCard({ result }) {
   );
 }
 
-/* ─── Selfie upload zone (sadece dosya) ─────────────────────────────────── */
+/* ─── Kamera bileşeni ───────────────────────────────────────────────────── */
+function CameraCapture({ onCapture, onCancel }) {
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: "user" }, audio: false })
+      .then((stream) => {
+        streamRef.current = stream;
+        if (videoRef.current) videoRef.current.srcObject = stream;
+        setReady(true);
+      })
+      .catch((err) => {
+        onCancel?.();
+        alert("Kamera açılamadı: " + err.message);
+      });
+    return () => streamRef.current?.getTracks().forEach((t) => t.stop());
+  }, []);
+
+  function capture() {
+    const v = videoRef.current;
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    c.getContext("2d").drawImage(v, 0, 0);
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    onCapture(c.toDataURL("image/jpeg", 0.9), "image/jpeg");
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-3 p-3">
+      <div className="relative w-full overflow-hidden rounded-2xl bg-black" style={{ aspectRatio: "4/3" }}>
+        <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
+        {!ready && (
+          <div className="absolute inset-0 flex items-center justify-center text-xs text-white/70">Kamera açılıyor…</div>
+        )}
+      </div>
+      <div className="flex gap-2">
+        <button type="button" onClick={capture} disabled={!ready}
+          className="btn-shine rounded-xl px-5 py-2 text-sm font-semibold shadow-glow disabled:opacity-50">
+          Çek
+        </button>
+        <button type="button" onClick={onCancel}
+          className="rounded-xl border border-slate-200 bg-white/70 px-4 py-2 text-sm text-slate-600 transition hover:bg-slate-50">
+          İptal
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Selfie upload zone (dosya + kamera) ───────────────────────────────── */
 function UploadZone({ label, hint, onFile, preview, required }) {
   const inputRef = useRef();
   const [dragging, setDragging] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   function handleFile(file) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => onFile(e.target.result, file.type);
     reader.readAsDataURL(file);
+  }
+
+  if (cameraOpen) {
+    return (
+      <div className="flex flex-col gap-2">
+        <label className="text-sm font-semibold text-slate-700">{label}</label>
+        <div className="rounded-2xl border-2 border-blush-200 bg-blush-50/40">
+          <CameraCapture
+            onCapture={(dataUrl, type) => { onFile(dataUrl, type); setCameraOpen(false); }}
+            onCancel={() => setCameraOpen(false)}
+          />
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -692,17 +760,17 @@ function UploadZone({ label, hint, onFile, preview, required }) {
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); handleFile(e.dataTransfer.files[0]); }}
         className={
-          "relative flex min-h-[160px] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed transition-all duration-300 " +
+          "relative flex min-h-[140px] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed transition-all duration-300 " +
           (dragging ? "border-blush-400 bg-blush-50/60 scale-[1.01]"
             : preview ? "border-blush-300 bg-white/60"
             : "border-slate-200 bg-white/40 hover:border-blush-300 hover:bg-blush-50/30")
         }
       >
         {preview ? (
-          <img src={preview} alt={label} className="max-h-36 max-w-full rounded-xl object-contain" />
+          <img src={preview} alt={label} className="max-h-32 max-w-full rounded-xl object-contain" />
         ) : (
           <>
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blush-50 text-2xl">🤳</div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blush-50 text-xl">🤳</div>
             <div className="text-center">
               <p className="text-sm font-medium text-slate-600">Tıkla veya sürükle</p>
               <p className="mt-0.5 text-xs text-slate-400">{hint}</p>
@@ -712,9 +780,18 @@ function UploadZone({ label, hint, onFile, preview, required }) {
       </div>
       <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
         onChange={(e) => handleFile(e.target.files[0])} />
-      {preview && (
-        <button onClick={() => onFile(null, null)} className="self-end text-xs text-slate-400 hover:text-blush-500 transition">Kaldır</button>
-      )}
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); setCameraOpen(true); }}
+          className="text-xs font-semibold text-blush-600 hover:text-blush-700 transition"
+        >
+          📷 Selfie Çek
+        </button>
+        {preview && (
+          <button onClick={() => onFile(null, null)} className="text-xs text-slate-400 hover:text-blush-500 transition">Kaldır</button>
+        )}
+      </div>
     </div>
   );
 }

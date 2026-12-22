@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 
 const CILT_TIPI_SECENEKLERI = [
   { value: "kuru", label: "Kuru" },
@@ -24,35 +24,102 @@ const CILT_SORUNLARI = [
   { value: "yaglanma", label: "Yağlanma" },
 ];
 
+function CameraCapture({ onCapture, onCancel }) {
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: "user" }, audio: false })
+      .then((stream) => {
+        streamRef.current = stream;
+        if (videoRef.current) videoRef.current.srcObject = stream;
+        setReady(true);
+      })
+      .catch((err) => {
+        onCancel?.();
+        alert("Kamera açılamadı: " + err.message);
+      });
+    return () => streamRef.current?.getTracks().forEach((t) => t.stop());
+  }, []);
+
+  function capture() {
+    const v = videoRef.current;
+    const c = document.createElement("canvas");
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+    c.getContext("2d").drawImage(v, 0, 0);
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    const dataUrl = c.toDataURL("image/jpeg", 0.9);
+    onCapture(dataUrl, "image/jpeg");
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="relative w-full max-w-xs overflow-hidden rounded-2xl bg-black" style={{ aspectRatio: "4/3" }}>
+        <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
+        {!ready && (
+          <div className="absolute inset-0 flex items-center justify-center text-xs text-white/70">
+            Kamera açılıyor…
+          </div>
+        )}
+      </div>
+      <div className="flex gap-2">
+        <button type="button" onClick={capture} disabled={!ready}
+          className="btn-shine rounded-xl px-5 py-2 text-sm font-semibold shadow-glow disabled:opacity-50">
+          Çek
+        </button>
+        <button type="button" onClick={onCancel}
+          className="rounded-xl border border-slate-200 bg-white/70 px-4 py-2 text-sm text-slate-600 transition hover:bg-slate-50">
+          İptal
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const INPUT_CLS =
   "w-full rounded-xl border border-blush-200/70 bg-white/70 px-3 py-2.5 text-sm outline-none transition focus:border-blush-400 focus:ring-4 focus:ring-blush-100/70";
 
-function FileUploadBox({ label, hint, previewUrl, onFileChange, fileError, required = false }) {
+function FileUploadBox({ label, hint, previewUrl, onFileChange, onCapture, fileError, required = false }) {
+  const [cameraOpen, setCameraOpen] = useState(false);
+
   return (
     <div>
       <label className="mb-2 block text-sm font-semibold text-slate-700">
         {label} {required && <span className="text-blush-500">*</span>}
       </label>
-      <div className="group relative flex flex-col items-center gap-3 overflow-hidden rounded-2xl border-2 border-dashed border-blush-200 bg-blush-50/40 p-5 transition-all duration-300 hover:border-blush-400 hover:bg-blush-50/70">
-        {/* hover'da beliren parıltı */}
-        <span className="pointer-events-none absolute inset-0 -translate-x-[120%] bg-shimmer transition-none group-hover:animate-shimmer" />
-        {previewUrl ? (
-          <img
-            src={previewUrl}
-            alt="Önizleme"
-            className="h-40 w-40 rounded-2xl object-cover shadow-glow ring-2 ring-white animate-scale-in"
+      <div className="rounded-2xl border-2 border-dashed border-blush-200 bg-blush-50/40 p-5 transition-all duration-300 hover:border-blush-400">
+        {cameraOpen ? (
+          <CameraCapture
+            onCapture={(dataUrl, type) => { onCapture(dataUrl, type); setCameraOpen(false); }}
+            onCancel={() => setCameraOpen(false)}
           />
         ) : (
-          <div className="flex h-40 w-40 items-center justify-center rounded-2xl bg-white/80 p-3 text-center text-xs text-slate-400 transition-transform duration-300 group-hover:scale-[1.03]">
-            {hint}
+          <div className="flex flex-col items-center gap-3">
+            {previewUrl ? (
+              <img src={previewUrl} alt="Önizleme"
+                className="h-40 w-40 rounded-2xl object-cover shadow-glow ring-2 ring-white animate-scale-in" />
+            ) : (
+              <div className="flex h-40 w-40 items-center justify-center rounded-2xl bg-white/80 p-3 text-center text-xs text-slate-400">
+                {hint}
+              </div>
+            )}
+            <div className="flex flex-wrap justify-center gap-2">
+              <label className="btn-shine cursor-pointer rounded-full px-5 py-1.5 text-sm font-semibold shadow-glow">
+                {previewUrl ? "Değiştir" : "Fotoğraf Seç"}
+                <input type="file" accept="image/jpeg,image/png" onChange={onFileChange} className="hidden" />
+              </label>
+              <button type="button" onClick={() => setCameraOpen(true)}
+                className="rounded-full border border-blush-200 bg-white/70 px-4 py-1.5 text-sm font-semibold text-blush-600 transition hover:bg-blush-50">
+                📷 Selfie Çek
+              </button>
+            </div>
+            <p className="text-xs text-slate-400">JPG veya PNG · En fazla 5MB</p>
           </div>
         )}
-        <label className="btn-shine cursor-pointer rounded-full px-5 py-1.5 text-sm font-semibold shadow-glow transition hover:shadow-glow-lg">
-          {previewUrl ? "Değiştir" : "Fotoğraf Seç"}
-          <input type="file" accept="image/jpeg,image/png" onChange={onFileChange} className="hidden" />
-        </label>
-        <p className="text-xs text-slate-400">JPG veya PNG · En fazla 5MB</p>
       </div>
       {fileError && <p className="mt-1 text-sm font-medium text-red-600">{fileError}</p>}
     </div>
@@ -135,6 +202,14 @@ export default function UploadForm({ onSubmit, disabled }) {
     );
   }
 
+  function handleCapture(dataUrl, type) {
+    const base64 = dataUrl.split(",")[1];
+    setPreviewUrl(dataUrl);
+    setImageBase64(base64);
+    setMediaType(type);
+    setFileError(null);
+  }
+
   function handleReportChange(e) {
     setReportError(null);
     const file = e.target.files?.[0];
@@ -180,6 +255,7 @@ export default function UploadForm({ onSubmit, disabled }) {
         hint="Net, önden çekilmiş bir yüz fotoğrafı yükle"
         previewUrl={previewUrl}
         onFileChange={handleFileChange}
+        onCapture={handleCapture}
         fileError={fileError}
         required
       />

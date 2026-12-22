@@ -68,16 +68,20 @@ def fetch_product_image():
         ),
         "Accept": "text/html,application/xhtml+xml,*/*;q=0.9",
         "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+        "Referer": "https://www.trendyol.com/",
     }
 
-    def _fetch(target_url, headers=None):
-        req = urllib.request.Request(target_url, headers=headers or _HEADERS)
+    def _fetch(target_url, extra=None):
+        h = dict(_HEADERS)
+        if extra:
+            h.update(extra)
+        req = urllib.request.Request(target_url, headers=h)
         with urllib.request.urlopen(req, timeout=15) as r:
             return r.read(), r.headers.get("Content-Type", "image/jpeg")
 
     try:
         # Direkt görsel URL'i mi?
-        if _re.search(r'\.(jpg|jpeg|png|webp)(\?|$)', url, _re.IGNORECASE):
+        if _re.search(r'\.(jpg|jpeg|png|webp|gif)(\?|$)', url, _re.IGNORECASE):
             img_data, ct = _fetch(url)
             media_type = ct.split(";")[0].strip() or "image/jpeg"
             return jsonify({
@@ -85,8 +89,8 @@ def fetch_product_image():
                 "media_type": media_type,
             })
 
-        # Ürün sayfası — HTML'den og:image çek
-        html_bytes, _ = _fetch(url)
+        # Ürün sayfası — HTML'den og:image çek (Trendyol için Accept=text/html)
+        html_bytes, _ = _fetch(url, extra={"Accept": "text/html,application/xhtml+xml,*/*;q=0.9"})
         html = html_bytes.decode("utf-8", errors="ignore")
 
         # og:image meta tag
