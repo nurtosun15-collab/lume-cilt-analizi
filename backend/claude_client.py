@@ -19,7 +19,16 @@ from prompts import (
     build_compare_user_text,
 )
 
-MODEL = "gemini-3.8-flash"
+# Modeller sırayla denenir — 503/404 alınırsa bir sonrakine geçilir
+MODELS = [
+    "gemini-3.8-flash",
+    "gemini-3.5-flash",
+    "gemini-3.0-flash",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash-lite",
+    "gemini-1.5-flash-latest",
+]
 MAX_TOKENS = 3500
 CHAT_MAX_TOKENS = 600
 COMPARE_MAX_TOKENS = 2000
@@ -89,6 +98,24 @@ def _cfg(system: str, max_tokens: int, json_out: bool = True) -> types.GenerateC
     )
 
 
+def _generate(contents, cfg: types.GenerateContentConfig) -> str:
+    """Modeller listesini sırayla dener, ilk başarılıyı döner."""
+    last_exc = None
+    for model in MODELS:
+        try:
+            resp = _client.models.generate_content(model=model, contents=contents, config=cfg)
+            print(f"[OK] model={model}")
+            return resp.text
+        except Exception as exc:
+            msg = str(exc)
+            if "503" in msg or "404" in msg or "not found" in msg.lower() or "no longer available" in msg.lower():
+                print(f"[SKIP] {model}: {msg[:80]}")
+                last_exc = exc
+                continue
+            raise ClaudeError(f"Gemini API çağrısı başarısız: {exc}") from exc
+    raise ClaudeError(f"Hiçbir model yanıt vermedi: {last_exc}")
+
+
 def analyze_skin(
     base64_image: str,
     media_type: str,
@@ -103,10 +130,9 @@ def analyze_skin(
     contents.append(types.Part.from_text(text=build_user_context(form)))
 
     try:
-        resp = _client.models.generate_content(
-            model=MODEL, contents=contents, config=_cfg(SYSTEM_PROMPT, MAX_TOKENS)
-        )
-        raw = resp.text
+        raw = _generate(contents, _cfg(SYSTEM_PROMPT, MAX_TOKENS))
+    except ClaudeError:
+        raise
     except Exception as exc:
         raise ClaudeError(f"Gemini API çağrısı başarısız: {exc}") from exc
 
@@ -151,12 +177,9 @@ def compare_products(skin_analysis: dict, products: list) -> dict:
     user_text = build_compare_user_text(skin_analysis, products)
 
     try:
-        resp = _client.models.generate_content(
-            model=MODEL,
-            contents=[types.Part.from_text(text=user_text)],
-            config=_cfg(COMPARE_SYSTEM_PROMPT, COMPARE_MAX_TOKENS),
-        )
-        raw = resp.text
+        raw = _generate([types.Part.from_text(text=user_text)], _cfg(COMPARE_SYSTEM_PROMPT, COMPARE_MAX_TOKENS))
+    except ClaudeError:
+        raise
     except Exception as exc:
         raise ClaudeError(f"Karşılaştırma API çağrısı başarısız: {exc}") from exc
 
@@ -191,10 +214,9 @@ def analyze_tryon(
     contents.append(types.Part.from_text(text=" ".join(ctx)))
 
     try:
-        resp = _client.models.generate_content(
-            model=MODEL, contents=contents, config=_cfg(TRYON_SYSTEM_PROMPT, TRYON_MAX_TOKENS)
-        )
-        raw = resp.text
+        raw = _generate(contents, _cfg(TRYON_SYSTEM_PROMPT, TRYON_MAX_TOKENS))
+    except ClaudeError:
+        raise
     except Exception as exc:
         raise ClaudeError(f"Prova API çağrısı başarısız: {exc}") from exc
 
