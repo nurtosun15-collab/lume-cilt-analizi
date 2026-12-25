@@ -70,7 +70,7 @@ function Hero() {
       <div className="mb-8 flex justify-center animate-fade-up">
         <span className="inline-flex items-center gap-2 rounded-full border border-blush-200/80 bg-white/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-blush-600 shadow-sm backdrop-blur-sm">
           <span className="h-1.5 w-1.5 rounded-full bg-blush-400" />
-          AI Destekli Kişisel Cilt &amp; Renk Analizi
+          AI Destekli Kişisel Ten &amp; Renk Analizi
         </span>
       </div>
 
@@ -82,7 +82,7 @@ function Hero() {
       {/* Headline */}
       <div className="text-center animate-fade-up delay-75">
         <h1 className="font-display text-5xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-6xl">
-          Cildini tanı,
+          Tenini tanı,
         </h1>
         <h1 className="font-display text-5xl font-bold leading-[1.08] tracking-tight sm:text-6xl">
           <span className="text-gradient">rengini keşfet</span>.
@@ -92,7 +92,7 @@ function Hero() {
       {/* Subtitle */}
       <p className="mx-auto mt-6 max-w-md text-center text-[15px] leading-relaxed text-slate-500 animate-fade-up delay-150">
         Bir fotoğraf yeterli — yapay zeka ile sana özel mevsimsel tip,
-        renk paleti ve kişisel makyaj önerileri saniyeler içinde hazır.
+        ten tonu analizi ve kişisel makyaj önerileri saniyeler içinde hazır.
       </p>
 
       {/* Feature pills */}
@@ -200,7 +200,7 @@ export default function App() {
       <footer className="mt-20 flex flex-col items-center gap-2 text-center">
         <LogoMark size={26} className="opacity-70" />
         <p className="text-xs text-slate-400">
-          Cildimi Bul · Tıbbi teşhis amacı taşımaz · Uzman görüşünün yerini tutmaz.
+          TenLab · Tıbbi teşhis amacı taşımaz · Uzman görüşünün yerini tutmaz.
         </p>
       </footer>
     </div>
