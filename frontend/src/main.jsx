@@ -10,7 +10,7 @@ window.__backendReady = warmupBackend();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <BrowserRouter basename="/lume-cilt-analizi">
+    <BrowserRouter>
       <App />
     </BrowserRouter>
   </React.StrictMode>

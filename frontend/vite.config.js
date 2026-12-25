@@ -8,7 +8,6 @@ const apiProxy = { "/api": "http://localhost:5000" };
 
 export default defineConfig({
   plugins: [react()],
-  base: '/lume-cilt-analizi/',
   server: {
     port: 5173,
     host: true, // 0.0.0.0 → aynı WiFi'daki telefonlar da erişebilir
