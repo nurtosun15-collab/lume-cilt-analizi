@@ -100,6 +100,8 @@ export async function analyzeProductMatch({
   userPhotoBase64,
   userPhotoMediaType,
   skinAnalysis,
+  selectedColorName,
+  selectedColorHex,
 }) {
   return _post("/api/tryon", {
     product_image_base64: productImageBase64,
@@ -107,5 +109,7 @@ export async function analyzeProductMatch({
     user_photo_base64: userPhotoBase64 || null,
     user_photo_media_type: userPhotoMediaType || null,
     skin_analysis: skinAnalysis,
+    selected_color_name: selectedColorName || null,
+    selected_color_hex: selectedColorHex || null,
   });
 }

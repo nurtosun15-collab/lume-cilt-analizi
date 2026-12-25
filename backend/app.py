@@ -243,6 +243,9 @@ def tryon():
     user_photo_media_type = data.get("user_photo_media_type", "image/jpeg")
     skin_analysis = data.get("skin_analysis", {})
 
+    selected_color_name = data.get("selected_color_name")
+    selected_color_hex = data.get("selected_color_hex")
+
     if not product_b64_raw:
         return jsonify({"error": "Ürün fotoğrafı gerekli."}), 400
 
@@ -260,7 +263,10 @@ def tryon():
             return jsonify({"error": err}), 400
 
     try:
-        result = analyze_tryon(product_b64, product_media_type, user_photo_b64, user_photo_media_type, skin_analysis)
+        result = analyze_tryon(
+            product_b64, product_media_type, user_photo_b64, user_photo_media_type, skin_analysis,
+            selected_color_name, selected_color_hex,
+        )
     except ClaudeError as exc:
         print(f"ClaudeError (tryon): {exc}")
         return jsonify({"error": str(exc)}), 502

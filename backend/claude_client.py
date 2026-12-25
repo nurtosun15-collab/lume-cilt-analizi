@@ -180,6 +180,8 @@ def analyze_tryon(
     user_photo_b64: str | None,
     user_photo_media_type: str | None,
     skin_analysis: dict,
+    selected_color_name: str | None = None,
+    selected_color_hex: str | None = None,
 ) -> dict:
     _require_client()
 
@@ -197,6 +199,13 @@ def analyze_tryon(
         if ct: ctx.append(f"Cilt tonu: {ct}")
     if user_photo_b64:
         ctx.append("İkinci fotoğraf kişinin selfie'si.")
+    if selected_color_name:
+        hex_info = f" ({selected_color_hex})" if selected_color_hex else ""
+        ctx.append(
+            f"Kullanıcı bu ürünü '{selected_color_name}'{hex_info} renginde denemek istiyor. "
+            f"Renk uyumunu ve stil değerlendirmeni '{selected_color_name}' rengine göre yap; "
+            f"analizinde bu renk adını açıkça belirt."
+        )
     user_parts.append({"type": "text", "text": " ".join(ctx)})
 
     raw = _vision(TRYON_SYSTEM_PROMPT, user_parts, TRYON_MAX_TOKENS)
