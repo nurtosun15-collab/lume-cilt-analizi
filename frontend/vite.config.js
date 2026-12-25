@@ -8,6 +8,10 @@ const apiProxy = { "/api": "http://localhost:5000" };
 
 export default defineConfig({
   plugins: [react()],
+  optimizeDeps: {
+    // transformers.js kendi WASM/Worker yönetimini yapar; Vite'ın ön-bundle etmesini engelle
+    exclude: ["@huggingface/transformers"],
+  },
   server: {
     port: 5173,
     host: true, // 0.0.0.0 → aynı WiFi'daki telefonlar da erişebilir

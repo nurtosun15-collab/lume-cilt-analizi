@@ -10,13 +10,14 @@ Akış:
 import base64
 import re as _re
 import urllib.request
+import urllib.parse
 from dotenv import load_dotenv
 
 load_dotenv()
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from claude_client import analyze_skin, chat_followup, compare_products, analyze_tryon, ClaudeError
+from claude_client import analyze_skin, chat_followup, compare_products, analyze_tryon, analyze_color_match, ClaudeError
 
 app = Flask(__name__)
 
@@ -53,47 +54,84 @@ def health():
 @app.get("/api/fetch-product-image")
 def fetch_product_image():
     """
-    Trendyol veya başka bir ürün sayfasından görseli çekip base64 döndürür.
-    url param: ürün sayfası URL'i veya direkt görsel URL'i
+    ty.gl kısa link, Trendyol ürün sayfası veya direkt görsel URL'inden
+    ürün görselini çekip base64 döner. Türkiye dışı yönlendirmeleri çözer.
     """
     url = request.args.get("url", "").strip()
     if not url:
         return jsonify({"error": "url parametresi gerekli"}), 400
 
-    _HEADERS = {
+    # Türkçe/Türkiye başlıkları — select-country yönlendirmesini önler
+    _TR_HEADERS = {
         "User-Agent": (
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/120.0.0.0 Safari/537.36"
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
+            "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 "
+            "Mobile/15E148 Safari/604.1"
         ),
         "Accept": "text/html,application/xhtml+xml,*/*;q=0.9",
         "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+        "Cookie": "RBT-country=TR; locale=tr; language=tr; storefrontId=1",
         "Referer": "https://www.trendyol.com/",
     }
 
-    def _fetch(target_url, extra=None):
-        h = dict(_HEADERS)
-        if extra:
-            h.update(extra)
-        req = urllib.request.Request(target_url, headers=h)
+    def _resolve_url(start_url: str) -> tuple[str, str]:
+        """Yönlendirmeleri takip et, select-country varsa cb param'ı çöz.
+        Döner: (son_url, html_içeriği)."""
+        current = start_url
+        for _ in range(6):
+            req = urllib.request.Request(current, headers=_TR_HEADERS)
+            with urllib.request.urlopen(req, timeout=15) as r:
+                final = r.geturl()
+                raw = r.read()
+
+            html = raw.decode("utf-8", errors="ignore")
+
+            # select-country sayfasına düşüldüyse cb param'ından gerçek URL'i çek
+            if "select-country" in final:
+                parsed = urllib.parse.urlparse(final)
+                params = urllib.parse.parse_qs(parsed.query)
+                cb = params.get("cb", [None])[0]
+                if cb:
+                    decoded = urllib.parse.unquote(cb)
+                    current = (
+                        "https://www.trendyol.com" + decoded
+                        if decoded.startswith("/")
+                        else decoded
+                    )
+                    continue
+
+            return final, html
+
+        return current, ""
+
+    def _fetch_image(img_url: str) -> tuple[bytes, str]:
+        req = urllib.request.Request(img_url, headers=_TR_HEADERS)
         with urllib.request.urlopen(req, timeout=15) as r:
             return r.read(), r.headers.get("Content-Type", "image/jpeg")
 
     try:
         # Direkt görsel URL'i mi?
         if _re.search(r'\.(jpg|jpeg|png|webp|gif)(\?|$)', url, _re.IGNORECASE):
-            img_data, ct = _fetch(url)
+            img_data, ct = _fetch_image(url)
             media_type = ct.split(";")[0].strip() or "image/jpeg"
             return jsonify({
                 "image_base64": base64.b64encode(img_data).decode(),
                 "media_type": media_type,
             })
 
-        # Ürün sayfası — HTML'den og:image çek (Trendyol için Accept=text/html)
-        html_bytes, _ = _fetch(url, extra={"Accept": "text/html,application/xhtml+xml,*/*;q=0.9"})
-        html = html_bytes.decode("utf-8", errors="ignore")
+        # Kısa link veya ürün sayfası — önce URL'i çöz
+        final_url, html = _resolve_url(url)
 
-        # og:image meta tag
+        # Hâlâ direkt görsel URL'ine indirdi mi?
+        if _re.search(r'\.(jpg|jpeg|png|webp|gif)(\?|$)', final_url, _re.IGNORECASE):
+            img_data, ct = _fetch_image(final_url)
+            media_type = ct.split(";")[0].strip() or "image/jpeg"
+            return jsonify({
+                "image_base64": base64.b64encode(img_data).decode(),
+                "media_type": media_type,
+            })
+
+        # HTML'den og:image çek
         m = _re.search(
             r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
             html, _re.IGNORECASE
@@ -102,6 +140,10 @@ def fetch_product_image():
             html, _re.IGNORECASE
         )
 
+        # JSON-LD içinde image URL'i
+        if not m:
+            m = _re.search(r'"image"\s*:\s*"(https?://[^"]+\.(jpg|jpeg|png|webp))', html)
+
         # Trendyol CDN fallback
         if not m:
             m = _re.search(r'(https://cdn\.dsmcdn\.com[^\s"\'\\]+\.jpg)', html)
@@ -109,13 +151,14 @@ def fetch_product_image():
         if not m:
             return jsonify({
                 "error": (
-                    "Ürün görseli bulunamadı. Trendyol'da ürün fotoğrafına sağ tıkla → "
-                    "'Görüntüyü yeni sekmede aç' → o URL'i kopyala ve buraya yapıştır."
+                    "Bu linkten görsel alınamadı. "
+                    "Ürün fotoğrafına uzun bas (mobil) veya sağ tıkla → 'Görüntüyü kaydet' "
+                    "→ Fotoğraf sekmesinden yükle."
                 )
             }), 404
 
         img_url = m.group(1)
-        img_data, ct = _fetch(img_url, {"User-Agent": _HEADERS["User-Agent"]})
+        img_data, ct = _fetch_image(img_url)
         media_type = ct.split(";")[0].strip() or "image/jpeg"
         if "text" in media_type:
             media_type = "image/jpeg"
@@ -128,8 +171,9 @@ def fetch_product_image():
     except Exception as exc:
         return jsonify({
             "error": (
-                f"Görsel çekilemedi ({str(exc)[:80]}). "
-                "Trendyol'da ürün fotoğrafına sağ tıkla → 'Görüntüyü yeni sekmede aç' → o URL'i kopyala."
+                "Bu linkten görsel alınamadı. "
+                "Ürün fotoğrafına uzun bas (mobil) veya sağ tıkla → 'Görüntüyü kaydet' "
+                f"→ Fotoğraf sekmesinden yükle. ({str(exc)[:60]})"
             )
         }), 502
 
@@ -273,6 +317,32 @@ def tryon():
     except Exception as exc:
         print(f"Beklenmeyen hata (tryon): {exc}")
         return jsonify({"error": "Sunucuda beklenmeyen bir hata oluştu."}), 500
+
+    return jsonify(result), 200
+
+
+@app.post("/api/analyze-color")
+def analyze_color():
+    """
+    Hafif metin tabanlı renk uyum analizi — görsel gönderilmez.
+    Renk değişimlerinde hızlı yorum için kullanılır.
+    """
+    data = request.get_json(silent=True) or {}
+    product_type = data.get("product_type", "ürün")
+    product_name = data.get("product_name", "")
+    color_name = data.get("color_name", "")
+    color_hex = data.get("color_hex", "")
+    skin_summary = data.get("skin_summary", "")
+
+    if not color_name:
+        return jsonify({"error": "color_name gerekli"}), 400
+
+    try:
+        result = analyze_color_match(product_type, product_name, color_name, color_hex, skin_summary)
+    except ClaudeError as exc:
+        return jsonify({"error": str(exc)}), 502
+    except Exception as exc:
+        return jsonify({"error": "Renk analizi yapılamadı."}), 500
 
     return jsonify(result), 200
 

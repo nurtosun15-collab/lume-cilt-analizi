@@ -94,6 +94,22 @@ export async function fetchProductImage(url) {
   return data; // { image_base64, media_type }
 }
 
+export async function analyzeColorMatch({
+  productType,
+  productName,
+  colorName,
+  colorHex,
+  skinSummary,
+}) {
+  return _post("/api/analyze-color", {
+    product_type: productType || "ürün",
+    product_name: productName || "",
+    color_name: colorName || "",
+    color_hex: colorHex || "",
+    skin_summary: skinSummary || "",
+  });
+}
+
 export async function analyzeProductMatch({
   productImageBase64,
   productMediaType,

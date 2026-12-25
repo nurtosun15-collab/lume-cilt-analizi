@@ -5,7 +5,7 @@ const CILT_TIPI_SECENEKLERI = [
   { value: "yagli", label: "Yağlı" },
   { value: "karma", label: "Karma" },
   { value: "normal", label: "Normal" },
-  { value: "bilmiyorum", label: "Bilmiyorum (Claude tahmin etsin)" },
+  { value: "bilmiyorum", label: "Bilmiyorum (yapay zeka tahmin etsin)" },
 ];
 
 const YAS_SECENEKLERI = [

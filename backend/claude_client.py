@@ -16,12 +16,14 @@ from prompts import (
     build_compare_user_text,
 )
 
-VISION_MODEL = "qwen/qwen3.8-27b"        # görsel analiz (Groq'ta aktif vision modeli)
-TEXT_MODEL   = "openai/gpt-oss-120b"    # metin/karşılaştırma/sohbet
+VISION_MODEL      = "qwen/qwen3.8-27b"      # görsel analiz
+TEXT_MODEL        = "openai/gpt-oss-120b"  # metin/karşılaştırma/sohbet
+FAST_TEXT_MODEL   = "llama-3.1-8b-instant" # hafif, hızlı metin (renk yorumu)
 MAX_TOKENS        = 3500
 CHAT_MAX_TOKENS   = 600
 COMPARE_MAX_TOKENS= 2000
 TRYON_MAX_TOKENS  = 1200
+COLOR_MAX_TOKENS  = 220
 
 TRYON_SYSTEM_PROMPT = """Sen samimi, sıcak bir Türk stil danışmanısın. Kullanıcı sana bir ürün fotoğrafı (ruj, kıyafet, göz farı, fondöten, kıyafet vb.) yolluyor; bazen kendi selfie'sini de ekliyor. Sen bu ürünün o kişiye uyumunu değerlendirip dürüst, arkadaşça öneriler yapacaksın.
 
@@ -172,6 +174,54 @@ def compare_products(skin_analysis: dict, products: list) -> dict:
         return json.loads(cleaned)
     except json.JSONDecodeError as exc:
         raise ClaudeError("Karşılaştırma için geçerli JSON alınamadı.", raw=raw) from exc
+
+
+COLOR_MATCH_SYSTEM = """Sen samimi, sıcak bir Türk stil danışmanısın. Kullanıcıya ürünün seçilen renge göre uyumunu ve nasıl duracağını 3-4 cümleyle anlat. Renk adını mutlaka belirt. Kısa ve samimi ol.
+
+Sadece şu JSON'ı döndür, başka hiçbir şey yazma:
+{"yorum": "<3-4 cümle, samimi ton>"}"""
+
+
+def analyze_color_match(
+    product_type: str,
+    product_name: str,
+    color_name: str,
+    color_hex: str,
+    skin_summary: str,
+) -> dict:
+    _require_client()
+    lines = [
+        f"Ürün türü: {product_type}",
+        f"Ürün: {product_name}" if product_name else "",
+        f"Seçilen renk: {color_name} ({color_hex})",
+        f"Kullanıcı cilt özeti: {skin_summary}" if skin_summary else "Cilt analizi yok.",
+        "Bu rengi bu ürüne kısa değerlendir.",
+    ]
+    user_text = "\n".join(l for l in lines if l)
+
+    # Hızlı model ile çağır; başarısız olursa varsayılan modele düş
+    for model in [FAST_TEXT_MODEL, TEXT_MODEL]:
+        try:
+            resp = _client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": COLOR_MATCH_SYSTEM},
+                    {"role": "user", "content": user_text},
+                ],
+                max_tokens=COLOR_MAX_TOKENS,
+            )
+            raw = resp.choices[0].message.content or ""
+            break
+        except Exception as exc:
+            if model == TEXT_MODEL:
+                raise ClaudeError(f"Renk analizi başarısız: {exc}") from exc
+            continue
+
+    cleaned = _strip_json_fences(raw)
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        return {"yorum": cleaned[:400]}
 
 
 def analyze_tryon(
