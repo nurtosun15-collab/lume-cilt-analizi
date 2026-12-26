@@ -359,8 +359,8 @@ function HairCanvas({selfieUrl,selectedColor,intensity,showOriginal}){
     const[tr,tg,tb]=hexToRgb(selectedColor.hex);
     const{h:th,s:ts,l:tl}=rgbToHsl(tr,tg,tb);
     const alpha=intensity/100;
-    // Lift factor: lighter target colors get more aggressive lightness push on dark hair
-    const liftFactor=tl>0.5?0.92:tl>0.3?0.80:0.65;
+    // Lift factor: hedef renk ne kadar aydınlıksa o kadar agresif yukarı çeker
+    const baseLift=tl>0.55?0.95:tl>0.4?0.90:tl>0.25?0.82:0.70;
     for(let py=0;py<cv.height;py++){for(let px2=0;px2<cv.width;px2++){
       const mx=Math.min(mw-1,Math.round(px2*(mw/cv.width)));
       const my=Math.min(mh-1,Math.round(py*(mh/cv.height)));
@@ -370,8 +370,10 @@ function HairCanvas({selfieUrl,selectedColor,intensity,showOriginal}){
       if(imgData.data[i+3]<30)continue;
       const{h:oh,s:os,l:ol}=rgbToHsl(imgData.data[i],imgData.data[i+1],imgData.data[i+2]);
       const newH=((oh+hueDiffSigned(oh,th))%360+360)%360;
-      const newS=Math.min(1,Math.max(0,os+(ts*0.9-os)));
-      const newL=Math.min(1,Math.max(0,ol+(tl-ol)*liftFactor));
+      const newS=Math.min(1,Math.max(0,os+(ts-os)*0.95));
+      // Çok koyu pikseller için ek aydınlatma (koyu saçta renk görünürlüğü)
+      const darkBoost=ol<0.18?(0.18-ol)*0.6:0;
+      const newL=Math.min(0.96,Math.max(0,ol+(tl-ol)*baseLift+darkBoost));
       const[nr,ng,nb]=hslToRgb(newH,newS,newL);
       const blend=maskAlpha*alpha;
       imgData.data[i]=Math.round(imgData.data[i]*(1-blend)+nr*blend);
