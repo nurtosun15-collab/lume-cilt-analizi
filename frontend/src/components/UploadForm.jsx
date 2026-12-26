@@ -5,7 +5,7 @@ const CILT_TIPI_SECENEKLERI = [
   { value: "yagli", label: "Yağlı" },
   { value: "karma", label: "Karma" },
   { value: "normal", label: "Normal" },
-  { value: "bilmiyorum", label: "Bilmiyorum (yapay zeka tahmin etsin)" },
+  { value: "bilmiyorum", label: "Bilmiyorum (yapay zekâ tahmin etsin)" },
 ];
 
 const YAS_SECENEKLERI = [
@@ -114,7 +114,7 @@ function FileUploadBox({ label, hint, previewUrl, onFileChange, onCapture, fileE
               </label>
               <button type="button" onClick={() => setCameraOpen(true)}
                 className="rounded-full border border-blush-200 bg-white/70 px-4 py-1.5 text-sm font-semibold text-blush-600 transition hover:bg-blush-50">
-                📷 Selfie Çek
+                📷 Fotoğraf Çek
               </button>
             </div>
             <p className="text-xs text-slate-400">JPG veya PNG · En fazla 5MB</p>
@@ -122,6 +122,7 @@ function FileUploadBox({ label, hint, previewUrl, onFileChange, onCapture, fileE
         )}
       </div>
       {fileError && <p className="mt-1 text-sm font-medium text-red-600">{fileError}</p>}
+      <p className="mt-1.5 text-xs text-slate-400">🔒 Fotoğraflar işlendikten sonra saklanmaz, paylaşılmaz.</p>
     </div>
   );
 }

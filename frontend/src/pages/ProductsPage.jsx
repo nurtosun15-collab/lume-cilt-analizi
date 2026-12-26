@@ -85,7 +85,7 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
 
       <div className="mb-1 flex items-center gap-1.5">
         <HexSwatch hex={product.hex} size={14} />
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-blush-500 truncate">
+        <span lang="en" className="text-[10px] font-semibold uppercase tracking-wide text-blush-500 truncate">
           {product.marka}
         </span>
       </div>

@@ -11,6 +11,7 @@ import { analyzeImage } from "./api.js";
 function Background() {
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-blush-50/20 via-blush-50/5 to-blush-50/15" />
       <div className="absolute -left-40 -top-40 h-[42rem] w-[42rem] rounded-full bg-blush-200/30 blur-3xl" />
       <div className="absolute right-[-10rem] top-16 h-[32rem] w-[32rem] rounded-full bg-plum-200/22 blur-3xl" />
       <div className="absolute bottom-[-12rem] left-1/3 h-[34rem] w-[34rem] rounded-full bg-rose-100/28 blur-3xl" />
@@ -70,7 +71,7 @@ function Hero() {
       <div className="mb-8 flex justify-center animate-fade-up">
         <span className="inline-flex items-center gap-2 rounded-full border border-blush-200/80 bg-white/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-blush-600 shadow-sm backdrop-blur-sm">
           <span className="h-1.5 w-1.5 rounded-full bg-blush-400" />
-          AI Destekli Kişisel Ten &amp; Renk Analizi
+          Yapay Zekâ Destekli Kişisel Ten &amp; Renk Analizi
         </span>
       </div>
 
@@ -91,7 +92,7 @@ function Hero() {
 
       {/* Subtitle */}
       <p className="mx-auto mt-6 max-w-md text-center text-[15px] leading-relaxed text-slate-500 animate-fade-up delay-150">
-        Bir fotoğraf yeterli — yapay zeka ile sana özel mevsimsel tip,
+        Bir fotoğraf yeterli — yapay zekâ ile sana özel mevsimsel tip,
         ten tonu analizi ve kişisel makyaj önerileri saniyeler içinde hazır.
       </p>
 
@@ -154,7 +155,7 @@ function AnalysisPage() {
           <Hero />
           {!backendReady && (
             <p className="mb-4 text-center text-xs text-slate-400 animate-pulse">
-              Sunucu hazırlanıyor, lütfen bekleyin…
+              Sunucu hazırlanıyor, ilk açılış 30 saniye kadar sürebilir…
             </p>
           )}
           <UploadForm onSubmit={handleAnalyze} disabled={!backendReady} />
@@ -200,7 +201,16 @@ export default function App() {
       <footer className="mt-20 flex flex-col items-center gap-2 text-center">
         <LogoMark size={26} className="opacity-70" />
         <p className="text-xs text-slate-400">
-          TenLab · Tıbbi teşhis amacı taşımaz · Uzman görüşünün yerini tutmaz.
+          TenLab ·{" "}
+          <a
+            href="https://www.linkedin.com/in/esma-tosun-610881257/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-blush-500 transition-colors"
+          >
+            Esma Tosun
+          </a>
+          {" "}tarafından bitirme projesi olarak geliştirildi · Tıbbi teşhis amacı taşımaz
         </p>
       </footer>
     </div>
