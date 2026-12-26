@@ -19,16 +19,16 @@ from prompts import (
     build_compare_user_text,
 )
 
-VISION_MODEL          = "qwen/qwen3.8-27b"                          # görsel analiz (birincil)
-VISION_FALLBACK_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"  # görsel yedek (Groq ücretsiz)
+VISION_MODEL          = "meta-llama/llama-4-scout-17b-16e-instruct"  # görsel analiz (birincil — yüksek OTPM, düşünme yok)
+VISION_FALLBACK_MODEL = "qwen/qwen3.8-27b"                          # görsel yedek (Groq ücretsiz — /no_think ile)
 TEXT_MODEL            = "openai/gpt-oss-120b"                        # metin (birincil)
 TEXT_FALLBACK_MODEL   = "llama-3.3-70b-versatile"                   # metin yedek (Groq ücretsiz)
 FAST_TEXT_MODEL       = "llama-3.1-8b-instant"                      # hafif, hızlı metin (renk yorumu)
-MAX_TOKENS        = 8000  # Qwen3 <think> bölümü + JSON şeması için yeterli alan
+MAX_TOKENS        = 3000  # Groq ücretsiz OTPM sınırı içinde kalır (llama-4-scout ~8000 OTPM)
 CHAT_MAX_TOKENS   = 600
-COMPARE_MAX_TOKENS= 3000
-TRYON_MAX_TOKENS  = 1500  # Prova JSON şeması için güvenli üst sınır
-COLOR_MAX_TOKENS  = 450   # 3-4 Türkçe cümle ≈ 200-350 token; buffer ekli
+COMPARE_MAX_TOKENS= 2000
+TRYON_MAX_TOKENS  = 1200
+COLOR_MAX_TOKENS  = 400
 
 TRYON_SYSTEM_PROMPT = """Sen samimi, sıcak bir Türk stil danışmanısın. Kullanıcı sana bir ürün fotoğrafı (ruj, kıyafet, göz farı, fondöten, kıyafet vb.) yolluyor; bazen kendi selfie'sini de ekliyor. Sen bu ürünün o kişiye uyumunu değerlendirip dürüst, arkadaşça öneriler yapacaksın.
 
@@ -141,16 +141,28 @@ def _is_rate_limit(exc: Exception) -> bool:
     return "429" in s or "rate_limit" in s.lower() or "RateLimitError" in type(exc).__name__
 
 
+_QWEN_MODELS = {"qwen/qwen3.8-27b", "qwen/qwen3-32b", "qwen3-32b", "qwen3.8-27b"}
+
 def _vision(system: str, user_parts: list, max_tokens: int, model: str | None = None) -> str:
     target = model or VISION_MODEL
+    is_qwen = any(q in target.lower() for q in ("qwen3", "qwen/qwen3"))
+    # Qwen3 için düşünme devre dışı: sistem promptuna /no_think ekle
+    sys_content = ("/no_think\n" + system) if is_qwen else system
+    kwargs: dict = {}
+    if is_qwen:
+        try:
+            kwargs["extra_body"] = {"enable_thinking": False}
+        except Exception:
+            pass
     try:
         resp = _client.chat.completions.create(
             model=target,
             messages=[
-                {"role": "system", "content": system},
+                {"role": "system", "content": sys_content},
                 {"role": "user",   "content": user_parts},
             ],
             max_tokens=max_tokens,
+            **kwargs,
         )
         return resp.choices[0].message.content or ""
     except Exception as exc:
