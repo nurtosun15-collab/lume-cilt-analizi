@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { analyzeColorMatchStream, analyzeProductMatch, fetchProductImage } from "../api.js";
 import { removeBackgroundAI } from "../utils/bgRemoval.js";
-import { getAutoPosition } from "../utils/mediapipe.js";
+import { getAutoPosition, segmentHair } from "../utils/mediapipe.js";
 
 /* ─── Renk yardımcıları ─────────────────────────────────────────────────── */
 function hexToRgb(hex){return[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
@@ -23,7 +23,7 @@ function shiftHue(srcData,originHue,targetHue,tolerance=78){
   return out;
 }
 
-/* ─── Renk paleti ───────────────────────────────────────────────────────── */
+/* ─── Renk paleti (kıyafet) ─────────────────────────────────────────────── */
 const PALETTE=[
   {grup:"Kırmızı & Pembe",renkler:[{isim:"Yakut",hex:"#B22020"},{isim:"Klasik Kırmızı",hex:"#CC2529"},{isim:"Mercan",hex:"#E05830"},{isim:"Bordo",hex:"#7A1E2A"},{isim:"Fuşya",hex:"#C02868"},{isim:"Gül Kurusu",hex:"#D47888"},{isim:"Blush Pembe",hex:"#E8A8B0"},{isim:"Neon Pembe",hex:"#E8206A"}]},
   {grup:"Mor & Leylak",renkler:[{isim:"Erik",hex:"#6A2860"},{isim:"Mor",hex:"#7A3890"},{isim:"Lila",hex:"#9878C0"},{isim:"Leylak",hex:"#C0A8D8"},{isim:"Lavanta",hex:"#B8A8D8"}]},
@@ -31,6 +31,15 @@ const PALETTE=[
   {grup:"Sarı & Turuncu",renkler:[{isim:"Hardal",hex:"#C09020"},{isim:"Bal",hex:"#D0A040"},{isim:"Turuncu",hex:"#D86020"},{isim:"Şeftali",hex:"#F0A880"},{isim:"Terrakota",hex:"#C45038"}]},
   {grup:"Nötr & Toprak",renkler:[{isim:"Deve Tüyü",hex:"#C8A880"},{isim:"Bej",hex:"#E8D0B0"},{isim:"Krem",hex:"#F5E8D0"},{isim:"Kahve",hex:"#6A4830"},{isim:"Çikolata",hex:"#4A2818"}]},
   {grup:"Klasik",renkler:[{isim:"Siyah",hex:"#1A1A1A"},{isim:"Koyu Gri",hex:"#505050"},{isim:"Gri",hex:"#909090"},{isim:"Kırık Beyaz",hex:"#F5F0E8"}]},
+];
+
+/* ─── Saç rengi paleti ───────────────────────────────────────────────────── */
+const HAIR_PALETTE=[
+  {grup:"Siyah & Koyu",renkler:[{isim:"Doğal Siyah",hex:"#1A1008"},{isim:"Venge",hex:"#2D1A0E"},{isim:"Koyu Espresso",hex:"#2A1200"}]},
+  {grup:"Kahve & Karamel",renkler:[{isim:"Koyu Kahve",hex:"#3D2010"},{isim:"Orta Kahve",hex:"#6B3A1F"},{isim:"Karamel",hex:"#9B6235"},{isim:"Tarçın",hex:"#7D3D1F"},{isim:"Bal",hex:"#C8893D"}]},
+  {grup:"Sarı & Platin",renkler:[{isim:"Bal Sarısı",hex:"#D4A843"},{isim:"Altın Sarısı",hex:"#C8973A"},{isim:"Çilek Sarısı",hex:"#D4903A"},{isim:"Platin",hex:"#E8D8B0"},{isim:"İskandinav Sarısı",hex:"#F0E0C0"}]},
+  {grup:"Kızıl & Bakır",renkler:[{isim:"Bakır",hex:"#B85A28"},{isim:"Kızıl",hex:"#A03018"},{isim:"Auburn",hex:"#8B2500"},{isim:"Ateş Kızılı",hex:"#C83010"}]},
+  {grup:"Pastel & Fantezi",renkler:[{isim:"Gül",hex:"#F0A8B8"},{isim:"Lila",hex:"#C0A0D8"},{isim:"Buz Mavisi",hex:"#A8C8E8"},{isim:"Nane",hex:"#A8D8B8"},{isim:"Şeftali",hex:"#F0C0A0"},{isim:"Lavanta",hex:"#D0A8E0"}]},
 ];
 
 /* ─── TryOnCanvas — interaktif, AI arka plan silinmiş ───────────────────── */
@@ -59,12 +68,16 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   const origPxRef=useRef(null);
   const origDimRef=useRef({w:0,h:0});
   const[transform,setTransform]=useState(null);
-  const[autoPositionFailed,setAutoPositionFailed]=useState(false);
+  const[autoPositionFailed,setAutoPositionFailed]=useState(null); // null=ok, string=reason
+  const[hairMask,setHairMask]=useState(null);
   const autoTransRef=useRef(null);
   const dragRef=useRef(null);
   const pinchRef=useRef(null);
 
   useEffect(()=>{if(!selfieUrl){setSelfieImg(null);return;}const img=new Image();img.onload=()=>setSelfieImg(img);img.src=selfieUrl;},[selfieUrl]);
+
+  // Saç segmentasyonu — kıyafet üzerine saç koyabilmek için
+  useEffect(()=>{if(!selfieImg){setHairMask(null);return;}segmentHair(selfieImg).then(r=>setHairMask(r)).catch(()=>{});},[selfieImg]);
 
   useEffect(()=>{
     if(!productPng){setProductImg(null);origPxRef.current=null;return;}
@@ -83,17 +96,16 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   // MediaPipe otomatik konum
   useEffect(()=>{
     const cv=cvRef.current;if(!cv||!selfieImg||!productImg)return;
-    setAutoPositionFailed(false);
+    setAutoPositionFailed(null);
     const W=cv.width||640,H=cv.height||640;
     const aspect=productImg.height/productImg.width;
-    getAutoPosition(selfieImg,aspect,productKind,W,H).then(pos=>{
+    getAutoPosition(selfieImg,aspect,productKind,W,H).then(({pos,reason})=>{
       if(pos){autoTransRef.current=pos;setTransform(pos);}
       else{
-        // Poz ve yüz bulunamadı — merkeze koy, kullanıcıya bildir
         const pw=Math.round(W*0.6),ph=Math.round(pw*aspect);
         const fallback={x:(W-pw)/2,y:(H-ph)/2,w:pw,h:ph,angle:0};
         autoTransRef.current=fallback;setTransform(fallback);
-        setAutoPositionFailed(true);
+        setAutoPositionFailed(reason||"Otomatik yerleştirilemedi — ürünü sürükleyip ayarlayabilirsin");
       }
     });
   },[selfieImg,productImg,productKind]);
@@ -123,6 +135,9 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
     ctx.clearRect(0,0,cv.width,cv.height);
     if(selfieImg)ctx.drawImage(selfieImg,0,0,cv.width,cv.height);
     else{ctx.fillStyle="#F5EFE9";ctx.fillRect(0,0,cv.width,cv.height);}
+    // Saç pikselleri için selfie verisini şimdi kaydet (ürün çizilmeden önce)
+    let selfiePixels=null;
+    if(selfieImg&&hairMask)selfiePixels=ctx.getImageData(0,0,cv.width,cv.height).data.slice();
     if(!transform||!origPxRef.current)return;
     let px=origPxRef.current;
     if(selectedColor&&domHue!==null){
@@ -133,9 +148,27 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
     const tmp=document.createElement("canvas");tmp.width=ow;tmp.height=oh;
     tmp.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(px),ow,oh),0,0);
     const{x,y,w,h,angle}=transform;
-    ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(angle);ctx.drawImage(tmp,-w/2,-h/2,w,h);ctx.restore();
+    ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(angle);
+    // Makyaj modunda yarı saydam blend
+    if(productKind==="makeup"){ctx.globalAlpha=0.72;ctx.globalCompositeOperation="multiply";}
+    ctx.drawImage(tmp,-w/2,-h/2,w,h);
+    ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+    ctx.restore();
+    // Saç piksellerini kıyafet kaplamasının üstüne getir
+    if(selfiePixels&&hairMask){
+      const{mask,width:mw,height:mh}=hairMask;
+      const imgData=ctx.getImageData(0,0,cv.width,cv.height);
+      for(let py=0;py<cv.height;py++){for(let px2=0;px2<cv.width;px2++){
+        const mx=Math.min(mw-1,Math.round(px2*(mw/cv.width)));
+        const my=Math.min(mh-1,Math.round(py*(mh/cv.height)));
+        if(mask[my*mw+mx]!==1)continue;
+        const i=(py*cv.width+px2)*4;
+        imgData.data[i]=selfiePixels[i];imgData.data[i+1]=selfiePixels[i+1];imgData.data[i+2]=selfiePixels[i+2];imgData.data[i+3]=selfiePixels[i+3];
+      }}
+      ctx.putImageData(imgData,0,0);
+    }
     _drawHandles(ctx,transform);
-  },[selfieImg,productImg,transform,selectedColor,domHue]);
+  },[selfieImg,productImg,transform,selectedColor,domHue,productKind,hairMask]);
 
   function _drawHandles(ctx,t){
     if(!t)return;
@@ -212,8 +245,80 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
         </div>
       )}
       {autoPositionFailed&&productPng&&selfieUrl&&(
-        <p className="text-xs text-amber-600 mt-1">Otomatik yerleştirilemedi — ürünü sürükleyip boyutlandırabilirsin.</p>
+        <p className="text-xs text-amber-600 mt-1 bg-amber-50 px-3 py-1.5 rounded-lg">{autoPositionFailed}</p>
       )}
+    </div>
+  );
+}
+
+/* ─── HairCanvas — saç rengi dönüşümü ───────────────────────────────────── */
+function HairCanvas({selfieUrl,selectedColor,intensity,showOriginal}){
+  const cvRef=useRef(null);
+  const[selfieImg,setSelfieImg]=useState(null);
+  const[hairMask,setHairMask]=useState(null);
+  const[segLoading,setSegLoading]=useState(false);
+  const[segError,setSegError]=useState(null);
+
+  useEffect(()=>{
+    if(!selfieUrl){setSelfieImg(null);setHairMask(null);return;}
+    const img=new Image();img.onload=()=>setSelfieImg(img);img.src=selfieUrl;
+  },[selfieUrl]);
+
+  useEffect(()=>{
+    if(!selfieImg)return;
+    setSegLoading(true);setSegError(null);
+    segmentHair(selfieImg).then(result=>{
+      setHairMask(result);setSegLoading(false);
+    }).catch(()=>{setSegError("Saç algılanamadı — fotoğrafta saç net görünmüyor olabilir");setSegLoading(false);});
+  },[selfieImg]);
+
+  useEffect(()=>{
+    const cv=cvRef.current;if(!cv||!selfieImg)return;
+    const MAX=640,s=Math.min(1,MAX/Math.max(selfieImg.width,selfieImg.height));
+    cv.width=Math.round(selfieImg.width*s);cv.height=Math.round(selfieImg.height*s);
+    const ctx=cv.getContext("2d");
+    ctx.drawImage(selfieImg,0,0,cv.width,cv.height);
+    if(!selectedColor||showOriginal||!hairMask)return;
+
+    const imgData=ctx.getImageData(0,0,cv.width,cv.height);
+    const{mask,width:mw,height:mh}=hairMask;
+    const[tr,tg,tb]=hexToRgb(selectedColor.hex);
+    const{h:th,s:ts,l:tl}=rgbToHsl(tr,tg,tb);
+    const alpha=intensity/100;
+
+    for(let py=0;py<cv.height;py++){
+      for(let px2=0;px2<cv.width;px2++){
+        const mx=Math.min(mw-1,Math.round(px2*(mw/cv.width)));
+        const my=Math.min(mh-1,Math.round(py*(mh/cv.height)));
+        if(mask[my*mw+mx]!==1)continue;
+        const i=(py*cv.width+px2)*4;
+        if(imgData.data[i+3]<30)continue;
+        const{h:oh,s:os,l:ol}=rgbToHsl(imgData.data[i],imgData.data[i+1],imgData.data[i+2]);
+        const newH=((oh+hueDiffSigned(oh,th)*alpha)%360+360)%360;
+        const newS=Math.min(1,Math.max(0,os+(ts*0.9-os)*alpha));
+        const newL=Math.min(1,Math.max(0,ol+(tl-ol)*alpha*0.55));
+        const[nr,ng,nb]=hslToRgb(newH,newS,newL);
+        imgData.data[i]=nr;imgData.data[i+1]=ng;imgData.data[i+2]=nb;
+      }
+    }
+    ctx.putImageData(imgData,0,0);
+  },[selfieImg,hairMask,selectedColor,intensity,showOriginal]);
+
+  if(!selfieUrl)return null;
+  return(
+    <div className="mt-6 space-y-3 animate-fade-up">
+      <div className="relative overflow-hidden rounded-2xl ring-2 ring-blush-100 shadow-glow bg-slate-50">
+        <canvas ref={cvRef} className="w-full block"/>
+        {segLoading&&(
+          <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-sm">
+            <div className="text-center">
+              <div className="flex gap-1 justify-center mb-2">{[0,120,240].map(d=><span key={d} className="h-2 w-2 rounded-full bg-blush-400 animate-bounce" style={{animationDelay:`${d}ms`}}/>)}</div>
+              <p className="text-xs text-blush-600">Saç algılanıyor…</p>
+            </div>
+          </div>
+        )}
+      </div>
+      {segError&&<p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg">{segError}</p>}
     </div>
   );
 }
@@ -325,16 +430,13 @@ function ProductInputZone({onLoad,preview}){
     e.preventDefault();setDragging(false);
     const file=e.dataTransfer.files[0];
     if(file){handleFile(file);return;}
-    // Tarayıcıdan sürüklenen görsel URL'i
     const url=(e.dataTransfer.getData("text/uri-list")||e.dataTransfer.getData("text/plain")||"").trim();
     if(url&&isImageUrl(url)){await loadFromUrl(url);return;}
-    // img elementi sürüklendiğinde HTML içinden src
     const html=e.dataTransfer.getData("text/html")||"";
     const imgM=html.match(/src=["']([^"']+)/);
     if(imgM&&isImageUrl(imgM[1])){await loadFromUrl(imgM[1]);}
   }
 
-  // Pano yapıştırma (Cmd/Ctrl+V) — görsel dosyası veya görsel URL'i
   useEffect(()=>{
     async function onPaste(e){
       const items=Array.from(e.clipboardData?.items||[]);
@@ -407,10 +509,19 @@ export default function TryOnPage(){
   const[skinAnalysis,setSkinAnalysis]=useState(null);
   const[bgStatus,setBgStatus]=useState("idle");
   const[bgPct,setBgPct]=useState(0);
+  // Saç rengi modu
+  const[hairColor,setHairColor]=useState(null);
+  const[hairIntensity,setHairIntensity]=useState(70);
+  const[hairShowOriginal,setHairShowOriginal]=useState(false);
+  const[hairYorum,setHairYorum]=useState(null);
+  const[hairYorumLoading,setHairYorumLoading]=useState(false);
+  const[hairYorumError,setHairYorumError]=useState(null);
+
   const colorDebRef=useRef(null);
   const colorCacheRef=useRef({});
   const analysisRef=useRef(null);
   const lastFullAnalysisRef=useRef(0);
+  const autoTriggeredRef=useRef(false);
 
   useEffect(()=>{
     try{const s=localStorage.getItem("skin_analysis");if(s)setSkinAnalysis(JSON.parse(s));}catch(_){}
@@ -419,6 +530,9 @@ export default function TryOnPage(){
       if(pUrl){setProductDataUrl(pUrl);setProductType("image/png");sessionStorage.removeItem("prova_product_url");sessionStorage.removeItem("prova_product_name");}
     }catch(_){}
   },[]);
+
+  // Ürün veya selfie değişince auto-trigger sıfırla
+  useEffect(()=>{autoTriggeredRef.current=false;},[productDataUrl,selfieUrl]);
 
   // Ürün yüklenince AI arka plan silme
   useEffect(()=>{
@@ -430,16 +544,30 @@ export default function TryOnPage(){
     }).then(png=>{setProductPng(png);setBgStatus("done");}).catch(err=>{console.error("BG removal:",err);setProductPng(productDataUrl);setBgStatus("done");});
   },[productDataUrl]);
 
-  async function runColorYorum(color){
-    const key=color.hex;
-    if(colorCacheRef.current[key]){setColorYorum(colorCacheRef.current[key]);return;}
-    setColorYorumLoading(true);setColorYorumError(null);setColorYorum(null);
-    const skinSummary=skinAnalysis?[
+  // Ürün + selfie hazır olunca otomatik analiz
+  useEffect(()=>{
+    if(!productPng||!selfieUrl||productKind==="hair")return;
+    if(autoTriggeredRef.current||fullAnalysis||fullAnalysisLoading)return;
+    autoTriggeredRef.current=true;
+    const t=setTimeout(()=>runFullAnalysis(),2500);
+    return()=>clearTimeout(t);
+  },[productPng,selfieUrl,productKind]);
+
+  function getSkinSummary(){
+    if(!skinAnalysis)return"";
+    return[
       (skinAnalysis.cilt_analizi?.ton||skinAnalysis.cilt_tonu)?`Cilt tonu: ${skinAnalysis.cilt_analizi?.ton||skinAnalysis.cilt_tonu}`:"",
       (skinAnalysis.cilt_analizi?.undertone||skinAnalysis.undertone||skinAnalysis.renk_paleti?.undertone)?`Undertone: ${skinAnalysis.cilt_analizi?.undertone||skinAnalysis.undertone||skinAnalysis.renk_paleti?.undertone}`:"",
       skinAnalysis.mevsimsel_renk_analizi?.alt_tip?`Mevsimsel tip: ${skinAnalysis.mevsimsel_renk_analizi.alt_tip}`:(skinAnalysis.mevsimsel_renk_analizi?.mevsim?`Mevsim: ${skinAnalysis.mevsimsel_renk_analizi.mevsim}`:""),
       skinAnalysis.mevsimsel_renk_analizi?.uyumlu_renkler?.length?`Önerilen renkler: ${skinAnalysis.mevsimsel_renk_analizi.uyumlu_renkler.slice(0,5).map(r=>r.isim).join(", ")}`:"",
-    ].filter(Boolean).join("; "):"";
+    ].filter(Boolean).join("; ");
+  }
+
+  async function runColorYorum(color){
+    const key=color.hex;
+    if(colorCacheRef.current[key]){setColorYorum(colorCacheRef.current[key]);return;}
+    setColorYorumLoading(true);setColorYorumError(null);setColorYorum(null);
+    const skinSummary=getSkinSummary();
     let fullText="";
     try{
       await analyzeColorMatchStream(
@@ -452,10 +580,30 @@ export default function TryOnPage(){
     }finally{setColorYorumLoading(false);}
   }
 
+  async function runHairYorum(color){
+    setHairYorumLoading(true);setHairYorumError(null);setHairYorum(null);
+    const skinSummary=getSkinSummary();
+    let fullText="";
+    try{
+      await analyzeColorMatchStream(
+        {productType:"saç rengi",productName:"",colorName:color.isim,colorHex:color.hex,skinSummary},
+        (chunk)=>{fullText+=chunk;setHairYorum(fullText);}
+      );
+    }catch(err){
+      setHairYorumError(friendlyError(err.message));
+    }finally{setHairYorumLoading(false);}
+  }
+
   function handleColorSelect(color){
     setSelectedColor(color);setColorYorum(null);setColorYorumError(null);
     clearTimeout(colorDebRef.current);
     colorDebRef.current=setTimeout(()=>runColorYorum(color),1000);
+  }
+
+  function handleHairColorSelect(color){
+    setHairColor(color);setHairYorum(null);setHairYorumError(null);setHairShowOriginal(false);
+    clearTimeout(colorDebRef.current);
+    colorDebRef.current=setTimeout(()=>runHairYorum(color),1000);
   }
 
   async function runFullAnalysis(){
@@ -476,6 +624,8 @@ export default function TryOnPage(){
     }catch(err){setFullAnalysisError(friendlyError(err.message));}finally{setFullAnalysisLoading(false);}
   }
 
+  const isHairMode=productKind==="hair";
+
   return(
     <div className="mx-auto max-w-2xl px-1 py-2">
       <div className="mb-8 animate-fade-up">
@@ -486,31 +636,98 @@ export default function TryOnPage(){
         </div>
       </div>
 
-      {/* Ürün türü */}
-      {productDataUrl&&(
-        <div className="mb-4 flex gap-2 animate-fade-up">
-          {[{k:"clothing",label:"Kıyafet / Aksesuar"},{k:"makeup",label:"Ruj / Makyaj"}].map(({k,label})=>(
-            <button key={k} onClick={()=>setProductKind(k)} className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${productKind===k?"bg-blush-500 text-white shadow-glow":"bg-white/70 text-slate-600 ring-1 ring-slate-200 hover:bg-blush-50"}`}>{label}</button>
-          ))}
+      {/* Mod seçici */}
+      <div className="mb-5 flex gap-2 flex-wrap animate-fade-up">
+        {[{k:"clothing",label:"Kıyafet / Aksesuar"},{k:"makeup",label:"Ruj / Makyaj"},{k:"hair",label:"Saç Rengi"}].map(({k,label})=>(
+          <button key={k} onClick={()=>{setProductKind(k);setSelectedColor(null);setColorYorum(null);setFullAnalysis(null);}} className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${productKind===k?"bg-blush-500 text-white shadow-glow":"bg-white/70 text-slate-600 ring-1 ring-slate-200 hover:bg-blush-50"}`}>{label}</button>
+        ))}
+      </div>
+
+      {/* Upload alanı — saç modunda ürün yüklemek gerekmez */}
+      {!isHairMode?(
+        <div className="grid gap-5 sm:grid-cols-2 animate-fade-up delay-75">
+          <ProductInputZone preview={productDataUrl} onLoad={(url,type)=>{setProductDataUrl(url);setProductType(type);}}/>
+          <UploadZone label="Senin Fotoğrafın (opsiyonel)" hint="Selfie ekle, üzerine giydirip dene" preview={selfieUrl} onFile={url=>setSelfieUrl(url)}/>
+        </div>
+      ):(
+        <div className="animate-fade-up delay-75">
+          <UploadZone label="Senin Fotoğrafın" hint="Saç rengi denemek için selfie ekle" preview={selfieUrl} onFile={url=>{setSelfieUrl(url);setHairColor(null);setHairYorum(null);}}/>
         </div>
       )}
 
-      {/* Upload */}
-      <div className="grid gap-5 sm:grid-cols-2 animate-fade-up delay-75">
-        <ProductInputZone preview={productDataUrl} onLoad={(url,type)=>{setProductDataUrl(url);setProductType(type);}}/>
-        <UploadZone label="Senin Fotoğrafın (opsiyonel)" hint="Selfie ekle, üzerine giydirip dene" preview={selfieUrl} onFile={url=>setSelfieUrl(url)}/>
-      </div>
+      {/* BG progress (kıyafet/makyaj modunda) */}
+      {!isHairMode&&<BgProgress status={bgStatus} pct={bgPct}/>}
 
-      {/* BG progress */}
-      <BgProgress status={bgStatus} pct={bgPct}/>
-
-      {/* Canvas */}
-      {(productPng||selfieUrl)&&(
-        <TryOnCanvas productPng={productPng} selfieUrl={selfieUrl} selectedColor={selectedColor} productKind={productKind}/>
+      {/* Canvas — saç modunda HairCanvas, diğerlerinde TryOnCanvas */}
+      {isHairMode?(
+        <HairCanvas selfieUrl={selfieUrl} selectedColor={hairColor} intensity={hairIntensity} showOriginal={hairShowOriginal}/>
+      ):(
+        (productPng||selfieUrl)&&(
+          <TryOnCanvas productPng={productPng} selfieUrl={selfieUrl} selectedColor={selectedColor} productKind={productKind}/>
+        )
       )}
 
-      {/* Renk paleti */}
-      {productPng&&(
+      {/* Saç rengi paleti + kontroller */}
+      {isHairMode&&selfieUrl&&(
+        <div className="mt-8 animate-fade-up">
+          {/* Önerilen renkler (cilt analizinden) */}
+          {skinAnalysis?.mevsimsel_renk_analizi?.uyumlu_renkler?.length>0&&(
+            <div className="mb-4 rounded-2xl bg-blush-50/60 p-4 ring-1 ring-blush-100">
+              <p className="text-xs font-semibold text-blush-600 mb-2">Sana önerilen renkler</p>
+              <p className="text-xs text-slate-500">{skinAnalysis.mevsimsel_renk_analizi.uyumlu_renkler.slice(0,6).map(r=>r.isim).join(", ")}</p>
+            </div>
+          )}
+
+          <div className="mb-4">
+            <p className="text-sm font-semibold text-slate-700">Saç Rengi Seç</p>
+            <p className="mt-0.5 text-xs text-slate-400">{hairColor?`"${hairColor.isim}" seçildi — sonuç anlık güncellenir`:"Renk seç → önizlemeyi gör"}</p>
+          </div>
+
+          {hairColor&&(
+            <div className="mb-4 flex items-center gap-3 flex-wrap">
+              <div className="inline-flex items-center gap-2 rounded-full bg-blush-50 px-3 py-1.5 text-xs font-semibold text-blush-700 ring-1 ring-blush-200">
+                <span className="h-4 w-4 rounded-full ring-1 ring-white/80" style={{backgroundColor:hairColor.hex}}/>
+                {hairColor.isim}
+                <button onClick={()=>{setHairColor(null);setHairYorum(null);}} className="ml-1 text-blush-400 hover:text-blush-600 transition">✕</button>
+              </div>
+              <button onClick={()=>setHairShowOriginal(v=>!v)} className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${hairShowOriginal?"bg-slate-700 text-white":"bg-white/70 text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}>
+                {hairShowOriginal?"Önceki":"Sonrası"}
+              </button>
+            </div>
+          )}
+
+          {hairColor&&(
+            <div className="mb-4">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs text-slate-500">Yoğunluk</label>
+                <span className="text-xs font-semibold text-blush-600">%{hairIntensity}</span>
+              </div>
+              <input type="range" min={10} max={100} step={5} value={hairIntensity} onChange={e=>setHairIntensity(Number(e.target.value))}
+                className="w-full accent-blush-500"/>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            {HAIR_PALETTE.map(grup=>(
+              <div key={grup.grup}>
+                <p className="mb-1.5 text-xs text-slate-400">{grup.grup}</p>
+                <div className="flex flex-wrap gap-2">
+                  {grup.renkler.map(r=>(
+                    <button key={r.hex} title={r.isim} onClick={()=>handleHairColorSelect(r)}
+                      className={`h-9 w-9 rounded-full ring-2 transition-all duration-200 hover:scale-110 ${hairColor?.hex===r.hex?"ring-blush-500 scale-110 shadow-glow":"ring-white/80 shadow-sm"}`}
+                      style={{backgroundColor:r.hex}}/>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <ColorYorumCard yorum={hairYorum} colorName={hairColor?.isim} loading={hairYorumLoading} error={hairYorumError}/>
+        </div>
+      )}
+
+      {/* Kıyafet/makyaj renk paleti */}
+      {!isHairMode&&productPng&&(
         <div className="mt-8 animate-fade-up">
           <div className="mb-4">
             <p className="text-sm font-semibold text-slate-700">Renk Seç</p>
@@ -548,13 +765,15 @@ export default function TryOnPage(){
               className="btn-shine rounded-xl px-5 py-2.5 text-sm font-semibold shadow-glow disabled:opacity-60">
               {fullAnalysisLoading?"Analiz yapılıyor…":"Görsel Stil Analizi Yap"}
             </button>
-            <p className="mt-1.5 text-xs text-slate-400">Fotoğraflarla derin analiz — biraz daha uzun sürer</p>
+            <p className="mt-1.5 text-xs text-slate-400">
+              {selfieUrl&&productPng?"Otomatik başlatıldı — tekrar çalıştırmak için tıkla":"Fotoğraflarla derin analiz — biraz daha uzun sürer"}
+            </p>
           </div>
         </div>
       )}
 
       {/* Tam analiz sonucu */}
-      {(fullAnalysisLoading||fullAnalysis||fullAnalysisError)&&(
+      {!isHairMode&&(fullAnalysisLoading||fullAnalysis||fullAnalysisError)&&(
         <div ref={analysisRef} className="mt-8 scroll-mt-6">
           <div className="mb-2 flex items-center gap-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-blush-500">✦ Stil Analizi{selectedColor?` · ${selectedColor.isim}`:""}</p>

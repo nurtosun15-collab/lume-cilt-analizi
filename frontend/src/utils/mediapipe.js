@@ -1,6 +1,6 @@
 /**
- * MediaPipe Pose + Face Landmarker ile otomatik ürün konumlandırma.
- * CDN'den model yükler (~9 MB pose lite + ~9 MB face), önbelleğe alır.
+ * MediaPipe Pose + Face Landmarker + Image Segmenter ile
+ * otomatik ürün konumlandırma ve saç rengi maskesi.
  */
 
 const WASM_PATH =
@@ -9,10 +9,15 @@ const POSE_MODEL =
   "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 const FACE_MODEL =
   "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+// hair_segmenter: category 1 = hair, 0 = background
+const HAIR_MODEL =
+  "https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.task";
 
 let _poseLandmarker = null;
 let _faceLandmarker = null;
-let _initPromise = null;
+let _hairSegmenter  = null;
+let _initPromise     = null;
+let _hairInitPromise = null;
 
 export async function initMediaPipe() {
   if (_poseLandmarker && _faceLandmarker) return;
@@ -41,14 +46,52 @@ export async function initMediaPipe() {
   return _initPromise;
 }
 
+export async function initHairSegmenter() {
+  if (_hairSegmenter) return;
+  if (_hairInitPromise) return _hairInitPromise;
+
+  _hairInitPromise = (async () => {
+    const { FilesetResolver, ImageSegmenter } = await import(
+      "@mediapipe/tasks-vision"
+    );
+    const filesetResolver = await FilesetResolver.forVisionTasks(WASM_PATH);
+    _hairSegmenter = await ImageSegmenter.createFromOptions(filesetResolver, {
+      baseOptions: { modelAssetPath: HAIR_MODEL, delegate: "GPU" },
+      runningMode: "IMAGE",
+      outputCategoryMask: true,
+      outputConfidenceMasks: false,
+    });
+  })();
+
+  return _hairInitPromise;
+}
+
 /**
- * Fotoğraftaki poz ve yüz noktalarından ürün için ideal konum hesaplar.
- * @param {HTMLImageElement} imgEl — selfie görseli
- * @param {number} productAspect — ürün h/w oranı
- * @param {"clothing"|"makeup"|"skincare"} productKind
- * @param {number} canvasW
- * @param {number} canvasH
- * @returns {Promise<{x,y,w,h,angle}|null>}
+ * Fotoğraftaki saç piksellerinin maskesini döner.
+ * mask[i] === 1 ise piksel saç.
+ * @param {HTMLImageElement} imgEl
+ * @returns {Promise<{mask:Uint8Array, width:number, height:number}|null>}
+ */
+export async function segmentHair(imgEl) {
+  try {
+    await initHairSegmenter();
+    const result = _hairSegmenter.segment(imgEl);
+    const catMask = result.categoryMask;
+    if (!catMask) return null;
+    const mask = catMask.getAsUint8Array().slice();
+    const w = catMask.width;
+    const h = catMask.height;
+    catMask.close();
+    return { mask, width: w, height: h };
+  } catch (err) {
+    console.warn("Saç segmentasyonu başarısız:", err);
+    return null;
+  }
+}
+
+/**
+ * Poz ve yüz noktalarından ürün konumu hesaplar.
+ * @returns {Promise<{pos:{x,y,w,h,angle}|null, reason:string|null}>}
  */
 export async function getAutoPosition(imgEl, productAspect, productKind, canvasW, canvasH) {
   try {
@@ -60,12 +103,13 @@ export async function getAutoPosition(imgEl, productAspect, productKind, canvasW
     ]);
 
     if (productKind === "makeup") {
-      return _makeupPosition(faceResult, productAspect, canvasW, canvasH);
+      const pos = _makeupPosition(faceResult, productAspect, canvasW, canvasH);
+      return { pos, reason: pos ? null : "Yüz algılanamadı — ön cepheden aydınlık bir selfie dene" };
     }
     return _clothingPosition(poseResult, faceResult, productAspect, canvasW, canvasH);
   } catch (err) {
     console.warn("MediaPipe konum hesaplama başarısız:", err);
-    return null;
+    return { pos: null, reason: "Algılama modeli yüklenemedi" };
   }
 }
 
@@ -73,55 +117,74 @@ function _clothingPosition(poseResult, faceResult, aspect, W, H) {
   const landmarks = poseResult?.landmarks?.[0];
 
   if (!landmarks) {
-    // Poz bulunamadı — yüz noktalarından tahmin et
-    return _clothingFromFace(faceResult, aspect, W, H);
+    const facePos = _clothingFromFace(faceResult, aspect, W, H);
+    if (!facePos) {
+      return {
+        pos: null,
+        reason: "Omuz ve yüz algılanamadı — belden yukarısını gösteren, aydınlık bir fotoğraf dene",
+      };
+    }
+    return { pos: facePos, reason: null };
   }
 
   const ls = landmarks[11]; // sol omuz
   const rs = landmarks[12]; // sağ omuz
+  if (!ls || !rs) {
+    return { pos: null, reason: "Omuzlar görünmüyor — belden yukarısını gösteren bir fotoğraf dene" };
+  }
 
-  const lx = ls.x * W;
-  const rx = rs.x * W;
+  const lh = landmarks[23]; // sol kalça
+  const rh = landmarks[24]; // sağ kalça
+
+  const lx = ls.x * W, ly = ls.y * H;
+  const rx = rs.x * W, ry = rs.y * H;
   const shoulderW = Math.abs(rx - lx);
 
-  // Ürün genişliği = omuz mesafesi × 1.35
+  // Omuz eğiminden kıyafet açısı; ±15° ile sınırla
+  const rawAngle = Math.atan2(ry - ly, rx - lx);
+  const angle = Math.max(-0.26, Math.min(0.26, rawAngle));
+
   const pw = Math.max(shoulderW * 1.35, W * 0.4);
-  const ph = pw * aspect;
 
-  // Yatay: omuzlar arası merkez
-  const cx = (lx + rx) / 2;
-  const px = cx - pw / 2;
+  let ph;
+  if (lh && rh) {
+    const hipY = ((lh.y + rh.y) / 2) * H;
+    const shoulderY = ((ls.y + rs.y) / 2) * H;
+    const torsoH = hipY - shoulderY;
+    ph = torsoH > 20 ? Math.max(pw * aspect, torsoH * 1.15) : pw * aspect;
+  } else {
+    ph = pw * aspect;
+  }
 
-  // Dikey üst: varsa çene alt noktası, yoksa omuz üstü
+  const shoulderCx = (lx + rx) / 2;
+  const px = shoulderCx - pw / 2;
+
   let py;
   const faceLandmarks = faceResult?.faceLandmarks?.[0];
   if (faceLandmarks) {
     const chin = faceLandmarks[152];
     py = chin.y * H + 2;
   } else {
-    const shoulderY = Math.min(ls.y, rs.y) * H;
+    const shoulderY = Math.min(ly, ry);
     py = shoulderY - ph * 0.08;
   }
 
-  return { x: px, y: py, w: pw, h: ph, angle: 0 };
+  return { pos: { x: px, y: py, w: pw, h: ph, angle }, reason: null };
 }
 
 function _clothingFromFace(faceResult, aspect, W, H) {
   const faceLandmarks = faceResult?.faceLandmarks?.[0];
   if (!faceLandmarks) return null;
 
-  // Yüz genişliği: yanak noktaları (234 sol, 454 sağ)
   const leftCheek = faceLandmarks[234];
   const rightCheek = faceLandmarks[454];
   const faceW = Math.abs((rightCheek.x - leftCheek.x) * W);
 
-  // Omuz genişliği ≈ yüz genişliği × 2.1
   const pw = Math.max(faceW * 2.1, W * 0.4);
   const ph = pw * aspect;
   const faceCx = ((leftCheek.x + rightCheek.x) / 2) * W;
   const px = faceCx - pw / 2;
 
-  // Yakayı çenenin hemen altına koy
   const chin = faceLandmarks[152];
   const py = chin.y * H + 2;
 
@@ -132,22 +195,15 @@ function _makeupPosition(faceResult, aspect, W, H) {
   const faceLandmarks = faceResult?.faceLandmarks?.[0];
   if (!faceLandmarks) return null;
 
-  // Dudak sınır noktaları
-  const lipLeft = faceLandmarks[61];
+  const lipLeft  = faceLandmarks[61];
   const lipRight = faceLandmarks[291];
-  const lipTop = faceLandmarks[0];
-  const lipBot = faceLandmarks[17];
+  const lipTop   = faceLandmarks[0];
+  const lipBot   = faceLandmarks[17];
 
-  const lipW = Math.abs((lipRight.x - lipLeft.x) * W) * 2.2;
-  const lipH = lipW * aspect;
+  const lipW  = Math.abs((lipRight.x - lipLeft.x) * W) * 2.2;
+  const lipH  = lipW * aspect;
   const lipCx = ((lipLeft.x + lipRight.x) / 2) * W;
   const lipCy = ((lipTop.y + lipBot.y) / 2) * H;
 
-  return {
-    x: lipCx - lipW / 2,
-    y: lipCy - lipH / 2,
-    w: lipW,
-    h: lipH,
-    angle: 0,
-  };
+  return { x: lipCx - lipW / 2, y: lipCy - lipH / 2, w: lipW, h: lipH, angle: 0 };
 }
