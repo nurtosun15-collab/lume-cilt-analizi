@@ -1,9 +1,85 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Droplets, Pipette, Leaf } from "lucide-react";
 import allProducts from "../data/products.json";
 import { compareProducts } from "../api.js";
 import Loader from "../components/Loader.jsx";
+
+/* ─── Ürün tipi SVG ikonları ──────────────────────────────────────────────── */
+function ProductSvgIcon({ kategori, hex }) {
+  const c = hex || "#C9405F";
+  const neutral = "#94A3B8";
+
+  if (kategori === "ruj") return (
+    <svg viewBox="0 0 48 56" fill="none" className="h-full w-full">
+      <rect x="16" y="36" width="16" height="14" rx="3" fill={c} opacity="0.55"/>
+      <rect x="17" y="20" width="14" height="18" rx="2" fill={c}/>
+      <path d="M17 20 L24 8 L31 20 Z" fill={c}/>
+    </svg>
+  );
+
+  if (kategori === "maskara") return (
+    <svg viewBox="0 0 56 56" fill="none" className="h-full w-full">
+      <rect x="24" y="4" width="8" height="38" rx="4" fill={c || "#1A1A1A"}/>
+      <rect x="22" y="40" width="12" height="10" rx="3" fill={c || "#1A1A1A"} opacity="0.7"/>
+      <rect x="26" y="6" width="3" height="22" rx="1.5" fill="white" opacity="0.25"/>
+    </svg>
+  );
+
+  if (kategori === "allik" || kategori === "goz_fari" || kategori === "aydinlatici") return (
+    <svg viewBox="0 0 56 56" fill="none" className="h-full w-full">
+      <ellipse cx="28" cy="32" rx="22" ry="14" fill={c} opacity="0.6"/>
+      <ellipse cx="28" cy="20" rx="22" ry="14" fill={c} opacity="0.9"/>
+      <ellipse cx="28" cy="20" rx="12" ry="7" fill={c}/>
+    </svg>
+  );
+
+  if (kategori === "fondoten") return (
+    <svg viewBox="0 0 56 56" fill="none" className="h-full w-full">
+      <rect x="15" y="20" width="26" height="30" rx="5" fill={c} opacity="0.6"/>
+      <rect x="24" y="8" width="8" height="14" rx="4" fill={c} opacity="0.8"/>
+      <rect x="30" y="6" width="12" height="5" rx="2.5" fill={c}/>
+    </svg>
+  );
+
+  if (kategori === "kapatici") return (
+    <svg viewBox="0 0 56 56" fill="none" className="h-full w-full">
+      <rect x="24" y="6" width="8" height="36" rx="4" fill={c} opacity="0.75"/>
+      <ellipse cx="28" cy="44" rx="8" ry="5" fill={c} opacity="0.5"/>
+      <rect x="25" y="8" width="3" height="20" rx="1.5" fill="white" opacity="0.2"/>
+    </svg>
+  );
+
+  if (kategori === "serum") return (
+    <svg viewBox="0 0 56 56" fill="none" className="h-full w-full">
+      <rect x="18" y="24" width="20" height="24" rx="6" fill={neutral} opacity="0.5"/>
+      <rect x="23" y="12" width="10" height="14" rx="4" fill={neutral} opacity="0.7"/>
+      <ellipse cx="28" cy="10" rx="6" ry="5" fill={neutral} opacity="0.9"/>
+      <rect x="26" y="2" width="4" height="10" rx="2" fill={neutral}/>
+    </svg>
+  );
+
+  if (kategori === "nemlendirici") return (
+    <svg viewBox="0 0 56 56" fill="none" className="h-full w-full">
+      <rect x="10" y="26" width="36" height="22" rx="10" fill={neutral} opacity="0.5"/>
+      <rect x="12" y="20" width="32" height="10" rx="6" fill={neutral} opacity="0.8"/>
+    </svg>
+  );
+
+  if (kategori === "temizleyici") return (
+    <svg viewBox="0 0 56 56" fill="none" className="h-full w-full">
+      <rect x="14" y="18" width="28" height="32" rx="6" fill={neutral} opacity="0.5"/>
+      <rect x="22" y="8" width="12" height="12" rx="5" fill={neutral} opacity="0.7"/>
+      <rect x="34" y="10" width="8" height="4" rx="2" fill={neutral}/>
+    </svg>
+  );
+
+  // default: rounded swatch
+  return (
+    <svg viewBox="0 0 56 56" fill="none" className="h-full w-full">
+      <rect x="8" y="8" width="40" height="40" rx="12" fill={c} opacity="0.8"/>
+    </svg>
+  );
+}
 
 const MAKEUP_CAT_LIST = [
   { value: "ruj",         label: "Ruj" },
@@ -22,12 +98,6 @@ const SKINCARE_CAT_LIST = [
 ];
 
 const SKINCARE_CATS = new Set(["temizleyici", "serum", "nemlendirici"]);
-
-const SKINCARE_ICONS = {
-  temizleyici: Droplets,
-  serum:       Pipette,
-  nemlendirici: Leaf,
-};
 
 function ScoreBadge({ score }) {
   const cls =
@@ -55,7 +125,6 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
   const canSelect  = !isSelected && selected.length >= 3;
   const [imgFailed, setImgFailed] = useState(false);
   const [yorumExpanded, setYorumExpanded] = useState(false);
-  const SkincareIcon = SKINCARE_ICONS[product.kategori];
 
   return (
     <div
@@ -84,15 +153,10 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
             className="h-full w-full object-contain p-1"
             onError={() => setImgFailed(true)}
           />
-        ) : SKINCARE_CATS.has(product.kategori) ? (
-          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-50 ring-1 ring-slate-100">
-            {SkincareIcon && <SkincareIcon className="h-6 w-6 text-slate-400" strokeWidth={1.5} />}
-          </span>
         ) : (
-          <span
-            className="h-14 w-14 rounded-full ring-2 ring-white shadow-soft"
-            style={{ backgroundColor: product.hex }}
-          />
+          <div className="flex h-14 w-14 items-center justify-center">
+            <ProductSvgIcon kategori={product.kategori} hex={product.hex} />
+          </div>
         )}
       </div>
 
