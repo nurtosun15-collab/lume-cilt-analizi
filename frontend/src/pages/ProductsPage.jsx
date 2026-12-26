@@ -4,8 +4,7 @@ import allProducts from "../data/products.json";
 import { compareProducts } from "../api.js";
 import Loader from "../components/Loader.jsx";
 
-const KATEGORILER = [
-  { type: "section", label: "Makyaj" },
+const MAKEUP_CAT_LIST = [
   { value: "ruj", label: "Ruj", emoji: "💄" },
   { value: "fondoten", label: "Fondöten", emoji: "🫧" },
   { value: "allik", label: "Allık", emoji: "🌸" },
@@ -13,7 +12,9 @@ const KATEGORILER = [
   { value: "maskara", label: "Maskara", emoji: "👁" },
   { value: "kapatici", label: "Kapatıcı", emoji: "🪄" },
   { value: "aydinlatici", label: "Aydınlatıcı", emoji: "🌟" },
-  { type: "section", label: "Cilt Bakım" },
+];
+
+const SKINCARE_CAT_LIST = [
   { value: "temizleyici", label: "Temizleyici", emoji: "🧴" },
   { value: "serum", label: "Serum", emoji: "💧" },
   { value: "nemlendirici", label: "Nemlendirici", emoji: "🌿" },
@@ -46,6 +47,7 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
   const isSelected = selected.some((p) => p.id === product.id);
   const canSelect = !isSelected && selected.length >= 3;
   const [imgFailed, setImgFailed] = useState(false);
+  const [yorumExpanded, setYorumExpanded] = useState(false);
 
   return (
     <div
@@ -89,7 +91,7 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
 
       <div className="mb-1 flex items-center gap-1.5">
         {!SKINCARE_CATS.has(product.kategori) && <HexSwatch hex={product.hex} size={14} />}
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-blush-500 truncate">
+        <span lang="en" className="text-[10px] font-semibold uppercase tracking-wide text-blush-500 truncate">
           {product.marka}
         </span>
       </div>
@@ -112,9 +114,19 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
         </p>
       )}
       {product.yorum && (
-        <p className="mt-2 text-[10px] leading-relaxed text-blush-600 italic line-clamp-2">
-          "{product.yorum}"
-        </p>
+        <div className="mt-2">
+          <p className={`text-[10px] leading-relaxed text-blush-600 italic ${yorumExpanded ? "" : "line-clamp-2"}`}>
+            "{product.yorum}"
+          </p>
+          {product.yorum.length > 80 && (
+            <button
+              onClick={(e) => { e.stopPropagation(); setYorumExpanded((v) => !v); }}
+              className="mt-0.5 text-[10px] font-semibold text-blush-400 hover:text-blush-600 transition"
+            >
+              {yorumExpanded ? "Kapat" : "Devamı"}
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
@@ -297,12 +309,15 @@ function ComparisonResult({ result, products, navigate }) {
 export default function ProductsPage() {
   const navigate = useNavigate();
   const [kategori, setKategori] = useState("ruj");
+  const [mainTab, setMainTab] = useState("makyaj"); // "makyaj" | "cilt"
   const [selected, setSelected] = useState([]);
   const [loading, setLoading] = useState(false);
   const [compResult, setCompResult] = useState(null);
   const [error, setError] = useState(null);
   const [skinAnalysis, setSkinAnalysis] = useState(null);
   const tabsRef = useRef(null);
+
+  const activeCatList = mainTab === "makyaj" ? MAKEUP_CAT_LIST : SKINCARE_CAT_LIST;
 
   const filtered = allProducts.filter((p) => p.kategori === kategori);
 
@@ -360,32 +375,49 @@ export default function ProductsPage() {
         )}
       </div>
 
-      {/* Kategori sekmeleri — yatay kaydırmalı */}
-      <div
-        ref={tabsRef}
-        className="mb-6 flex items-center gap-2 overflow-x-auto pb-1 animate-fade-up delay-75 scrollbar-none"
-        style={{ scrollbarWidth: "none" }}
-      >
-        {KATEGORILER.map((k, i) =>
-          k.type === "section" ? (
-            <span key={i} className="flex-shrink-0 text-xs font-semibold uppercase tracking-widest text-slate-400 px-1">
-              {k.label}
-            </span>
-          ) : (
-            <button
-              key={k.value}
-              onClick={() => { setKategori(k.value); setSelected([]); setCompResult(null); }}
-              className={
-                "flex-shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 " +
-                (kategori === k.value
-                  ? "btn-shine shadow-glow"
-                  : "glass-soft text-blush-700 hover:-translate-y-0.5 hover:shadow-soft")
-              }
-            >
-              <span className="mr-1.5">{k.emoji}</span>{k.label}
-            </button>
-          )
-        )}
+      {/* Ana sekmeler: Makyaj / Cilt Bakım */}
+      <div className="mb-3 flex gap-2 animate-fade-up delay-75">
+        {[
+          { key: "makyaj", label: "Makyaj" },
+          { key: "cilt", label: "Cilt Bakım" },
+        ].map(({ key, label }) => (
+          <button
+            key={key}
+            onClick={() => {
+              setMainTab(key);
+              const firstCat = key === "makyaj" ? MAKEUP_CAT_LIST[0].value : SKINCARE_CAT_LIST[0].value;
+              setKategori(firstCat);
+              setSelected([]);
+              setCompResult(null);
+            }}
+            className={
+              "rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 " +
+              (mainTab === key
+                ? "btn-shine shadow-glow"
+                : "glass-soft text-blush-700 hover:-translate-y-0.5 hover:shadow-soft")
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Alt kategoriler — flex-wrap, kaydırma yok */}
+      <div ref={tabsRef} className="mb-6 flex flex-wrap gap-2 animate-fade-up delay-100">
+        {activeCatList.map((k) => (
+          <button
+            key={k.value}
+            onClick={() => { setKategori(k.value); setSelected([]); setCompResult(null); }}
+            className={
+              "rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 " +
+              (kategori === k.value
+                ? "bg-blush-500 text-white shadow-glow"
+                : "bg-white/70 text-slate-600 ring-1 ring-slate-200 hover:bg-blush-50 hover:text-blush-700")
+            }
+          >
+            <span className="mr-1">{k.emoji}</span>{k.label}
+          </button>
+        ))}
       </div>
 
       {/* Ürün sayısı */}
@@ -441,6 +473,14 @@ export default function ProductsPage() {
       )}
 
       {compResult && <ComparisonResult result={compResult} products={selected} navigate={navigate} />}
+
+      {/* Attribution */}
+      <p className="mt-10 text-center text-[11px] text-slate-400">
+        Ürün görselleri:{" "}
+        <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer"
+          className="underline hover:text-blush-500">Open Beauty Facts</a>{" "}
+        (CC BY-SA)
+      </p>
     </div>
   );
 }
