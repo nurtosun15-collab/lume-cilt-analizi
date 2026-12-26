@@ -71,7 +71,11 @@ export async function getAutoPosition(imgEl, productAspect, productKind, canvasW
 
 function _clothingPosition(poseResult, faceResult, aspect, W, H) {
   const landmarks = poseResult?.landmarks?.[0];
-  if (!landmarks) return null;
+
+  if (!landmarks) {
+    // Poz bulunamadı — yüz noktalarından tahmin et
+    return _clothingFromFace(faceResult, aspect, W, H);
+  }
 
   const ls = landmarks[11]; // sol omuz
   const rs = landmarks[12]; // sağ omuz
@@ -98,6 +102,28 @@ function _clothingPosition(poseResult, faceResult, aspect, W, H) {
     const shoulderY = Math.min(ls.y, rs.y) * H;
     py = shoulderY - ph * 0.08;
   }
+
+  return { x: px, y: py, w: pw, h: ph, angle: 0 };
+}
+
+function _clothingFromFace(faceResult, aspect, W, H) {
+  const faceLandmarks = faceResult?.faceLandmarks?.[0];
+  if (!faceLandmarks) return null;
+
+  // Yüz genişliği: yanak noktaları (234 sol, 454 sağ)
+  const leftCheek = faceLandmarks[234];
+  const rightCheek = faceLandmarks[454];
+  const faceW = Math.abs((rightCheek.x - leftCheek.x) * W);
+
+  // Omuz genişliği ≈ yüz genişliği × 2.1
+  const pw = Math.max(faceW * 2.1, W * 0.4);
+  const ph = pw * aspect;
+  const faceCx = ((leftCheek.x + rightCheek.x) / 2) * W;
+  const px = faceCx - pw / 2;
+
+  // Yakayı çenenin hemen altına koy
+  const chin = faceLandmarks[152];
+  const py = chin.y * H + 2;
 
   return { x: px, y: py, w: pw, h: ph, angle: 0 };
 }

@@ -10,10 +10,10 @@
     @apply text-slate-800 antialiased;
     min-height: 100vh;
     background:
-      radial-gradient(1100px 700px at 8% -8%, #fbe8ea 0%, transparent 55%),
-      radial-gradient(900px 650px at 100% 0%, #efe3f1 0%, transparent 50%),
+      radial-gradient(1100px 2000px at 8% -8%, #fbe8ea 0%, transparent 55%),
+      radial-gradient(900px 1800px at 100% 0%, #efe3f1 0%, transparent 50%),
       radial-gradient(800px 600px at 50% 115%, #faf3e6 0%, transparent 55%),
-      linear-gradient(180deg, #fffafb 0%, #fdf6f7 100%);
+      linear-gradient(180deg, #fffafb 0%, #fdf4f5 100%);
     background-attachment: fixed;
   }
   ::selection {

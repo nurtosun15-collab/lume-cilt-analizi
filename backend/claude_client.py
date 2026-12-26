@@ -22,8 +22,8 @@ FAST_TEXT_MODEL   = "llama-3.1-8b-instant" # hafif, hızlı metin (renk yorumu)
 MAX_TOKENS        = 3500
 CHAT_MAX_TOKENS   = 600
 COMPARE_MAX_TOKENS= 2000
-TRYON_MAX_TOKENS  = 1200
-COLOR_MAX_TOKENS  = 220
+TRYON_MAX_TOKENS  = 800   # Groq ücretsiz: dakikada max 1000 token çıktı
+COLOR_MAX_TOKENS  = 450   # 3-4 Türkçe cümle ≈ 200-350 token; buffer ekli
 
 TRYON_SYSTEM_PROMPT = """Sen samimi, sıcak bir Türk stil danışmanısın. Kullanıcı sana bir ürün fotoğrafı (ruj, kıyafet, göz farı, fondöten, kıyafet vb.) yolluyor; bazen kendi selfie'sini de ekliyor. Sen bu ürünün o kişiye uyumunu değerlendirip dürüst, arkadaşça öneriler yapacaksın.
 
@@ -76,6 +76,11 @@ def _strip_json_fences(text: str) -> str:
     return text
 
 
+def _is_rate_limit(exc: Exception) -> bool:
+    s = str(exc)
+    return "429" in s or "rate_limit" in s.lower() or "RateLimitError" in type(exc).__name__
+
+
 def _vision(system: str, user_parts: list, max_tokens: int) -> str:
     try:
         resp = _client.chat.completions.create(
@@ -88,7 +93,9 @@ def _vision(system: str, user_parts: list, max_tokens: int) -> str:
         )
         return resp.choices[0].message.content or ""
     except Exception as exc:
-        raise ClaudeError(f"Groq vision çağrısı başarısız: {exc}") from exc
+        if _is_rate_limit(exc):
+            raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.") from exc
+        raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
 
 
 def _text(system: str, user_text: str, max_tokens: int, json_mode: bool = True) -> str:
@@ -107,10 +114,12 @@ def _text(system: str, user_text: str, max_tokens: int, json_mode: bool = True) 
             )
             return resp.choices[0].message.content or ""
         except Exception as exc:
+            if _is_rate_limit(exc):
+                raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.") from exc
             if use_json and "json" in str(exc).lower():
                 continue  # JSON mode desteklenmiyor, onsuz dene
-            raise ClaudeError(f"Groq text çağrısı başarısız: {exc}") from exc
-    raise ClaudeError("Groq text çağrısı başarısız.")
+            raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
+    raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.")
 
 
 def analyze_skin(
@@ -161,7 +170,9 @@ def chat_followup(conversation_history: list, skin_analysis: dict) -> str:
         )
         return resp.choices[0].message.content or ""
     except Exception as exc:
-        raise ClaudeError(f"Sohbet çağrısı başarısız: {exc}") from exc
+        if _is_rate_limit(exc):
+            raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.") from exc
+        raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
 
 
 def compare_products(skin_analysis: dict, products: list) -> dict:
@@ -176,10 +187,53 @@ def compare_products(skin_analysis: dict, products: list) -> dict:
         raise ClaudeError("Karşılaştırma için geçerli JSON alınamadı.", raw=raw) from exc
 
 
-COLOR_MATCH_SYSTEM = """Sen samimi, sıcak bir Türk stil danışmanısın. Kullanıcıya ürünün seçilen renge göre uyumunu ve nasıl duracağını 3-4 cümleyle anlat. Renk adını mutlaka belirt. Kısa ve samimi ol.
+COLOR_MATCH_SYSTEM = """Sen samimi, sıcak bir Türk stil danışmanısın. Kullanıcıya ürünün seçilen renginin tenine ve stiline nasıl yakışacağını 3-4 cümleyle anlat. Renk adını mutlaka belirt; rengin tene nasıl duracağını, neyle kombine edilebileceğini ve kısa bir öneriyi söyle. Sadece düz metin yaz — JSON, liste veya başlık kullanma."""
 
-Sadece şu JSON'ı döndür, başka hiçbir şey yazma:
-{"yorum": "<3-4 cümle, samimi ton>"}"""
+
+def _color_user_text(product_type: str, product_name: str, color_name: str, color_hex: str, skin_summary: str) -> str:
+    lines = [
+        f"Ürün türü: {product_type}",
+        f"Ürün adı: {product_name}" if product_name else "",
+        f"Seçilen renk: {color_name} ({color_hex})",
+        f"Kullanıcı cilt özeti: {skin_summary}" if skin_summary else "Cilt analizi yok.",
+        "Bu rengi bu ürün için kısa değerlendir.",
+    ]
+    return "\n".join(l for l in lines if l)
+
+
+def analyze_color_match_stream(
+    product_type: str,
+    product_name: str,
+    color_name: str,
+    color_hex: str,
+    skin_summary: str,
+):
+    """Generator: düz metin parçalarını SSE için yield eder."""
+    _require_client()
+    user_text = _color_user_text(product_type, product_name, color_name, color_hex, skin_summary)
+
+    for model in [FAST_TEXT_MODEL, TEXT_MODEL]:
+        try:
+            stream = _client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": COLOR_MATCH_SYSTEM},
+                    {"role": "user", "content": user_text},
+                ],
+                max_tokens=COLOR_MAX_TOKENS,
+                stream=True,
+            )
+            for chunk in stream:
+                delta = chunk.choices[0].delta.content or ""
+                if delta:
+                    yield delta
+            return
+        except Exception as exc:
+            if _is_rate_limit(exc):
+                raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.") from exc
+            if model == TEXT_MODEL:
+                raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
+            continue
 
 
 def analyze_color_match(
@@ -189,17 +243,10 @@ def analyze_color_match(
     color_hex: str,
     skin_summary: str,
 ) -> dict:
+    """Streaming kullanılamadığında fallback: tam metin döner."""
     _require_client()
-    lines = [
-        f"Ürün türü: {product_type}",
-        f"Ürün: {product_name}" if product_name else "",
-        f"Seçilen renk: {color_name} ({color_hex})",
-        f"Kullanıcı cilt özeti: {skin_summary}" if skin_summary else "Cilt analizi yok.",
-        "Bu rengi bu ürüne kısa değerlendir.",
-    ]
-    user_text = "\n".join(l for l in lines if l)
+    user_text = _color_user_text(product_type, product_name, color_name, color_hex, skin_summary)
 
-    # Hızlı model ile çağır; başarısız olursa varsayılan modele düş
     for model in [FAST_TEXT_MODEL, TEXT_MODEL]:
         try:
             resp = _client.chat.completions.create(
@@ -210,18 +257,15 @@ def analyze_color_match(
                 ],
                 max_tokens=COLOR_MAX_TOKENS,
             )
-            raw = resp.choices[0].message.content or ""
-            break
+            raw = (resp.choices[0].message.content or "").strip()
+            return {"yorum": raw}
         except Exception as exc:
+            if _is_rate_limit(exc):
+                raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.") from exc
             if model == TEXT_MODEL:
-                raise ClaudeError(f"Renk analizi başarısız: {exc}") from exc
+                raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
             continue
-
-    cleaned = _strip_json_fences(raw)
-    try:
-        return json.loads(cleaned)
-    except json.JSONDecodeError:
-        return {"yorum": cleaned[:400]}
+    raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.")
 
 
 def analyze_tryon(

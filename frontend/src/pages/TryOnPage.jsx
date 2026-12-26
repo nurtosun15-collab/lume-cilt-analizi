@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { analyzeColorMatch, analyzeProductMatch, fetchProductImage } from "../api.js";
+import { analyzeColorMatchStream, analyzeProductMatch, fetchProductImage } from "../api.js";
 import { removeBackgroundAI } from "../utils/bgRemoval.js";
 import { getAutoPosition } from "../utils/mediapipe.js";
 
@@ -42,6 +42,15 @@ function canvasPoint(e,cv){
   return{x:(src.clientX-r.left)*sx,y:(src.clientY-r.top)*sy};
 }
 
+function friendlyError(msg){
+  if(!msg)return"Bir hata oluştu.";
+  if(/429|rate.?limit|too.?many|yoğunluk/i.test(msg))return"Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.";
+  if(/groq|openai|api.?key|çağrısı başarısız|exception/i.test(msg))return"Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.";
+  return msg;
+}
+
+function isImageUrl(url){return/\.(jpg|jpeg|png|webp|gif)(\?|$|\/)/i.test(url)||url.includes("cdn.dsmcdn.com");}
+
 function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   const cvRef=useRef(null);
   const[selfieImg,setSelfieImg]=useState(null);
@@ -50,6 +59,7 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   const origPxRef=useRef(null);
   const origDimRef=useRef({w:0,h:0});
   const[transform,setTransform]=useState(null);
+  const[autoPositionFailed,setAutoPositionFailed]=useState(false);
   const autoTransRef=useRef(null);
   const dragRef=useRef(null);
   const pinchRef=useRef(null);
@@ -73,10 +83,18 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   // MediaPipe otomatik konum
   useEffect(()=>{
     const cv=cvRef.current;if(!cv||!selfieImg||!productImg)return;
+    setAutoPositionFailed(false);
     const W=cv.width||640,H=cv.height||640;
     const aspect=productImg.height/productImg.width;
     getAutoPosition(selfieImg,aspect,productKind,W,H).then(pos=>{
       if(pos){autoTransRef.current=pos;setTransform(pos);}
+      else{
+        // Poz ve yüz bulunamadı — merkeze koy, kullanıcıya bildir
+        const pw=Math.round(W*0.6),ph=Math.round(pw*aspect);
+        const fallback={x:(W-pw)/2,y:(H-ph)/2,w:pw,h:ph,angle:0};
+        autoTransRef.current=fallback;setTransform(fallback);
+        setAutoPositionFailed(true);
+      }
     });
   },[selfieImg,productImg,productKind]);
 
@@ -193,6 +211,9 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
           <button onClick={download} className="btn-shine rounded-xl px-4 py-1.5 text-xs font-semibold shadow-glow">İndir</button>
         </div>
       )}
+      {autoPositionFailed&&productPng&&selfieUrl&&(
+        <p className="text-xs text-amber-600 mt-1">Otomatik yerleştirilemedi — ürünü sürükleyip boyutlandırabilirsin.</p>
+      )}
     </div>
   );
 }
@@ -278,10 +299,63 @@ function UploadZone({label,hint,onFile,preview}){
 }
 
 /* ─── Ürün upload ────────────────────────────────────────────────────────── */
+const _ERR_LINK_MSG="Bu linkten görsel alınamadı. Trendyol'da ürün görseline sağ tıklayıp 'Resim Adresini Kopyala' de ve buraya yapıştır, ya da görseli bu kutuya sürükle.";
+
 function ProductInputZone({onLoad,preview}){
-  const inputRef=useRef();const[dragging,setDragging]=useState(false);const[mode,setMode]=useState("file");const[urlVal,setUrlVal]=useState("");const[urlLoading,setUrlLoading]=useState(false);const[urlErr,setUrlErr]=useState(null);
+  const inputRef=useRef();
+  const[dragging,setDragging]=useState(false);
+  const[mode,setMode]=useState("file");
+  const[urlVal,setUrlVal]=useState("");
+  const[urlLoading,setUrlLoading]=useState(false);
+  const[urlErr,setUrlErr]=useState(null);
+
   function handleFile(file){if(!file)return;const r=new FileReader();r.onload=e=>onLoad(e.target.result,file.type);r.readAsDataURL(file);}
-  async function loadUrl(){const url=urlVal.trim();if(!url)return;setUrlLoading(true);setUrlErr(null);try{const d=await fetchProductImage(url);onLoad(`data:${d.media_type};base64,${d.image_base64}`,d.media_type);}catch(err){setUrlErr(err.message);}finally{setUrlLoading(false);}}
+
+  async function loadFromUrl(url){
+    const trimmed=url.trim();if(!trimmed)return;
+    setUrlLoading(true);setUrlErr(null);
+    try{const d=await fetchProductImage(trimmed);onLoad(`data:${d.media_type};base64,${d.image_base64}`,d.media_type);}
+    catch(err){setUrlErr(_ERR_LINK_MSG);}
+    finally{setUrlLoading(false);}
+  }
+
+  async function loadUrl(){await loadFromUrl(urlVal);}
+
+  async function handleDrop(e){
+    e.preventDefault();setDragging(false);
+    const file=e.dataTransfer.files[0];
+    if(file){handleFile(file);return;}
+    // Tarayıcıdan sürüklenen görsel URL'i
+    const url=(e.dataTransfer.getData("text/uri-list")||e.dataTransfer.getData("text/plain")||"").trim();
+    if(url&&isImageUrl(url)){await loadFromUrl(url);return;}
+    // img elementi sürüklendiğinde HTML içinden src
+    const html=e.dataTransfer.getData("text/html")||"";
+    const imgM=html.match(/src=["']([^"']+)/);
+    if(imgM&&isImageUrl(imgM[1])){await loadFromUrl(imgM[1]);}
+  }
+
+  // Pano yapıştırma (Cmd/Ctrl+V) — görsel dosyası veya görsel URL'i
+  useEffect(()=>{
+    async function onPaste(e){
+      const items=Array.from(e.clipboardData?.items||[]);
+      for(const item of items){
+        if(item.kind==="file"&&item.type.startsWith("image/")){
+          const f=item.getAsFile();if(f)handleFile(f);return;
+        }
+      }
+      for(const item of items){
+        if(item.kind==="string"&&item.type==="text/plain"){
+          item.getAsString(async text=>{
+            if(isImageUrl(text.trim()))await loadFromUrl(text.trim());
+          });
+          return;
+        }
+      }
+    }
+    window.addEventListener("paste",onPaste);
+    return()=>window.removeEventListener("paste",onPaste);
+  },[onLoad]);
+
   return(
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
@@ -294,7 +368,7 @@ function ProductInputZone({onLoad,preview}){
       {mode==="url"?(
         <div className="flex flex-col gap-2">
           <div className="flex gap-2">
-            <input type="url" value={urlVal} onChange={e=>setUrlVal(e.target.value)} onKeyDown={e=>e.key==="Enter"&&loadUrl()} placeholder="https://ty.gl/... veya trendyol.com/..." className="flex-1 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 text-sm text-slate-700 placeholder-slate-400 focus:border-blush-400 focus:outline-none focus:ring-2 focus:ring-blush-100"/>
+            <input type="url" value={urlVal} onChange={e=>setUrlVal(e.target.value)} onKeyDown={e=>e.key==="Enter"&&loadUrl()} placeholder="ty.gl/... veya cdn.dsmcdn.com/..." className="flex-1 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 text-sm text-slate-700 placeholder-slate-400 focus:border-blush-400 focus:outline-none focus:ring-2 focus:ring-blush-100"/>
             <button onClick={loadUrl} disabled={urlLoading||!urlVal.trim()} className="rounded-xl bg-gradient-to-r from-blush-500 to-plum-500 px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:shadow-glow-lg disabled:opacity-50">{urlLoading?"…":"Yükle"}</button>
           </div>
           {urlErr&&<p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg">{urlErr}</p>}
@@ -302,10 +376,12 @@ function ProductInputZone({onLoad,preview}){
         </div>
       ):(
         <>
-          <div onClick={()=>inputRef.current?.click()} onDragOver={e=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);handleFile(e.dataTransfer.files[0]);}}
+          <div onClick={()=>inputRef.current?.click()} onDragOver={e=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={handleDrop}
             className={`relative flex min-h-[160px] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed transition-all duration-300 ${dragging?"border-blush-400 bg-blush-50/60 scale-[1.01]":preview?"border-blush-300 bg-white/60":"border-slate-200 bg-white/40 hover:border-blush-300 hover:bg-blush-50/30"}`}>
-            {preview?(<img src={preview} alt="Ürün" className="max-h-36 max-w-full rounded-xl object-contain"/>):(<><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blush-50 text-2xl">📸</div><div className="text-center"><p className="text-sm font-medium text-slate-600">Tıkla veya sürükle</p><p className="mt-0.5 text-xs text-slate-400">Kıyafet, ruj, göz farı, aksesuar…</p></div></>)}
+            {preview?(<img src={preview} alt="Ürün" className="max-h-36 max-w-full rounded-xl object-contain"/>):(<><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blush-50 text-2xl">📸</div><div className="text-center"><p className="text-sm font-medium text-slate-600">Tıkla, sürükle veya yapıştır</p><p className="mt-0.5 text-xs text-slate-400">Kıyafet, ruj, göz farı, aksesuar…</p></div></>)}
           </div>
+          {urlLoading&&<p className="text-xs text-blush-500 animate-pulse">Görsel indiriliyor…</p>}
+          {urlErr&&<p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg">{urlErr}</p>}
           <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e=>handleFile(e.target.files[0])}/>
           {preview&&<button onClick={()=>onLoad(null,null)} className="self-end text-xs text-slate-400 hover:text-blush-500 transition">Kaldır</button>}
         </>
@@ -334,6 +410,7 @@ export default function TryOnPage(){
   const colorDebRef=useRef(null);
   const colorCacheRef=useRef({});
   const analysisRef=useRef(null);
+  const lastFullAnalysisRef=useRef(0);
 
   useEffect(()=>{
     try{const s=localStorage.getItem("skin_analysis");if(s)setSkinAnalysis(JSON.parse(s));}catch(_){}
@@ -358,16 +435,21 @@ export default function TryOnPage(){
     if(colorCacheRef.current[key]){setColorYorum(colorCacheRef.current[key]);return;}
     setColorYorumLoading(true);setColorYorumError(null);setColorYorum(null);
     const skinSummary=skinAnalysis?[
-      skinAnalysis.cilt_tonu?`Cilt tonu: ${skinAnalysis.cilt_tonu}`:"",
-      (skinAnalysis.undertone||skinAnalysis.renk_paleti?.undertone)?`Undertone: ${skinAnalysis.undertone||skinAnalysis.renk_paleti?.undertone}`:"",
-    ].filter(Boolean).join(", "):"";
-    for(let i=0;i<2;i++){
-      try{
-        const d=await analyzeColorMatch({productType:productKind==="makeup"?"makyaj ürünü":"kıyafet",productName:"",colorName:color.isim,colorHex:color.hex,skinSummary});
-        const y=d?.yorum||"";colorCacheRef.current[key]=y;setColorYorum(y);break;
-      }catch(err){if(i===1)setColorYorumError("Yorum alınamadı, tekrar dene.");}
-    }
-    setColorYorumLoading(false);
+      (skinAnalysis.cilt_analizi?.ton||skinAnalysis.cilt_tonu)?`Cilt tonu: ${skinAnalysis.cilt_analizi?.ton||skinAnalysis.cilt_tonu}`:"",
+      (skinAnalysis.cilt_analizi?.undertone||skinAnalysis.undertone||skinAnalysis.renk_paleti?.undertone)?`Undertone: ${skinAnalysis.cilt_analizi?.undertone||skinAnalysis.undertone||skinAnalysis.renk_paleti?.undertone}`:"",
+      skinAnalysis.mevsimsel_renk_analizi?.alt_tip?`Mevsimsel tip: ${skinAnalysis.mevsimsel_renk_analizi.alt_tip}`:(skinAnalysis.mevsimsel_renk_analizi?.mevsim?`Mevsim: ${skinAnalysis.mevsimsel_renk_analizi.mevsim}`:""),
+      skinAnalysis.mevsimsel_renk_analizi?.uyumlu_renkler?.length?`Önerilen renkler: ${skinAnalysis.mevsimsel_renk_analizi.uyumlu_renkler.slice(0,5).map(r=>r.isim).join(", ")}`:"",
+    ].filter(Boolean).join("; "):"";
+    let fullText="";
+    try{
+      await analyzeColorMatchStream(
+        {productType:productKind==="makeup"?"makyaj ürünü":"kıyafet",productName:"",colorName:color.isim,colorHex:color.hex,skinSummary},
+        (chunk)=>{fullText+=chunk;setColorYorum(fullText);}
+      );
+      if(fullText)colorCacheRef.current[key]=fullText;
+    }catch(err){
+      setColorYorumError(friendlyError(err.message));
+    }finally{setColorYorumLoading(false);}
   }
 
   function handleColorSelect(color){
@@ -378,13 +460,20 @@ export default function TryOnPage(){
 
   async function runFullAnalysis(){
     if(!productDataUrl)return;
+    const now=Date.now();
+    if(now-lastFullAnalysisRef.current<60000){
+      const remaining=Math.ceil((60000-(now-lastFullAnalysisRef.current))/1000);
+      setFullAnalysisError(`Lütfen ${remaining} saniye bekleyip tekrar dene.`);
+      return;
+    }
+    lastFullAnalysisRef.current=now;
     setFullAnalysisLoading(true);setFullAnalysisError(null);setFullAnalysis(null);
     try{
       const b64=productDataUrl.includes(",")?productDataUrl.split(",")[1]:productDataUrl;
       const uB64=selfieUrl?.includes(",")?selfieUrl.split(",")[1]:null;
       const d=await analyzeProductMatch({productImageBase64:b64,productMediaType:productType||"image/jpeg",userPhotoBase64:uB64||null,userPhotoMediaType:"image/jpeg",skinAnalysis:skinAnalysis||{},selectedColorName:selectedColor?.isim||null,selectedColorHex:selectedColor?.hex||null});
       setFullAnalysis(d);setTimeout(()=>analysisRef.current?.scrollIntoView({behavior:"smooth",block:"start"}),200);
-    }catch(err){setFullAnalysisError(err.message);}finally{setFullAnalysisLoading(false);}
+    }catch(err){setFullAnalysisError(friendlyError(err.message));}finally{setFullAnalysisLoading(false);}
   }
 
   return(

@@ -110,6 +110,60 @@ export async function analyzeColorMatch({
   });
 }
 
+/**
+ * Renk yorumunu SSE akışıyla alır.
+ * onChunk(text): her metin parçasında çağrılır
+ * Dönen promise, akış bitince resolve olur; hata varsa reject eder.
+ */
+export async function analyzeColorMatchStream(
+  { productType, productName, colorName, colorHex, skinSummary },
+  onChunk,
+  signal,
+) {
+  const params = new URLSearchParams({
+    product_type: productType || "ürün",
+    product_name: productName || "",
+    color_name: colorName || "",
+    color_hex: colorHex || "",
+    skin_summary: skinSummary || "",
+  });
+
+  const response = await fetch(`${API_URL}/api/analyze-color-stream?${params}`, {
+    signal: signal ?? AbortSignal.timeout(30000),
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data?.error || "Yorum alınamadı.");
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+
+    for (const line of lines) {
+      if (!line.startsWith("data: ")) continue;
+      const raw = line.slice(6).trim();
+      if (raw === "[DONE]") return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.error) throw new Error(parsed.error);
+        if (parsed.text) onChunk(parsed.text);
+      } catch (e) {
+        if (e.message && !e.message.startsWith("Unexpected")) throw e;
+      }
+    }
+  }
+}
+
 export async function analyzeProductMatch({
   productImageBase64,
   productMediaType,
