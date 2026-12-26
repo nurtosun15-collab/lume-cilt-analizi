@@ -25,7 +25,16 @@ GÖREVLER (yüz tespit edildiyse):
 GENEL KURALLAR:
 - Kişiye özgü ve somut yaz. Jenerik kalıplardan kaçın.
 - Tüm serbest metin alanları (aciklama, gerekce, karakter, hikaye vb.) maksimum 12 kelime.
-- Renk isimleri Türkçe olsun (örn. "Gül Kurusu", "Duman Mavisi").
+- Renk isimleri KURALLAR (ÇOK ÖNEMLİ):
+  * Sadece herkesin bildiği gündelik Türkçe kullan: kırmızı, pembe, gül kurusu, fuşya,
+    mor, leylak, lavanta, mavi, lacivert, turkuaz, yeşil, zeytin yeşili, nane yeşili,
+    sarı, turuncu, şeftali, mercan, bej, krem, kahverengi, bordo, terrakota, siyah,
+    koyu gri, gri, açık gri, beyaz, kırık beyaz, pudra pembe, hardal, amber vb.
+  * "açık" veya "koyu" ön ekiyle netleştir gerekiyorsa.
+  * YASAK: Yabancı kelime, marka adı, bilinmez teknik terim, 3 kelimeden uzun isim.
+  * Örnekler: "Briko Kırmızısı" → "Turuncu Kırmızı"; "Gloster" → "Koyu Zeytin Yeşili";
+    "Papatya Pudra" → "Pudra Pembe"; "Ekru/Bayan Beji" → "Krem Bej".
+  * Renk adı seçilen hex rengine GERÇEKTEN uygun olmalı; tahminen yaratıcı değil, doğru ol.
 - Kullanıcı bir bilgiyi vermediyse fotoğraftan tahmin et, tahmin_edilen_alanlar listesine ekle.
 - Tıbbi teşhis koyma. Ciddi belirti varsa dermatoloğa git öner.
 - SADECE geçerli JSON döndür. Markdown veya kod bloğu ekleme.

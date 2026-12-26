@@ -1,5 +1,98 @@
 import ChatInterface from "./ChatInterface.jsx";
 
+/* ─── Hex → Türkçe renk adı doğrulayıcı ──────────────────────────────────── */
+function hexToHsl(hex) {
+  let r = parseInt(hex.slice(1, 3), 16) / 255;
+  let g = parseInt(hex.slice(3, 5), 16) / 255;
+  let b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+      case g: h = ((b - r) / d + 2) / 6; break;
+      case b: h = ((r - g) / d + 4) / 6; break;
+    }
+  }
+  return { h: h * 360, s, l };
+}
+
+function hexToTurkishName(hex) {
+  if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return null;
+  const { h, s, l } = hexToHsl(hex);
+  if (l < 0.08) return "Siyah";
+  if (l > 0.93 && s < 0.15) return "Beyaz";
+  if (l > 0.82 && s < 0.15) return "Kırık Beyaz";
+  if (s < 0.10) {
+    if (l < 0.25) return "Çok Koyu Gri";
+    if (l < 0.4)  return "Koyu Gri";
+    if (l < 0.6)  return "Gri";
+    if (l < 0.78) return "Açık Gri";
+    return "Çok Açık Gri";
+  }
+  // chromatic
+  const prefix = l < 0.28 ? "Koyu " : l > 0.72 ? "Açık " : "";
+  if (h < 15 || h >= 345) {
+    if (l < 0.3 && s > 0.4) return "Bordo";
+    if (s > 0.5 && l > 0.4) return "Mercan Kırmızısı";
+    return prefix + "Kırmızı";
+  }
+  if (h < 30) {
+    if (s < 0.4 && l > 0.6) return "Şeftali";
+    return prefix + "Turuncu";
+  }
+  if (h < 48) return prefix + (s < 0.5 ? "Hardal" : "Turuncu Sarı");
+  if (h < 65) return prefix + "Sarı";
+  if (h < 80) return prefix + (s < 0.4 ? "Haki" : "Sarı Yeşil");
+  if (h < 150) {
+    if (s < 0.3 && l < 0.5) return "Zeytin Yeşili";
+    if (l > 0.65 && s < 0.4) return "Nane Yeşili";
+    return prefix + "Yeşil";
+  }
+  if (h < 175) return prefix + "Turkuaz";
+  if (h < 195) return prefix + "Teal";
+  if (h < 220) {
+    if (l < 0.3) return "Lacivert";
+    return prefix + "Mavi";
+  }
+  if (h < 245) {
+    if (l < 0.3) return "Lacivert";
+    return prefix + "Mavi";
+  }
+  if (h < 265) return prefix + (l < 0.4 ? "Koyu Mor" : "Mor");
+  if (h < 285) return prefix + (l > 0.65 ? "Leylak" : "Mor");
+  if (h < 310) {
+    if (l > 0.7) return "Lavanta";
+    return prefix + "Pembe Mor";
+  }
+  if (h < 330) {
+    if (l > 0.75 && s < 0.5) return "Pudra Pembe";
+    if (l > 0.55) return "Pembe";
+    if (s > 0.5) return "Fuşya";
+    return "Gül Kurusu";
+  }
+  if (h < 345) {
+    if (l > 0.7 && s < 0.5) return "Pudra Pembe";
+    if (s > 0.6) return "Fuşya";
+    return prefix + "Pembe";
+  }
+  return prefix + "Pembe";
+}
+
+function validateColorName(isim, hex) {
+  if (!isim || !hex) return isim;
+  // If name contains foreign/technical words, replace with hex-based name
+  const suspicious = /gloster|briko|ecru|ekru|bayan beji|papatya|orkide|orchid|mauve|nude|beige|blush|lilac|taupe|fawn|dusk|mist|slate|sand|toast|chai|latte/i;
+  if (suspicious.test(isim)) {
+    const derived = hexToTurkishName(hex);
+    return derived || isim;
+  }
+  return isim;
+}
+
 function TahminBadge() {
   return (
     <span className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
@@ -10,15 +103,16 @@ function TahminBadge() {
 
 function ColorSwatch({ hex, isim, size = "h-8 w-8" }) {
   if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return null;
+  const displayName = validateColorName(isim, hex) || hexToTurkishName(hex);
   return (
     <div className="flex flex-col items-center gap-1">
       <span
         className={`${size} inline-block flex-shrink-0 rounded-lg shadow-sm ring-1 ring-slate-200/80 transition-transform duration-200 hover:scale-110 cursor-default`}
         style={{ backgroundColor: hex }}
-        title={`${isim || ""} ${hex}`}
+        title={`${displayName || ""} ${hex}`}
       />
-      {isim && (
-        <span className="text-center text-[10px] leading-tight text-slate-500 max-w-[56px]">{isim}</span>
+      {displayName && (
+        <span className="text-center text-[10px] leading-tight text-slate-500 max-w-[56px]">{displayName}</span>
       )}
     </div>
   );
