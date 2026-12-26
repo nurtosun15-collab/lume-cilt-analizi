@@ -136,7 +136,12 @@ function AnalysisPage() {
         localStorage.setItem("skin_analysis", JSON.stringify(data));
       } catch (_) {}
     } catch (err) {
-      setErrorMsg(err.message);
+      const msg = err.message || "";
+      if (/429|rate.?limit|too.?many|yoğunluk|groq|openai|api.?key|çağrısı başarısız/i.test(msg)) {
+        setErrorMsg("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.");
+      } else {
+        setErrorMsg(msg || "Bir hata oluştu.");
+      }
       setStatus("error");
     }
   }

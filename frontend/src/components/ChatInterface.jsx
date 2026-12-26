@@ -41,10 +41,11 @@ export default function ChatInterface({ skinAnalysis }) {
       const data = await sendChatMessage({ conversationHistory: historyToSend, skinAnalysis });
       setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
     } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: `Üzgünüm, bir hata oluştu: ${err.message}` },
-      ]);
+      const msg = err.message || "";
+      const friendly = /429|rate.?limit|too.?many|yoğunluk|groq|openai|api.?key/i.test(msg)
+        ? "Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene."
+        : "Üzgünüm, şu an bir sorun yaşıyoruz. Lütfen tekrar dene.";
+      setMessages((prev) => [...prev, { role: "assistant", content: friendly }]);
     } finally {
       setLoading(false);
     }
