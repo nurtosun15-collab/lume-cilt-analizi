@@ -50,7 +50,11 @@ function CameraCapture({ onCapture, onCancel }) {
     const c = document.createElement("canvas");
     c.width = v.videoWidth;
     c.height = v.videoHeight;
-    c.getContext("2d").drawImage(v, 0, 0);
+    const ctx = c.getContext("2d");
+    // Ön kameranın ayna görüntüsünü düzelt
+    ctx.translate(v.videoWidth, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(v, 0, 0);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     onCapture(c.toDataURL("image/jpeg", 0.9), "image/jpeg");
   }
@@ -58,7 +62,8 @@ function CameraCapture({ onCapture, onCancel }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="relative w-full max-w-xs overflow-hidden rounded-xl bg-black" style={{ aspectRatio: "4/3" }}>
-        <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
+        <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover"
+          style={{ transform: "scaleX(-1)" }} />
         {!ready && (
           <div className="absolute inset-0 flex items-center justify-center text-xs text-white/70">
             Kamera açılıyor…
@@ -130,7 +135,7 @@ function FileUploadBox({ label, hint, previewUrl, onFileChange, onCapture, fileE
   );
 }
 
-export default function UploadForm({ onSubmit, disabled }) {
+export default function UploadForm({ onSubmit, warming = false }) {
   const [previewUrl,  setPreviewUrl]  = useState(null);
   const [imageBase64, setImageBase64] = useState(null);
   const [mediaType,   setMediaType]   = useState(null);
@@ -317,10 +322,10 @@ export default function UploadForm({ onSubmit, disabled }) {
 
       <button
         type="submit"
-        disabled={!imageBase64 || disabled}
+        disabled={!imageBase64 || warming}
         className="btn-primary mt-8 w-full py-3.5 text-base"
       >
-        Analiz Et
+        {warming ? "Hazırlanıyor…" : "Analiz Et"}
       </button>
     </form>
   );

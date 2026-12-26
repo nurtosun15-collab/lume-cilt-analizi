@@ -88,6 +88,7 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   const[transform,setTransform]=useState(null);
   const[autoPositionFailed,setAutoPositionFailed]=useState(null);
   const[hairMask,setHairMask]=useState(null);
+  const[showHandles,setShowHandles]=useState(false);
   const autoTransRef=useRef(null);
   const dragRef=useRef(null);
   const pinchRef=useRef(null);
@@ -95,6 +96,7 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   useEffect(()=>{if(!selfieUrl){setSelfieImg(null);return;}const img=new Image();img.onload=()=>setSelfieImg(img);img.src=selfieUrl;},[selfieUrl]);
   useEffect(()=>{if(!selfieImg){setHairMask(null);return;}segmentHair(selfieImg).then(r=>setHairMask(r)).catch(()=>{});},[selfieImg]);
 
+  useEffect(()=>{if(productPng)setShowHandles(false);},[productPng]);
   useEffect(()=>{
     if(!productPng){setProductImg(null);origPxRef.current=null;return;}
     const img=new Image();
@@ -213,8 +215,8 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
       }}
       ctx.putImageData(imgData,0,0);
     }
-    _drawHandles(ctx,transform);
-  },[selfieImg,productImg,transform,selectedColor,domHue,productKind,hairMask]);
+    if(showHandles)_drawHandles(ctx,transform);
+  },[selfieImg,productImg,transform,selectedColor,domHue,productKind,hairMask,showHandles]);
 
   function _drawHandles(ctx,t){
     if(!t)return;
@@ -245,7 +247,7 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   }
 
   function onPD(e){
-    if(!transform)return;
+    if(!transform||!showHandles)return;
     const cv=cvRef.current;if(!cv)return;
     e.preventDefault();
     const{x,y}=canvasPoint(e,cv);const hit=_hit(x,y,transform);if(!hit)return;
@@ -286,11 +288,17 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
       </div>
       {transform&&productPng&&(
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-slate-400 mr-auto">Sürükle · köşelerden büyüt · döndür</span>
-          <button onClick={()=>autoTransRef.current&&setTransform({...autoTransRef.current})} className="btn-secondary text-xs px-3 py-1.5">Sıfırla</button>
-          <button onClick={download} className="btn-primary text-xs px-4 py-1.5">İndir</button>
+          <button onClick={()=>setShowHandles(v=>!v)}
+            className={`text-xs px-3 py-1.5 rounded-lg transition ${showHandles?"bg-blush-100 text-blush-700 ring-1 ring-blush-200":"btn-secondary"}`}>
+            {showHandles?"Ayarı Kapat":"İnce Ayar"}
+          </button>
+          {showHandles&&(
+            <button onClick={()=>autoTransRef.current&&setTransform({...autoTransRef.current})} className="btn-secondary text-xs px-3 py-1.5">Sıfırla</button>
+          )}
+          <button onClick={download} className="btn-primary text-xs px-4 py-1.5 ml-auto">İndir</button>
         </div>
       )}
+      {showHandles&&<p className="text-xs text-slate-400">Sürükle · köşelerden büyüt · döndür</p>}
       {autoPositionFailed&&productPng&&selfieUrl&&(
         <p className="text-xs text-amber-600 mt-1 bg-amber-50 px-3 py-1.5 rounded-lg">{autoPositionFailed}</p>
       )}
@@ -480,8 +488,19 @@ function ColorYorumCard({yorum,colorName,loading,error}){
 function CameraCapture({onCapture,onCancel}){
   const videoRef=useRef(null);const streamRef=useRef(null);const[ready,setReady]=useState(false);
   useEffect(()=>{navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(stream=>{streamRef.current=stream;if(videoRef.current)videoRef.current.srcObject=stream;setReady(true);}).catch(err=>{onCancel?.();alert("Kamera açılamadı: "+err.message);});return()=>streamRef.current?.getTracks().forEach(t=>t.stop());},[]);
-  function capture(){const v=videoRef.current;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);streamRef.current?.getTracks().forEach(t=>t.stop());onCapture(c.toDataURL("image/jpeg",0.9),"image/jpeg");}
-  return(<div className="flex flex-col items-center gap-3 p-3"><div className="relative w-full overflow-hidden rounded-xl bg-black" style={{aspectRatio:"4/3"}}><video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover"/>{!ready&&<div className="absolute inset-0 flex items-center justify-center text-xs text-white/70">Kamera açılıyor…</div>}</div><div className="flex gap-2"><button onClick={capture} disabled={!ready} className="btn-primary disabled:opacity-50">Çek</button><button onClick={onCancel} className="btn-secondary">İptal</button></div></div>);
+  function capture(){
+    const v=videoRef.current;const c=document.createElement("canvas");
+    c.width=v.videoWidth;c.height=v.videoHeight;
+    const ctx=c.getContext("2d");
+    // Ön kameranın ayna görüntüsünü düzelt (gerçek yön)
+    ctx.translate(v.videoWidth,0);ctx.scale(-1,1);ctx.drawImage(v,0,0);
+    streamRef.current?.getTracks().forEach(t=>t.stop());
+    onCapture(c.toDataURL("image/jpeg",0.9),"image/jpeg");
+  }
+  return(<div className="flex flex-col items-center gap-3 p-3"><div className="relative w-full overflow-hidden rounded-xl bg-black" style={{aspectRatio:"4/3"}}>
+    {/* style scaleX(-1) → önizleme gerçek yönde görünür */}
+    <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" style={{transform:"scaleX(-1)"}}/>
+    {!ready&&<div className="absolute inset-0 flex items-center justify-center text-xs text-white/70">Kamera açılıyor…</div>}</div><div className="flex gap-2"><button onClick={capture} disabled={!ready} className="btn-primary disabled:opacity-50">Çek</button><button onClick={onCancel} className="btn-secondary">İptal</button></div></div>);
 }
 
 /* ─── Selfie upload ──────────────────────────────────────────────────────── */
@@ -846,13 +865,17 @@ export default function TryOnPage(){
             <p className="mt-0.5 text-xs text-slate-400">{selectedColor?`"${selectedColor.isim}" seçildi`:"Renk seç → ürün rengi değişsin, hızlı yorum gelsin"}</p>
           </div>
 
-          {selectedColor&&(
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-blush-50 px-3 py-1.5 text-xs font-semibold text-blush-700 ring-1 ring-blush-200">
-              <span className="h-4 w-4 rounded-full ring-1 ring-white/80" style={{backgroundColor:selectedColor.hex}}/>
-              {selectedColor.isim}
-              <button onClick={()=>{setSelectedColor(null);setColorYorum(null);setColorYorumError(null);clearTimeout(colorDebRef.current);}} className="ml-1 text-blush-400 hover:text-blush-600 transition">x</button>
-            </div>
-          )}
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-blush-50 px-3 py-1.5 text-xs font-semibold text-blush-700 ring-1 ring-blush-200">
+            {selectedColor?(
+              <>
+                <span className="h-4 w-4 rounded-full ring-1 ring-white/80" style={{backgroundColor:selectedColor.hex}}/>
+                {selectedColor.isim}
+                <button onClick={()=>{setSelectedColor(null);setColorYorum(null);setColorYorumError(null);clearTimeout(colorDebRef.current);}} className="ml-1 text-blush-400 hover:text-blush-600 transition">x</button>
+              </>
+            ):(
+              <span className="text-slate-500 font-normal">Orijinal renk</span>
+            )}
+          </div>
 
           <div className="space-y-3">
             {PALETTE.map(grup=>(

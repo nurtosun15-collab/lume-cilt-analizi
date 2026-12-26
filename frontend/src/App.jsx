@@ -63,6 +63,7 @@ function AnalysisPage() {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [errorMsg,   setErrorMsg]   = useState(null);
   const [backendReady, setBackendReady] = useState(false);
+  const [warming,    setWarming]    = useState(false);
 
   useEffect(() => {
     (window.__backendReady || Promise.resolve(true)).then(() => setBackendReady(true));
@@ -70,10 +71,15 @@ function AnalysisPage() {
 
   async function handleAnalyze({ imageBase64, mediaType, previewUrl, reportBase64, reportMediaType, form }) {
     setPreviewUrl(previewUrl);
-    setStatus("loading");
     setErrorMsg(null);
-    try {
+    if (!backendReady) {
+      setWarming(true);
       await (window.__backendReady || Promise.resolve(true));
+      setWarming(false);
+      setBackendReady(true);
+    }
+    setStatus("loading");
+    try {
       const data = await analyzeImage({ imageBase64, mediaType, form, reportBase64, reportMediaType });
       setResult(data);
       setStatus("result");
@@ -103,12 +109,7 @@ function AnalysisPage() {
       {status === "idle" && (
         <div className="animate-fade-in">
           <Hero />
-          {!backendReady && (
-            <p className="mb-4 text-center text-xs text-slate-400 animate-pulse">
-              Sunucu hazırlanıyor, ilk açılış 30 saniye kadar sürebilir…
-            </p>
-          )}
-          <UploadForm onSubmit={handleAnalyze} disabled={!backendReady} />
+          <UploadForm onSubmit={handleAnalyze} warming={warming} />
         </div>
       )}
       {status === "loading" && <Loader />}
