@@ -24,10 +24,10 @@ VISION_FALLBACK_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"  # görsel y
 TEXT_MODEL            = "openai/gpt-oss-120b"                        # metin (birincil)
 TEXT_FALLBACK_MODEL   = "llama-3.3-70b-versatile"                   # metin yedek (Groq ücretsiz)
 FAST_TEXT_MODEL       = "llama-3.1-8b-instant"                      # hafif, hızlı metin (renk yorumu)
-MAX_TOKENS        = 3500
+MAX_TOKENS        = 8000  # Qwen3 <think> bölümü + JSON şeması için yeterli alan
 CHAT_MAX_TOKENS   = 600
-COMPARE_MAX_TOKENS= 2000
-TRYON_MAX_TOKENS  = 800   # Groq ücretsiz: dakikada max 1000 token çıktı
+COMPARE_MAX_TOKENS= 3000
+TRYON_MAX_TOKENS  = 1500  # Prova JSON şeması için güvenli üst sınır
 COLOR_MAX_TOKENS  = 450   # 3-4 Türkçe cümle ≈ 200-350 token; buffer ekli
 
 TRYON_SYSTEM_PROMPT = """Sen samimi, sıcak bir Türk stil danışmanısın. Kullanıcı sana bir ürün fotoğrafı (ruj, kıyafet, göz farı, fondöten, kıyafet vb.) yolluyor; bazen kendi selfie'sini de ekliyor. Sen bu ürünün o kişiye uyumunu değerlendirip dürüst, arkadaşça öneriler yapacaksın.
@@ -74,10 +74,16 @@ def _require_client():
         raise ClaudeError("GROQ_API_KEY tanımlı değil. backend/.env dosyasını doldurun.")
 
 
+_ERR_GENERIC  = "Analiz şu an tamamlanamadı. Lütfen birkaç saniye sonra tekrar dene."
+_ERR_COMPARE  = "Karşılaştırma şu an tamamlanamadı. Lütfen tekrar dene."
+_ERR_TRYON    = "Prova analizi şu an tamamlanamadı. Lütfen tekrar dene."
+
+
 def _strip_json_fences(text: str) -> str:
     text = text.strip()
-    # Qwen3 thinking tags
+    # Qwen3 / Llama4 thinking tags
     text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    text = re.sub(r"<\|thinking\|>.*?<\|/thinking\|>", "", text, flags=re.DOTALL).strip()
     m = re.search(r"```(?:json)?\s*(.*?)\s*```", text, re.DOTALL)
     if m:
         return m.group(1).strip()
@@ -85,6 +91,49 @@ def _strip_json_fences(text: str) -> str:
     if first != -1 and last > first:
         return text[first:last + 1].strip()
     return text
+
+
+def _repair_json(text: str) -> str:
+    """Minimal JSON repair: trailing commas, truncated structures."""
+    text = text.strip()
+    if not text:
+        return text
+    text = re.sub(r",(\s*[}\]])", r"\1", text)  # trailing commas
+    # Count unclosed brackets using a simple stack (ignores strings)
+    stack: list[str] = []
+    in_str = False
+    esc = False
+    for ch in text:
+        if esc:
+            esc = False
+            continue
+        if ch == "\\" and in_str:
+            esc = True
+            continue
+        if ch == '"':
+            in_str = not in_str
+            continue
+        if in_str:
+            continue
+        if ch in "{[":
+            stack.append("}" if ch == "{" else "]")
+        elif ch in "}]" and stack and stack[-1] == ch:
+            stack.pop()
+    if stack:
+        text = text.rstrip(",").rstrip()
+        text += "".join(reversed(stack))
+    return text
+
+
+def _try_parse_json(raw: str) -> dict | None:
+    """Strip fences, repair, and try json.loads. Returns None on failure."""
+    cleaned = _strip_json_fences(raw)
+    for attempt_text in [cleaned, _repair_json(cleaned)]:
+        try:
+            return json.loads(attempt_text)
+        except (json.JSONDecodeError, ValueError):
+            continue
+    return None
 
 
 def _is_rate_limit(exc: Exception) -> bool:
@@ -181,16 +230,29 @@ def analyze_skin(
     if not acquired:
         raise ClaudeError("Sıradasın, birkaç saniye bekleyip tekrar dene.")
     try:
-        raw = _retry_vision(SYSTEM_PROMPT, user_parts, MAX_TOKENS)
+        data = None
+        for attempt in range(2):
+            if attempt == 1:
+                # Retry: add explicit JSON reminder to the user message
+                retry_parts = list(user_parts)
+                orig_text = retry_parts[-1]["text"]
+                retry_parts[-1] = {
+                    "type": "text",
+                    "text": orig_text + "\n\nÖNEMLİ: Yanıtın YALNIZCA geçerli JSON olsun — markdown, ```json bloğu veya açıklama ekleme.",
+                }
+                raw = _retry_vision(SYSTEM_PROMPT, retry_parts, MAX_TOKENS)
+            else:
+                raw = _retry_vision(SYSTEM_PROMPT, user_parts, MAX_TOKENS)
+
+            print(f"=== Groq (analiz attempt {attempt+1}) ===\n", raw[:300])
+            data = _try_parse_json(raw)
+            if data is not None:
+                break
+
+        if data is None:
+            raise ClaudeError(_ERR_GENERIC)
     finally:
         _ai_sem.release()
-    print("=== Groq (analiz) ===\n", raw[:400])
-
-    cleaned = _strip_json_fences(raw)
-    try:
-        data = json.loads(cleaned)
-    except json.JSONDecodeError as exc:
-        raise ClaudeError("Geçerli JSON alınamadı. Lütfen tekrar deneyin.", raw=raw) from exc
 
     if data.get("hata") == "yuz_yok":
         raise ClaudeError(data.get("mesaj", "Fotoğrafta yüz tespit edilemedi."))
@@ -229,11 +291,10 @@ def compare_products(skin_analysis: dict, products: list) -> dict:
     user_text = build_compare_user_text(skin_analysis, products)
     raw = _text(COMPARE_SYSTEM_PROMPT, user_text, COMPARE_MAX_TOKENS)
     print("=== Groq (karşılaştırma) ===\n", raw[:400])
-    cleaned = _strip_json_fences(raw)
-    try:
-        return json.loads(cleaned)
-    except json.JSONDecodeError as exc:
-        raise ClaudeError("Karşılaştırma için geçerli JSON alınamadı.", raw=raw) from exc
+    data = _try_parse_json(raw)
+    if data is None:
+        raise ClaudeError(_ERR_COMPARE)
+    return data
 
 
 COLOR_MATCH_SYSTEM = """Sen samimi, sıcak bir Türk stil danışmanısın. Kullanıcıya ürünün seçilen renginin tenine ve stiline nasıl yakışacağını 3-4 cümleyle anlat. Renk adını mutlaka belirt; rengin tene nasıl duracağını, neyle kombine edilebileceğini ve kısa bir öneriyi söyle. Sadece düz metin yaz — JSON, liste veya başlık kullanma."""
@@ -396,8 +457,7 @@ def analyze_tryon(
     finally:
         _ai_sem.release()
     print("=== Groq (tryon) ===\n", raw[:400])
-    cleaned = _strip_json_fences(raw)
-    try:
-        return json.loads(cleaned)
-    except json.JSONDecodeError as exc:
-        raise ClaudeError("Prova analizi için geçerli JSON alınamadı.", raw=raw) from exc
+    data = _try_parse_json(raw)
+    if data is None:
+        raise ClaudeError(_ERR_TRYON)
+    return data

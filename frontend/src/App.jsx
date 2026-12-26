@@ -50,8 +50,8 @@ function Hero() {
         <span className="text-blush-600">rengini keşfet.</span>
       </h1>
       <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-slate-500">
-        Bir fotoğraf yükle — ten tonunu ve mevsimsel renk tipini analiz edip
-        sana uygun makyaj ve bakım önerileri sunalım.
+        TenLab, tek bir fotoğraftan ten tonunu ve mevsimsel renk tipini belirler;
+        sana uygun makyaj ve bakım önerileri sunar.
       </p>
     </header>
   );
@@ -82,8 +82,10 @@ function AnalysisPage() {
       const msg = err.message || "";
       if (/429|rate.?limit|too.?many|yoğunluk|groq|openai|api.?key|çağrısı başarısız/i.test(msg)) {
         setErrorMsg("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.");
+      } else if (/json|parse|base64|geçersiz yanıt|sunucudan geçersiz/i.test(msg)) {
+        setErrorMsg("Analiz şu an tamamlanamadı. Lütfen birkaç saniye sonra tekrar dene.");
       } else {
-        setErrorMsg(msg || "Bir hata oluştu.");
+        setErrorMsg(msg || "Analiz şu an tamamlanamadı. Lütfen birkaç saniye sonra tekrar dene.");
       }
       setStatus("error");
     }

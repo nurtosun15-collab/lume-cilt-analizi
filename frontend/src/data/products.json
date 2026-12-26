@@ -1033,7 +1033,7 @@
       "yağlı"
     ],
     "kapsama": "orta-tam",
-    "aciklama": "Matte finish, SPF 15. Uzun süreli mat görünüm.",
+    "aciklama": "Mat, SPF 15. Uzun süreli mat görünüm.",
     "icerik_ozeti": "SPF 15, Kaolin",
     "yorum": "MAC Studio Fix klasikleşmiş bir sebepten — uzun süre gerçekten mat kalıyor."
   },
@@ -2772,7 +2772,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pnyx-shadow-neon-green.jpg",
     "aciklama": "Neon sarı-yeşil. Alt göze veya iç köşeye sürmek için ideal.",
     "icerik_ozeti": "Silika, Neon pigment",
     "yorum": "Sadece alt göze bir çizgi halinde sürmek bile insanları durduruyor — cesursan dene."
@@ -2925,7 +2924,7 @@
     "gorsel": "/product_images/pcerave-foaming-cleanser.jpg",
     "aciklama": "Ceramide ve niacinamide içerikli köpük temizleyici. Yağlı ve karma ciltlerde gözenekleri temizler.",
     "icerik_ozeti": "Ceramide, Niacinamide, Hyalüronik Asit",
-    "yorum": "Yağlı cilt varsa bu köpüğü bir dene — sıkı ama nem bariyerini bozmadan temizliyor."
+    "yorum": "Yağlı ve karma ciltlerin favorisi — derin temizlik yapıyor ama yüzü gerip bırakmıyor."
   },
   {
     "id": "cerave-hydrating-cleanser",
@@ -2965,12 +2964,12 @@
       "normal",
       "karma",
       "yağlı",
-      "akne prone"
+      "akneye eğilimli"
     ],
     "gorsel": "/product_images/plaroche-effaclar-gel.jpg",
     "aciklama": "Akne eğilimli yağlı ciltler için pH dengeli jel temizleyici. Dermatoloji test edilmiş.",
     "icerik_ozeti": "Zinc PCA, Niacinamide, Glycerin",
-    "yorum": "Akne mücadelesi yapıyorsan La Roche-Posay Effaclar temizleyici ana karakterin olsun."
+    "yorum": "Yağlı ve akneye eğilimli ciltler için geliştirilmiş — pH dengeli ve hafif, her gün kullanılabilir."
   },
   {
     "id": "laroche-toleriane-cleanser",
@@ -3058,7 +3057,7 @@
     "gorsel": "/product_images/pcetaphil-gentle-cleanser.jpg",
     "aciklama": "50 yıldır dermatologların tercihi. Parfümsüz, kokusuz, nazik formül.",
     "icerik_ozeti": "Glycerin, Niacinamide, Pantenol",
-    "yorum": "Dermatolojik formülden çekinen varsa merak etme — bu hafif temizleyici her ciltle barışık."
+    "yorum": "Her cilt tipine uyan nazik formülü var — tahriş etmeden, gereksiz katkı maddesi olmadan temizliyor."
   },
   {
     "id": "neutrogena-facial-bar",
@@ -3093,7 +3092,7 @@
     "undertone_uyum": [
       "yağlı",
       "karma",
-      "leke prone"
+      "lekelere eğilimli"
     ],
     "cilt_tipi_uyum": [
       "normal",
@@ -3172,7 +3171,7 @@
     "gorsel": "",
     "aciklama": "Yüksek konsantrasyon vitamin C. Leke aydınlatma ve antioksidan koruma.",
     "icerik_ozeti": "Askorbik Asit %23, Squalane",
-    "yorum": "Hafif karıncalanma normal — ama birkaç hafta sonra lekeler solunca anlaşılıyor neden bu kadar popüler."
+    "yorum": "İlk kullanımda hafif his normal — birkaç hafta sonra leke tonu ve cilt rengi fark edilir biçimde eşitleniyor."
   },
   {
     "id": "theordinary-retinol",
@@ -3216,7 +3215,7 @@
     "gorsel": "/product_images/pcosrx-snail-essence.jpg",
     "aciklama": "%96 salyangoz müsini. Onarıcı, nemlendirici ve cilt bariyeri güçlendirici.",
     "icerik_ozeti": "Salyangoz Müsini %96, Sodium Hyaluronate",
-    "yorum": "Tahriş olan veya bariyer hasarı olan ciltler için K-beauty'nin en onarıcı esansı."
+    "yorum": "Hassas ve tahriş eğilimli ciltler için K-beauty'nin en nazik bakım esanslarından biri."
   },
   {
     "id": "laroche-hyalu-b5",
@@ -3394,9 +3393,9 @@
       "hassas"
     ],
     "gorsel": "/product_images/plaroche-cicaplast.jpg",
-    "aciklama": "Panthenol + ceramide + madecassoside içerikli onarıcı bakım. Tahriş ve bariyer hasarı için.",
+    "aciklama": "Panthenol + ceramide + madecassoside içerikli yatıştırıcı bakım. Hassas ve tahriş eğilimli ciltler için.",
     "icerik_ozeti": "Panthenol B5, Ceramide, Madecassoside",
-    "yorum": "Cildin tahriş mi oldu, peeling sonrası mı bakıma ihtiyacı var? Cicaplast her durumda seni kurtarır."
+    "yorum": "Peeling sonrası veya tahriş olan anlarda güvenilir bir seçenek — cilt sakinleşiyor ve normale dönüyor."
   },
   {
     "id": "neutrogena-hydro-boost",
@@ -3441,7 +3440,7 @@
     "gorsel": "/product_images/pcetaphil-moisturizing-cream.jpg",
     "aciklama": "Dermatoloji test edilmiş, parfümsüz, koku içermeyen hassas cilt nemlendirici.",
     "icerik_ozeti": "Glycerin, Niacinamide, Pantenol",
-    "yorum": "Hassas cilt için en güvenli seçeneklerden — dermatolojik test gerçekten söz."
+    "yorum": "Hassas ciltler için güvenilir bir seçenek — koku ve renk katkısız, sade içerikli formülü var."
   },
   {
     "id": "theordinary-nmf",

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cildimibul.netlify.app/sitemap.xml
+Sitemap: https://tenlab.vercel.app/sitemap.xml

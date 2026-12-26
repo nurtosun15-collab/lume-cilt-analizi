@@ -305,12 +305,17 @@ function HairCanvas({selfieUrl,selectedColor,intensity,showOriginal}){
   const[hairMask,setHairMask]=useState(null);
   const[segLoading,setSegLoading]=useState(false);
   const[segError,setSegError]=useState(null);
+  const[showDebugMask,setShowDebugMask]=useState(false);
 
   useEffect(()=>{if(!selfieUrl){setSelfieImg(null);setHairMask(null);return;}const img=new Image();img.onload=()=>setSelfieImg(img);img.src=selfieUrl;},[selfieUrl]);
   useEffect(()=>{
     if(!selfieImg)return;
     setSegLoading(true);setSegError(null);
-    segmentHair(selfieImg).then(result=>{setHairMask(result);setSegLoading(false);}).catch(()=>{setSegError("Saç algılanamadı — fotoğrafta saç net görünmüyor olabilir");setSegLoading(false);});
+    segmentHair(selfieImg).then(result=>{
+      setHairMask(result);
+      setSegLoading(false);
+      if(!result)setSegError("Saç algılanamadı — fotoğrafta saç net görünmüyor olabilir");
+    }).catch(()=>{setSegError("Saç algılanamadı — fotoğrafta saç net görünmüyor olabilir");setSegLoading(false);});
   },[selfieImg]);
 
   useEffect(()=>{
@@ -319,27 +324,54 @@ function HairCanvas({selfieUrl,selectedColor,intensity,showOriginal}){
     cv.width=Math.round(selfieImg.width*s);cv.height=Math.round(selfieImg.height*s);
     const ctx=cv.getContext("2d");
     ctx.drawImage(selfieImg,0,0,cv.width,cv.height);
-    if(!selectedColor||showOriginal||!hairMask)return;
+    if(!hairMask)return;
+
+    const{mask,confMask,width:mw,height:mh}=hairMask;
+
+    // Debug mode: show hair mask as red overlay and return early
+    if(showDebugMask){
+      const imgData=ctx.getImageData(0,0,cv.width,cv.height);
+      for(let py=0;py<cv.height;py++){for(let px2=0;px2<cv.width;px2++){
+        const mx=Math.min(mw-1,Math.round(px2*(mw/cv.width)));
+        const my=Math.min(mh-1,Math.round(py*(mh/cv.height)));
+        const maskAlpha=confMask?confMask[my*mw+mx]:(mask[my*mw+mx]===1?1:0);
+        if(maskAlpha<0.1)continue;
+        const i=(py*cv.width+px2)*4;
+        imgData.data[i]=Math.min(255,Math.round(imgData.data[i]*0.3+200*maskAlpha));
+        imgData.data[i+1]=Math.round(imgData.data[i+1]*0.3);
+        imgData.data[i+2]=Math.round(imgData.data[i+2]*0.3);
+      }}
+      ctx.putImageData(imgData,0,0);
+      return;
+    }
+
+    if(!selectedColor||showOriginal)return;
+
     const imgData=ctx.getImageData(0,0,cv.width,cv.height);
-    const{mask,width:mw,height:mh}=hairMask;
     const[tr,tg,tb]=hexToRgb(selectedColor.hex);
     const{h:th,s:ts,l:tl}=rgbToHsl(tr,tg,tb);
     const alpha=intensity/100;
+    // Lift factor: lighter target colors get more aggressive lightness push on dark hair
+    const liftFactor=tl>0.5?0.92:tl>0.3?0.80:0.65;
     for(let py=0;py<cv.height;py++){for(let px2=0;px2<cv.width;px2++){
       const mx=Math.min(mw-1,Math.round(px2*(mw/cv.width)));
       const my=Math.min(mh-1,Math.round(py*(mh/cv.height)));
-      if(mask[my*mw+mx]!==1)continue;
+      const maskAlpha=confMask?confMask[my*mw+mx]:(mask[my*mw+mx]===1?1:0);
+      if(maskAlpha<0.1)continue;
       const i=(py*cv.width+px2)*4;
       if(imgData.data[i+3]<30)continue;
       const{h:oh,s:os,l:ol}=rgbToHsl(imgData.data[i],imgData.data[i+1],imgData.data[i+2]);
-      const newH=((oh+hueDiffSigned(oh,th)*alpha)%360+360)%360;
-      const newS=Math.min(1,Math.max(0,os+(ts*0.9-os)*alpha));
-      const newL=Math.min(1,Math.max(0,ol+(tl-ol)*alpha*0.55));
+      const newH=((oh+hueDiffSigned(oh,th))%360+360)%360;
+      const newS=Math.min(1,Math.max(0,os+(ts*0.9-os)));
+      const newL=Math.min(1,Math.max(0,ol+(tl-ol)*liftFactor));
       const[nr,ng,nb]=hslToRgb(newH,newS,newL);
-      imgData.data[i]=nr;imgData.data[i+1]=ng;imgData.data[i+2]=nb;
+      const blend=maskAlpha*alpha;
+      imgData.data[i]=Math.round(imgData.data[i]*(1-blend)+nr*blend);
+      imgData.data[i+1]=Math.round(imgData.data[i+1]*(1-blend)+ng*blend);
+      imgData.data[i+2]=Math.round(imgData.data[i+2]*(1-blend)+nb*blend);
     }}
     ctx.putImageData(imgData,0,0);
-  },[selfieImg,hairMask,selectedColor,intensity,showOriginal]);
+  },[selfieImg,hairMask,selectedColor,intensity,showOriginal,showDebugMask]);
 
   if(!selfieUrl)return null;
   return(
@@ -354,10 +386,34 @@ function HairCanvas({selfieUrl,selectedColor,intensity,showOriginal}){
             </div>
           </div>
         )}
+        {!segLoading&&hairMask&&(
+          <button onClick={()=>setShowDebugMask(v=>!v)}
+            className={`absolute bottom-2 right-2 rounded px-1.5 py-0.5 text-[10px] font-mono transition opacity-20 hover:opacity-80 ${showDebugMask?"bg-red-500 text-white opacity-80":"bg-slate-700 text-white"}`}>
+            {showDebugMask?"mask":"dbg"}
+          </button>
+        )}
       </div>
       {segError&&<p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg">{segError}</p>}
     </div>
   );
+}
+
+/* ─── Mevsimsel saç rengi önerileri ────────────────────────────────────── */
+function getSuggestedHairColors(skinAnalysis) {
+  const mevsim = (
+    skinAnalysis?.mevsimsel_renk_analizi?.alt_tip ||
+    skinAnalysis?.mevsimsel_renk_analizi?.mevsim ||
+    ""
+  ).toLowerCase();
+  if (/bahar|spring/.test(mevsim))
+    return [{isim:"Bal",hex:"#C8893D"},{isim:"Karamel",hex:"#9B6235"},{isim:"Bal Sarısı",hex:"#D4A843"},{isim:"Tarçın",hex:"#7D3D1F"},{isim:"Orta Kahve",hex:"#6B3A1F"}];
+  if (/yaz|summer/.test(mevsim))
+    return [{isim:"Orta Kahve",hex:"#6B3A1F"},{isim:"Platin",hex:"#E8D8B0"},{isim:"Lila",hex:"#C0A0D8"},{isim:"Buz Mavisi",hex:"#A8C8E8"},{isim:"İskandinav Sarısı",hex:"#F0E0C0"}];
+  if (/sonbahar|autumn|fall/.test(mevsim))
+    return [{isim:"Auburn",hex:"#8B2500"},{isim:"Kızıl",hex:"#A03018"},{isim:"Bakır",hex:"#B85A28"},{isim:"Tarçın",hex:"#7D3D1F"},{isim:"Koyu Kahve",hex:"#3D2010"}];
+  if (/kış|winter/.test(mevsim))
+    return [{isim:"Doğal Siyah",hex:"#1A1008"},{isim:"Venge",hex:"#2D1A0E"},{isim:"Platin",hex:"#E8D8B0"},{isim:"Gül",hex:"#F0A8B8"},{isim:"Lila",hex:"#C0A0D8"}];
+  return [{isim:"Orta Kahve",hex:"#6B3A1F"},{isim:"Karamel",hex:"#9B6235"},{isim:"Bakır",hex:"#B85A28"},{isim:"Bal Sarısı",hex:"#D4A843"},{isim:"Platin",hex:"#E8D8B0"}];
 }
 
 /* ─── BG removal progress ───────────────────────────────────────────────── */
@@ -713,12 +769,26 @@ export default function TryOnPage(){
       {/* Saç rengi paleti */}
       {isHairMode&&selfieUrl&&(
         <div className="mt-8 animate-fade-up">
-          {skinAnalysis?.mevsimsel_renk_analizi?.uyumlu_renkler?.length>0&&(
-            <div className="mb-4 card p-4">
-              <p className="text-xs font-semibold text-blush-600 mb-2">Sana önerilen renkler</p>
-              <p className="text-xs text-slate-500">{skinAnalysis.mevsimsel_renk_analizi.uyumlu_renkler.slice(0,6).map(r=>r.isim).join(", ")}</p>
-            </div>
-          )}
+          {(()=>{
+            const suggested=getSuggestedHairColors(skinAnalysis);
+            if(!suggested.length)return null;
+            return(
+              <div className="mb-4 card p-4">
+                <p className="text-xs font-semibold text-blush-600 mb-3">
+                  {skinAnalysis?.mevsimsel_renk_analizi ? "Mevsimsel tipine göre önerilen renkler" : "Önerilen saç renkleri"}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {suggested.map(r=>(
+                    <button key={r.hex} title={r.isim} onClick={()=>handleHairColorSelect(r)}
+                      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition ring-1 ${hairColor?.hex===r.hex?"bg-blush-600 text-white ring-blush-500":"bg-white text-slate-600 ring-slate-200 hover:bg-blush-50"}`}>
+                      <span className="h-3.5 w-3.5 rounded-full ring-1 ring-white/50 flex-shrink-0" style={{backgroundColor:r.hex}}/>
+                      {r.isim}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           <div className="mb-4">
             <p className="text-sm font-semibold text-slate-700">Saç Rengi Seç</p>
@@ -732,9 +802,10 @@ export default function TryOnPage(){
                 {hairColor.isim}
                 <button onClick={()=>{setHairColor(null);setHairYorum(null);}} className="ml-1 text-blush-400 hover:text-blush-600 transition">x</button>
               </div>
-              <button onClick={()=>setHairShowOriginal(v=>!v)} className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${hairShowOriginal?"bg-slate-700 text-white":"bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}>
-                {hairShowOriginal?"Önceki":"Sonrası"}
-              </button>
+              <div className="inline-flex rounded-full ring-1 ring-slate-200 bg-white overflow-hidden text-xs font-medium">
+                <button onClick={()=>setHairShowOriginal(true)} className={`px-3 py-1.5 transition ${hairShowOriginal?"bg-slate-700 text-white":"text-slate-500 hover:bg-slate-50"}`}>Önce</button>
+                <button onClick={()=>setHairShowOriginal(false)} className={`px-3 py-1.5 transition ${!hairShowOriginal?"bg-blush-600 text-white":"text-slate-500 hover:bg-blush-50"}`}>Sonra</button>
+              </div>
             </div>
           )}
 

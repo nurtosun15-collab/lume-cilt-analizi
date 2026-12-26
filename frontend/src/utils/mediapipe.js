@@ -59,7 +59,7 @@ export async function initHairSegmenter() {
       baseOptions: { modelAssetPath: HAIR_MODEL, delegate: "GPU" },
       runningMode: "IMAGE",
       outputCategoryMask: true,
-      outputConfidenceMasks: false,
+      outputConfidenceMasks: true,
     });
   })();
 
@@ -82,7 +82,12 @@ export async function segmentHair(imgEl) {
     const w = catMask.width;
     const h = catMask.height;
     catMask.close();
-    return { mask, width: w, height: h };
+    let confMask = null;
+    if (result.confidenceMasks?.length >= 2) {
+      confMask = result.confidenceMasks[1].getAsFloat32Array().slice();
+      result.confidenceMasks.forEach(m => m.close());
+    }
+    return { mask, confMask, width: w, height: h };
   } catch (err) {
     console.warn("Saç segmentasyonu başarısız:", err);
     return null;

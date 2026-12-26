@@ -1,21 +1,17 @@
-# 💄 Cilt Tonu Analizi & Makyaj/Bakım Öneri Sistemi
+# TenLab · Cilt Tonu & Renk Analizi
 
-Kullanıcının yüz fotoğrafını yükleyip cilt tonunu analiz eden ve buna uygun
-**makyaj** + **cilt bakım** önerileri üreten bir demo web uygulaması.
+Kullanıcının yüz fotoğrafını yükleyip cilt tonunu ve mevsimsel renk tipini analiz eden; buna uygun **makyaj** ve **cilt bakım** önerileri sunan bir web uygulaması.
 
-Analiz motoru olarak **Claude API (Vision)** kullanılır. Fotoğraf ve form verisi
-backend (Flask) üzerinden Claude'a gönderilir; Claude yapılandırılmış JSON döner,
-frontend bunu kartlar halinde gösterir.
+Analiz motoru olarak **Groq API** (Qwen3, Llama4) kullanılır. Fotoğraf ve form verisi backend (Flask) üzerinden modele gönderilir; model yapılandırılmış JSON döner, frontend bunu kartlar halinde gösterir.
 
-> Bu bir okul/demo projesidir. Kullanıcı veritabanı, kimlik doğrulama ve üretim
-> ölçeği **gerekmez**. Odak: temiz çalışan demo + profesyonel görünüm.
+> Bitirme projesidir. Tıbbi teşhis amacı taşımaz.
 
 ---
 
-## 🏗️ Mimari
+## Mimari
 
 ```
-React (Vite + Tailwind)  ──POST /api/analyze──►  Flask Backend  ──►  Claude Haiku (Vision)
+React (Vite + Tailwind)  ──POST /api/analyze──►  Flask Backend  ──►  Groq API (Qwen3 / Llama4)
         ▲                  (foto base64 + form)   (API key gizli)         │
         └──────────────────  yapılandırılmış JSON  ◄────────────────────┘
 ```
@@ -24,35 +20,38 @@ React (Vite + Tailwind)  ──POST /api/analyze──►  Flask Backend  ──
 
 ---
 
-## 📁 Klasör Yapısı
+## Klasör Yapısı
 
 ```
-makeup-advisor/
-├── backend/          # Flask API
-│   ├── app.py            # route'lar + doğrulama
-│   ├── claude_client.py  # Claude çağrısı + JSON parse
-│   ├── prompts.py        # SYSTEM_PROMPT + form->metin
+tenlab/
+├── backend/           # Flask API
+│   ├── app.py             # route'lar + doğrulama
+│   ├── claude_client.py   # Groq çağrısı + JSON parse + retry/cache
+│   ├── prompts.py         # sistem promptları
 │   ├── requirements.txt
+│   ├── Procfile           # Render (Gunicorn)
 │   └── .env.example
-└── frontend/         # React + Vite + Tailwind
+└── frontend/          # React + Vite + Tailwind
     ├── src/
     │   ├── App.jsx
     │   ├── api.js
-    │   └── components/ (UploadForm, ResultView, Loader)
-    └── .env.example
+    │   ├── components/
+    │   ├── pages/
+    │   └── data/products.json
+    └── vercel.json        # SPA rewrites
 ```
 
 ---
 
-## 🔑 API Key Alma
+## API Key Alma
 
-1. https://console.anthropic.com adresine git.
-2. **API Keys** bölümünden yeni bir anahtar oluştur.
-3. Anahtarı backend'in `.env` dosyasına yapıştır (aşağıya bak).
+1. https://console.groq.com adresine git.
+2. **API Keys** bölümünden ücretsiz bir anahtar oluştur.
+3. Anahtarı backend'in `.env` dosyasına yapıştır.
 
 ---
 
-## ⚙️ Kurulum & Çalıştırma
+## Kurulum & Çalıştırma
 
 Uygulamayı çalıştırmak için **iki terminal** gerekir: biri backend, biri frontend.
 
@@ -60,101 +59,38 @@ Uygulamayı çalıştırmak için **iki terminal** gerekir: biri backend, biri f
 
 ```bash
 cd backend
-
-# Sanal ortam oluştur ve etkinleştir
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-# Bağımlılıkları yükle
+source venv/bin/activate
 pip install -r requirements.txt
-
-# .env oluştur ve API key'ini gir
 cp .env.example .env
-#  -> .env içindeki ANTHROPIC_API_KEY satırını kendi anahtarınla doldur
-
-# Sunucuyu başlat (http://localhost:5000)
+# .env içindeki GROQ_API_KEY satırını kendi anahtarınla doldur
 python app.py
 ```
 
-> Alternatif başlatma:
-> `flask --app app run --port 5000`
-
 ### 2) Frontend (React + Vite)
-
-Yeni bir terminal aç:
 
 ```bash
 cd frontend
-
-# Bağımlılıkları yükle
 npm install
-
-# .env oluştur (varsayılan değer çoğu durumda yeterli)
-cp .env.example .env
-#  -> VITE_API_URL=http://localhost:5000
-
-# Dev sunucusunu başlat (http://localhost:5173)
 npm run dev
 ```
 
-Tarayıcıda **http://localhost:5173** adresini aç. 🎉
+Tarayıcıda **http://localhost:5173** aç.
 
 ---
 
-## 🔌 API Sözleşmesi
+## Deployment
 
-### `POST /api/analyze`
-
-İstek gövdesi:
-
-```json
-{
-  "image_base64": "....",
-  "media_type": "image/jpeg",
-  "form": {
-    "cilt_tipi": "kuru | yagli | karma | normal | bilmiyorum",
-    "hassasiyet": "serbest metin",
-    "yas_araligi": "18_alti | 18_25 | 26_35 | 35_arti | ''",
-    "cilt_sorunlari": ["akne", "kizariklik"]
-  }
-}
-```
-
-Başarılı yanıt (`200`): Claude analiz JSON'u (cilt_analizi, makyaj_onerileri,
-cilt_bakim, tahmin_edilen_alanlar, uyari).
-
-Hata kodları:
-
-| Kod | Anlamı |
-|-----|--------|
-| 400 | Eksik/geçersiz fotoğraf |
-| 413 | Fotoğraf çok büyük (>5MB) |
-| 502 | Claude geçerli JSON döndürmedi |
-| 500 | Beklenmeyen sunucu hatası |
-
-### `GET /api/health`
-
-```json
-{ "status": "ok" }
-```
+- **Backend**: Render.com (Gunicorn, `--workers 2 --threads 4`)
+- **Frontend**: Vercel (Vite build, SPA rewrites)
 
 ---
 
-## 📝 Notlar / Varsayımlar
+## Özellikler
 
-- **Cilt tonu** fotoğraftan okunur; **cilt tipi** (yağlı/kuru/karma) güvenilir
-  okunamadığı için kullanıcıdan formla istenir.
-- Her form alanında "**Bilmiyorum / Claude tahmin etsin**" seçeneği vardır.
-  Kullanıcı bilgi vermezse Claude tahmin eder ve sonuçta `tahmini` rozeti gösterilir.
-- Model: `claude-haiku-4-5-20251001` (Vision destekli, hızlı, ucuz).
-- CORS yalnızca `http://localhost:5173` (Vite dev) için açıktır.
-- Tıbbi teşhis amacı taşımaz; ciddi cilt sorunlarında dermatoloğa danışılması önerilir.
-
----
-
-## 🚀 İleride Eklenebilecekler (demo için gereksiz)
-
-- Kullanıcı geçmişi / hesap sistemi
-- Önerilen ürünleri gerçek e-ticaret linklerine bağlama
-- Çoklu fotoğraf / farklı ışık koşulları
-- Sonuç PDF raporu indirme
+- Cilt tonu analizi (sıcak/soğuk/nötr)
+- Mevsimsel renk tipi belirleme (Bahar/Yaz/Sonbahar/Kış)
+- Kişiselleştirilmiş makyaj ve cilt bakım önerileri
+- Ürün karşılaştırma sayfası (164 ürün)
+- Sanal prova: kıyafet, makyaj ve saç rengi modları (MediaPipe)
+- Mevsimsel saç rengi önerileri

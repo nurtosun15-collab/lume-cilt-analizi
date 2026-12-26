@@ -76,12 +76,12 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
         </span>
       )}
 
-      <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center">
+      <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-lg overflow-hidden bg-white ring-1 ring-slate-100">
         {product.gorsel && !imgFailed ? (
           <img
             src={product.gorsel}
             alt={product.isim}
-            className="h-20 w-20 object-contain"
+            className="h-full w-full object-contain p-1"
             onError={() => setImgFailed(true)}
           />
         ) : SKINCARE_CATS.has(product.kategori) ? (
