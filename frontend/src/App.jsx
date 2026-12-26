@@ -50,8 +50,8 @@ function Hero() {
         <span className="text-blush-600">rengini keşfet.</span>
       </h1>
       <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-slate-500">
-        Bir fotoğraf yüklersen ten tonunu ve mevsimsel renk tipini analiz eder,
-        sana uygun makyaj ve bakım önerileri sunarım.
+        Bir fotoğraf yükle — ten tonunu ve mevsimsel renk tipini analiz edip
+        sana uygun makyaj ve bakım önerileri sunalım.
       </p>
     </header>
   );

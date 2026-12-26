@@ -17,7 +17,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-vivid-rebel-red.jpg",
     "aciklama": "Canlı, cesur renk. Kadifemsi mat finish ve uzun ömürlü formül.",
     "icerik_ozeti": "Hyalüronik asit, Bal nektarı",
     "yorum": "Sıcak tona sahipsen bu kırmızı seni yakar — altın ya da bakır küpelerle kombine et."
@@ -39,7 +38,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-vivid-fuchsia-ecstasy.jpg",
     "aciklama": "Çarpıcı fuşya ton. Soğuk undertone'a sahip ciltler için ideal.",
     "icerik_ozeti": "Hyalüronik asit, Bal nektarı",
     "yorum": "Soğuk tona sahipsen bu fuşya dişlerini kardan beyaz gösterir."
@@ -61,7 +59,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pmaybelline-rebel-bloom-rose-rush.jpg",
     "aciklama": "Canlı pastel tonlar, süper doygun pigmentler.",
     "icerik_ozeti": "Bal nektarı, E vitamini",
     "yorum": "Günlük sıcak ton — makyaj yapmamış gibi makyajlı görünmek isteyenler için."
@@ -81,8 +78,7 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/pmaybelline-buffs-maple-kiss.jpg",
-    "aciklama": "Derin nudo-kahve ton. Sıcak undertone'lu orta-koyu ciltler için mükemmel.",
+    "aciklama": "Derin nude-kahve ton. Sıcak undertone'lu orta-koyu ciltler için mükemmel.",
     "icerik_ozeti": "Bal nektarı, Kaolin",
     "yorum": "Orta-koyu cilt tonlarında süper doğal durur, o 'benim dudak rengim' hissi."
   },
@@ -103,7 +99,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-electric-pink.jpg",
     "aciklama": "Elektrik gibi canlı pembe. Soğuk undertone'lara çarpıcı kontrast.",
     "icerik_ozeti": "Hyalüronik asit, Bal nektarı",
     "yorum": "Soğuk tona sahipsen bu renkle adım attığında herkes döner."
@@ -125,7 +120,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pmaybelline-nude-thrill.jpg",
     "aciklama": "Sıcak nude-kahve ton. Günlük, doğal mat görünüm.",
     "icerik_ozeti": "Hyalüronik asit, Bal nektarı",
     "yorum": "Ofis ya da okul için zahmetsiz şık — hiç düşünmeden sürebilirsin."
@@ -146,7 +140,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pmaybelline-coral-burst.jpg",
     "aciklama": "Şeftali-mercan tonu. Sıcak ciltlerde taze bir görünüm.",
     "icerik_ozeti": "Bal nektarı, E vitamini",
     "yorum": "Yaz aylarında bronzlaşmış ciltlerde muhteşem parlar."
@@ -169,7 +162,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/ploreal-pure-reds-liya.jpg",
     "aciklama": "Ünlü isimlerden ilham alan mat kırmızı ton.",
     "icerik_ozeti": "Jojoba yağı",
     "yorum": "Klasik kırmızı arıyorsan bu tam isabet — soğuk tona da sıcak tona da gider."
@@ -191,7 +183,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/ploreal-pure-reds-eva.jpg",
     "aciklama": "Derin koyu kırmızı. Sıcak ve nötr undertone'lu koyu ciltlere mükemmel yakışır.",
     "icerik_ozeti": "Jojoba yağı",
     "yorum": "Koyu ciltte bu bordo-kırmızı tam kraliçe etkisi yaratır."
@@ -213,7 +204,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/ploreal-infallible-cherry-noir.jpg",
     "aciklama": "24 saate kadar kalıcı. Hyalüronik jel ile nem ve renk bir arada.",
     "icerik_ozeti": "Hyalüronik jel",
     "yorum": "Sabah sürüp akşamı bul, transferi neredeyse sıfır — tembelliğin en şık hali."
@@ -235,7 +225,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/ploreal-blakes-red.jpg",
     "aciklama": "Mavi alt tonlu klasik kırmızı. Dişleri daha beyaz gösterir.",
     "icerik_ozeti": "E vitamini, Argan yağı",
     "yorum": "Soğuk tona sahipsen ve 'dişlerim sarı görünüyor' diye korkuyorsan bu tam çözümün."
@@ -255,7 +244,6 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/ploreal-always-toasted.jpg",
     "aciklama": "Kavrulmuş kahve-nude. Uzun ömürlü, transfer etmeyen mat formül.",
     "icerik_ozeti": "E vitamini, Nemlendirici kompleks",
     "yorum": "Sonbahar-kış için doğulmuş bir ton — kaşmir süveter gibi hissettiriyor."
@@ -320,7 +308,7 @@
       "normal"
     ],
     "gorsel": "",
-    "aciklama": "Sıcak nudo tonlar koleksiyonundan. Kadifemsi nemlendirici krem formül.",
+    "aciklama": "Sıcak nude tonlar koleksiyonundan. Kadifemsi nemlendirici krem formül.",
     "icerik_ozeti": "Nemlendirici formül",
     "yorum": "Sıcak tenin varsa bu nude'ı sürdüğünde dudakların daha dolgun görünür."
   },
@@ -489,7 +477,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pflormar-perfect-matte-barely-pink.jpg",
     "aciklama": "Neredeyse yok gibi pembe. Hafif bir renk dokunuşu isteyenler için.",
     "icerik_ozeti": "Vitamin E",
     "yorum": "Öğrenci buluşmasından iş görüşmesine her ortamda geçer."
@@ -510,7 +497,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pflormar-perfect-matte-crimson.jpg",
     "aciklama": "Parlak kırmızı. Her ten tonuna yakışan klasik.",
     "icerik_ozeti": "Jojoba yağı",
     "yorum": "Uygun fiyatlı klasik kırmızı arıyorsan Flormar'ı geç miş sayılırsın."
@@ -531,7 +517,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pflormar-perfect-matte-raisin.jpg",
     "aciklama": "Üzüm kırmızısı. Soğuk ciltlerde derin ve sofistike görünüm.",
     "icerik_ozeti": "Vitamin E",
     "yorum": "Bu tonu sürdüğünde herkes 'bu makyajcı kim' diye sorar."
@@ -636,7 +621,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmac-ruby-woo.jpg",
     "aciklama": "Dünyanın en çok satılan rujlarından. Mavi-kırmızı tonu dişleri beyazlatır.",
     "icerik_ozeti": "Mango yağı",
     "yorum": "Soğuk tenin varsa bu ikonik kırmızı hayatında bir kez olsun olmalı."
@@ -657,7 +641,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pmac-velvet-teddy.jpg",
     "aciklama": "Derin nötr çıplak ton. Her cilt tonunda çalışan efsane nude.",
     "icerik_ozeti": "Mango yağı",
     "yorum": "The nude ruj — her ciltte çalışır, hiç düşünmeden al."
@@ -680,9 +663,9 @@
       "yağlı"
     ],
     "gorsel": "",
-    "aciklama": "Sıcak nudo ton. Orta yoğunlukta pigment, günlük kullanım için ideal.",
+    "aciklama": "Sıcak nude ton. Orta yoğunlukta pigment, günlük kullanım için ideal.",
     "icerik_ozeti": "Vitamin E",
-    "yorum": "Nötr nudo arıyorsan Huda bunu inanılmaz yumuşatmış — nemlendirir gibi hissettiriyor."
+    "yorum": "Nötr nude arıyorsan Huda bunu inanılmaz yumuşatmış — nemlendirir gibi hissettiriyor."
   },
   {
     "id": "huda-beauty-girls-trip",
@@ -724,7 +707,7 @@
     "gorsel": "",
     "aciklama": "Hafif tint'li gloss. Dolgun görünüm, nem, parlaklık bir arada.",
     "icerik_ozeti": "Hyalüronik asit, Jojoba yağı",
-    "yorum": "Cildimi Bul önerisi: soğuk ten + bu gloss = fotoğraflarda dudakların cızıl cızıl parlar."
+    "yorum": "Soğuk ten + bu gloss = fotoğraflarda dudakların cızıl cızıl parlar."
   },
   {
     "id": "unfilter-beauty-05-nude-silk",
@@ -744,7 +727,7 @@
     "gorsel": "",
     "aciklama": "İpeksi sıcak nude gloss. Minimal makyaj için mükemmel son dokunuş.",
     "icerik_ozeti": "Hyalüronik asit",
-    "yorum": "Cildimi Bul önerisi: sıcak tenle bu gloss gün içinde üzerine tekrar sürebileceğin konforlu tercih."
+    "yorum": "Sıcak tenle bu gloss gün içinde üzerine tekrar sürebileceğin konforlu tercih."
   },
   {
     "id": "unfilter-beauty-08-spice",
@@ -764,7 +747,7 @@
     "gorsel": "",
     "aciklama": "Derin baharat tonu gloss. Sıcak ciltlerde lüks, olgun bir hava.",
     "icerik_ozeti": "Jojoba yağı",
-    "yorum": "Cildimi Bul önerisi: bu Türk markası Spice tonuyla sıcak ciltlere tam isabet — yerli gurur."
+    "yorum": "Bu Türk markası Spice tonuyla sıcak ciltlere tam isabet — yerli gurur."
   },
   {
     "id": "maybelline-fit-me-stick-classic-ivory",
@@ -782,7 +765,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-fit-me-stick-classic-ivory.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Jel stick fondöten. Anlık mat ve kusursuz görünüm.",
     "icerik_ozeti": "Parlamasızlaştırıcı bileşenler",
@@ -804,7 +786,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-fit-me-stick-natural-beige.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Orta ten için jel stick fondöten. Seyahatte pratik.",
     "icerik_ozeti": "Parlamasızlaştırıcı bileşenler",
@@ -825,7 +806,6 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/pmaybelline-dream-velvet-ivory.jpg",
     "kapsama": "orta",
     "aciklama": "Jel-whipped formül. 12 saat nem, yumuşak kadife mat sonuç.",
     "icerik_ozeti": "Nemlendirici jel-whipped formül",
@@ -846,7 +826,6 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/pmaybelline-dream-velvet-honey-beige.jpg",
     "kapsama": "orta",
     "aciklama": "Sıcak bal rengi ton. Orta ten için 12 saat nem ve kadife mat.",
     "icerik_ozeti": "Nemlendirici jel-whipped formül",
@@ -868,7 +847,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-dream-matte-classic-ivory.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Hava-yumuşak mousse formül. %100 kadife mat kompleksiyon.",
     "icerik_ozeti": "Mousse formül",
@@ -890,7 +868,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-buff-beige.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Açık-orta bej. Parlamayı kontrol eden mat bitiş.",
     "icerik_ozeti": "Kaolin kil",
@@ -911,7 +888,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-sun-beige.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Sıcak orta ton. Gözenekleri ve parlamayı dengeler.",
     "icerik_ozeti": "Kaolin kil",
@@ -932,7 +908,6 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/ploreal-lumi-cushion-buff-beige.jpg",
     "kapsama": "hafif-orta",
     "aciklama": "Cushion fondöten. Tek dokunuşta taze, ışıltılı parlaklık.",
     "icerik_ozeti": "Cushion teknolojisi",
@@ -953,7 +928,6 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/ploreal-lumi-healthy-nude-beige.jpg",
     "kapsama": "hafif-orta",
     "aciklama": "%40 saf su içeriği ile gün boyu hidrasyon. SPF 20.",
     "icerik_ozeti": "%40 saf su, SPF 20",
@@ -1037,7 +1011,6 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/pflormar-full-coverage-warm-vanilla.jpg",
     "kapsama": "tam",
     "aciklama": "Sıcak vanilya. Tam kapatıcı ama cilt gibi duran formül.",
     "icerik_ozeti": "Vitamin E, Argan yağı",
@@ -1059,7 +1032,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmac-studio-fix-n15.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Matte finish, SPF 15. Uzun süreli mat görünüm.",
     "icerik_ozeti": "SPF 15, Kaolin",
@@ -1081,7 +1053,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmac-studio-fix-nw25.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Sıcak-orta ton, uzun ömürlü mat finish.",
     "icerik_ozeti": "SPF 15",
@@ -1102,7 +1073,6 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/pcharlotte-tilbury-airbrush-fair.jpg",
     "kapsama": "orta",
     "aciklama": "Hava fırçası etkisi. Gözeneksiz, pürüzsüz cilt görünümü.",
     "icerik_ozeti": "Hyalüronik asit, Peptidler",
@@ -1168,7 +1138,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-fit-me-blush-medium-coral.jpg",
     "aciklama": "Hafif pigmentler kolayca karışır. Doğal, solmayan yanak rengi.",
     "icerik_ozeti": "Hafif pudra pigmentleri",
     "yorum": "Allık süremiyorum diyenler için ideal başlangıç — karıştırması çok kolay."
@@ -1190,7 +1159,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pmaybelline-fit-me-blush-light-rose.jpg",
     "aciklama": "Açık pembe gül tonu. Soğuk-nötr ciltlere doğal parlaklık katar.",
     "icerik_ozeti": "Hafif pudra pigmentleri",
     "yorum": "Soğuk tene bu gülpembe — sanki hafifçe çimdiklenmiş gibi duruyor."
@@ -1211,7 +1179,6 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/pmaybelline-dream-bouncy-fresh-pink.jpg",
     "aciklama": "Silikon elastomer formül. Pudra kadar hafif, krem gibi cilde yerleşir.",
     "icerik_ozeti": "Silikon elastomer",
     "yorum": "Parmakla sürdüğünde cilde kaynıyor — krem allık sevenler için."
@@ -1233,7 +1200,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pmaybelline-dream-bouncy-peach-satin.jpg",
     "aciklama": "Saten şeftali tonu. Sıcak ciltlerde bronzlaşmış görünüm.",
     "icerik_ozeti": "Silikon elastomer",
     "yorum": "Sıcak tenle bu şeftali tonu yaz/ilkbahar için biçilmiş kaftan."
@@ -1254,7 +1220,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-deep-wine.jpg",
     "aciklama": "Koyu şarap tonu. Soğuk ciltlerde belirgin, mat etki.",
     "icerik_ozeti": "Hafif pudra formül",
     "yorum": "Soğuk ten + şarap allık = dramatik ama doğal bir hava."
@@ -1400,7 +1365,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmac-powder-blush-peaches.jpg",
     "aciklama": "MAC'in ikonik şeftali allığı. Warm bir parlaklık.",
     "icerik_ozeti": "Silika, Mika",
     "yorum": "MAC'in en klasik rengi — uzun süredir üretiliyor çünkü herkes seviyor."
@@ -1421,7 +1385,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmac-powder-blush-raizin.jpg",
     "aciklama": "Derin soğuk berry allık. Dramatik ama sofistike.",
     "icerik_ozeti": "Silika, Mika",
     "yorum": "Soğuk ten + bu koyu berry allık = çarpıcı bir görünüm garantisi."
@@ -1594,7 +1557,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pnyx-born-to-glow-moonbeam.jpg",
     "aciklama": "Altın ışıltı shimmer. Göze ışık verir.",
     "icerik_ozeti": "Mika",
     "yorum": "İç köşeye veya lid'e sürdüğünde gözler iki kat büyük görünüyor."
@@ -1615,7 +1577,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pnyx-born-to-glow-rose-quartz.jpg",
     "aciklama": "Gül kuvars pembe shimmer. Soğuk ciltlerde romantik göz.",
     "icerik_ozeti": "Mika",
     "yorum": "Soğuk tende bu pembe shimmer ile badem göz efekti yaratabilirsin."
@@ -1701,7 +1662,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pflormar-eye-shadow-smoky-brown.jpg",
     "aciklama": "Derin kahve mat. Smoky göz temeli.",
     "icerik_ozeti": "Silika",
     "yorum": "Pahalı smoky göz setlerine gerek yok — bu Flormar tonu işini görüyor."
@@ -1723,7 +1683,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pflormar-eye-shadow-shimmer-bronze.jpg",
     "aciklama": "Bronz shimmer. Sıcak ışıltı seven ciltler için.",
     "icerik_ozeti": "Mika",
     "yorum": "Bu bronz shimmer ile kapı dışarı çıkmak için tek renk yeterli."
@@ -1744,7 +1703,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pflormar-eye-shadow-plum.jpg",
     "aciklama": "Derin mürdüm mat. Soğuk ciltlerde güçlü göz makyajı.",
     "icerik_ozeti": "Silika",
     "yorum": "Soğuk ten + mor göz + makyajsız dudak = kusursuz denge."
@@ -1853,7 +1811,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-sky-high-black.jpg",
     "aciklama": "Viral olan maskara. Kirpikleri uçtan uca uzatır, hacim verir.",
     "icerik_ozeti": "Bambu özü, Hindistan cevizi yağı",
     "yorum": "Neden bu kadar viral? Çünkü gerçekten her kirpiği kaplıyor — siyah kaş boyalı efekti."
@@ -1877,7 +1834,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-sky-high-waterproof.jpg",
     "aciklama": "Sky High'ın suya dayanıklı versiyonu. Havuz da dahil.",
     "icerik_ozeti": "Bambu özü",
     "yorum": "Plaja veya yağmura gidiyorsan bu olmazsa olmaz — soluğu var suyun altında."
@@ -1973,7 +1929,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pflormar-full-lash-black.jpg",
     "aciklama": "Tam dolgunluk. Her kirpiği kaplar, dökülmez.",
     "icerik_ozeti": "Vitamin E",
     "yorum": "Flormar her zaman fiyat-performans şampiyonu — bu da öyle."
@@ -2021,7 +1976,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pcharlotte-tilbury-push-up-black.jpg",
     "aciklama": "Kirpikleri yukarı kaldırır, uzatır. Pillow Talk koleksiyonundan.",
     "icerik_ozeti": "Vitamin E, Ceramide",
     "yorum": "Charlotte Tilbury sihirli fırçası gerçekten farklı bir şekil veriyor — lüks his."
@@ -2091,7 +2045,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-fit-me-concealer-fair.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Hafif açık ton. Göz altını ve lekeleri örter.",
     "icerik_ozeti": "Vitamin E",
@@ -2114,7 +2067,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-fit-me-concealer-light.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Sıcak açık ton. Göz altını kararmalarını gizler.",
     "icerik_ozeti": "Vitamin E",
@@ -2137,7 +2089,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-fit-me-concealer-medium.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Orta ton nötr. Leke ve kızarıklıkları örter.",
     "icerik_ozeti": "Vitamin E",
@@ -2160,7 +2111,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-fit-me-concealer-tan.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Koyu sıcak ten için kapatıcı. Göz altı ve leke gizleyici.",
     "icerik_ozeti": "Vitamin E",
@@ -2183,7 +2133,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/ploreal-infallible-vanilla.jpg",
     "kapsama": "tam",
     "aciklama": "Yüksek kapatıcılık. 24 saat kalıcı.",
     "icerik_ozeti": "Hyalüronik asit",
@@ -2205,7 +2154,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/ploreal-infallible-cashew.jpg",
     "kapsama": "tam",
     "aciklama": "Sıcak orta ton tam kapatıcı. Uzun süre kalıcı.",
     "icerik_ozeti": "Hyalüronik asit",
@@ -2227,7 +2175,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pnyx-hd-concealer-porcelain.jpg",
     "kapsama": "orta",
     "aciklama": "HD fotoğraf performansı. Işıkta da karanlıkta da pürüzsüz.",
     "icerik_ozeti": "Vitamin E",
@@ -2249,7 +2196,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pnyx-hd-concealer-buff.jpg",
     "kapsama": "orta",
     "aciklama": "Sıcak orta ton HD kapatıcı. Gece-gündüz mükemmel cilt.",
     "icerik_ozeti": "Vitamin E",
@@ -2314,7 +2260,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmac-studio-fix-concealer-nw20.jpg",
     "kapsama": "tam",
     "aciklama": "24 saat kapatıcılık. MAC Studio Fix'in kapatıcı versiyonu.",
     "icerik_ozeti": "SPF 35",
@@ -2336,7 +2281,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pcharlotte-tilbury-magic-away-fair.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Sihrini göz altına yansıt. Peptit içerikli büyük kapasiteli kapatıcı.",
     "icerik_ozeti": "Peptidler, Hyalüronik asit",
@@ -2358,7 +2302,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pcharlotte-tilbury-magic-away-medium.jpg",
     "kapsama": "orta-tam",
     "aciklama": "Orta ton peptit içerikli kapatıcı.",
     "icerik_ozeti": "Peptidler, Hyalüronik asit",
@@ -2381,7 +2324,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pnyx-hd-concealer-beige.jpg",
     "kapsama": "orta",
     "aciklama": "Nötr bej HD kapatıcı. Fotoğrafta da gerçekte de pürüzsüz.",
     "icerik_ozeti": "Vitamin E",
@@ -2404,7 +2346,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-master-chrome-gold.jpg",
     "aciklama": "Eriyik altın metalik. Işıl ışıl, yoğun metalik parlaklık.",
     "icerik_ozeti": "Mika, altın pigment",
     "yorum": "Sıcak tende bu altın aydınlatıcıyla sanki güneşin kaynağı sensin."
@@ -2426,7 +2367,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-master-chrome-rose-gold.jpg",
     "aciklama": "Eriyik rose gold metalik. Nötr ciltlerde romantik ışıltı.",
     "icerik_ozeti": "Mika, rose gold pigment",
     "yorum": "Nötr tene rose gold aydınlatıcı — düğün-nişan gibi özel günler için biçilmiş."
@@ -2446,7 +2386,6 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/pnyx-born-to-glow-gleam.jpg",
     "aciklama": "Sıcak altın ışıltı. Fondöten altına veya üstüne damlat.",
     "icerik_ozeti": "Mika",
     "yorum": "Fondötenin altına bir damla karıştır — setten çıkmış gibi cilt efekti."
@@ -2466,7 +2405,6 @@
       "kuru",
       "normal"
     ],
-    "gorsel": "/product_images/pnyx-born-to-glow-synthetica.jpg",
     "aciklama": "Soğuk sedef-pembe ışıltı. Soğuk ciltlerde ay ışığı efekti.",
     "icerik_ozeti": "Mika",
     "yorum": "Soğuk tende bu sedef ışıltı moonlight efekti yaratıyor — büyüleyici."
@@ -2549,7 +2487,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pcharlotte-tilbury-flawless-filter-fair.jpg",
     "aciklama": "Işıltılı primer/fondöten filtresi. 'Filter' efektini gerçek hayata taşır.",
     "icerik_ozeti": "Hyalüronik asit, Mika",
     "yorum": "Instagram filtresini gerçek yüzüne taşıyan ürün — tek başına bile yeterli."
@@ -2570,7 +2507,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pcharlotte-tilbury-flawless-filter-medium.jpg",
     "aciklama": "Sıcak orta ton ışıltılı filtre. Fondöten altına karıştır.",
     "icerik_ozeti": "Hyalüronik asit, Mika",
     "yorum": "Sıcak tende bu ton ile o 'filmed in golden hour' makyajı yakalıyorsun."
@@ -2769,7 +2705,6 @@
       "karma",
       "yağlı"
     ],
-    "gorsel": "/product_images/pmaybelline-mascara-bakir.jpg",
     "aciklama": "Bakır bronz renkli maskara. Sıcak tenli esmer güzellere özel.",
     "icerik_ozeti": "Bambu özü, Metalik pigment",
     "yorum": "Sıcak koyu tene bakır maskara — altın küpelerle kombine edince bak seyret."
@@ -2923,7 +2858,6 @@
       "normal",
       "karma"
     ],
-    "gorsel": "/product_images/pflormar-shadow-sari.jpg",
     "aciklama": "Parlak limon sarısı shimmer. Yaz makyajının en cesur rengi.",
     "icerik_ozeti": "Mika",
     "yorum": "Yaz aylarında siyah göz yerine bu sarıyı denemeye hazır mısın? Fark inanılmaz."
