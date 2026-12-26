@@ -1,27 +1,28 @@
 import { useState, useRef, useEffect } from "react";
+import { Camera, Lock } from "lucide-react";
 
 const CILT_TIPI_SECENEKLERI = [
-  { value: "kuru", label: "Kuru" },
-  { value: "yagli", label: "Yağlı" },
-  { value: "karma", label: "Karma" },
-  { value: "normal", label: "Normal" },
-  { value: "bilmiyorum", label: "Bilmiyorum (yapay zekâ tahmin etsin)" },
+  { value: "kuru",        label: "Kuru" },
+  { value: "yagli",       label: "Yağlı" },
+  { value: "karma",       label: "Karma" },
+  { value: "normal",      label: "Normal" },
+  { value: "bilmiyorum",  label: "Bilmiyorum (yapay zekâ tahmin etsin)" },
 ];
 
 const YAS_SECENEKLERI = [
-  { value: "", label: "Belirtmek istemiyorum" },
+  { value: "",        label: "Belirtmek istemiyorum" },
   { value: "18_alti", label: "18 altı" },
-  { value: "18_25", label: "18-25" },
-  { value: "26_35", label: "26-35" },
+  { value: "18_25",   label: "18-25" },
+  { value: "26_35",   label: "26-35" },
   { value: "35_arti", label: "35+" },
 ];
 
 const CILT_SORUNLARI = [
-  { value: "akne", label: "Akne" },
+  { value: "akne",       label: "Akne" },
   { value: "kizariklik", label: "Kızarıklık" },
-  { value: "leke", label: "Leke" },
-  { value: "kuruluk", label: "Kuruluk" },
-  { value: "yaglanma", label: "Yağlanma" },
+  { value: "leke",       label: "Leke" },
+  { value: "kuruluk",    label: "Kuruluk" },
+  { value: "yaglanma",   label: "Yağlanma" },
 ];
 
 function CameraCapture({ onCapture, onCancel }) {
@@ -51,13 +52,12 @@ function CameraCapture({ onCapture, onCancel }) {
     c.height = v.videoHeight;
     c.getContext("2d").drawImage(v, 0, 0);
     streamRef.current?.getTracks().forEach((t) => t.stop());
-    const dataUrl = c.toDataURL("image/jpeg", 0.9);
-    onCapture(dataUrl, "image/jpeg");
+    onCapture(c.toDataURL("image/jpeg", 0.9), "image/jpeg");
   }
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="relative w-full max-w-xs overflow-hidden rounded-2xl bg-black" style={{ aspectRatio: "4/3" }}>
+      <div className="relative w-full max-w-xs overflow-hidden rounded-xl bg-black" style={{ aspectRatio: "4/3" }}>
         <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
         {!ready && (
           <div className="absolute inset-0 flex items-center justify-center text-xs text-white/70">
@@ -67,11 +67,10 @@ function CameraCapture({ onCapture, onCancel }) {
       </div>
       <div className="flex gap-2">
         <button type="button" onClick={capture} disabled={!ready}
-          className="btn-shine rounded-xl px-5 py-2 text-sm font-semibold shadow-glow disabled:opacity-50">
+          className="btn-primary disabled:opacity-50">
           Çek
         </button>
-        <button type="button" onClick={onCancel}
-          className="rounded-xl border border-slate-200 bg-white/70 px-4 py-2 text-sm text-slate-600 transition hover:bg-slate-50">
+        <button type="button" onClick={onCancel} className="btn-secondary">
           İptal
         </button>
       </div>
@@ -81,7 +80,7 @@ function CameraCapture({ onCapture, onCancel }) {
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const INPUT_CLS =
-  "w-full rounded-xl border border-blush-200/70 bg-white/70 px-3 py-2.5 text-sm outline-none transition focus:border-blush-400 focus:ring-4 focus:ring-blush-100/70";
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blush-400 focus:ring-2 focus:ring-blush-100";
 
 function FileUploadBox({ label, hint, previewUrl, onFileChange, onCapture, fileError, required = false }) {
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -91,7 +90,7 @@ function FileUploadBox({ label, hint, previewUrl, onFileChange, onCapture, fileE
       <label className="mb-2 block text-sm font-semibold text-slate-700">
         {label} {required && <span className="text-blush-500">*</span>}
       </label>
-      <div className="rounded-2xl border-2 border-dashed border-blush-200 bg-blush-50/40 p-5 transition-all duration-300 hover:border-blush-400">
+      <div className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-5 transition-colors hover:border-blush-300">
         {cameraOpen ? (
           <CameraCapture
             onCapture={(dataUrl, type) => { onCapture(dataUrl, type); setCameraOpen(false); }}
@@ -101,20 +100,21 @@ function FileUploadBox({ label, hint, previewUrl, onFileChange, onCapture, fileE
           <div className="flex flex-col items-center gap-3">
             {previewUrl ? (
               <img src={previewUrl} alt="Önizleme"
-                className="h-40 w-40 rounded-2xl object-cover shadow-glow ring-2 ring-white animate-scale-in" />
+                className="h-40 w-40 rounded-xl object-cover ring-2 ring-slate-100 animate-scale-in" />
             ) : (
-              <div className="flex h-40 w-40 items-center justify-center rounded-2xl bg-white/80 p-3 text-center text-xs text-slate-400">
+              <div className="flex h-40 w-40 items-center justify-center rounded-xl bg-white p-3 text-center text-xs text-slate-400 ring-1 ring-slate-100">
                 {hint}
               </div>
             )}
             <div className="flex flex-wrap justify-center gap-2">
-              <label className="btn-shine cursor-pointer rounded-full px-5 py-1.5 text-sm font-semibold shadow-glow">
+              <label className="btn-primary cursor-pointer text-sm">
                 {previewUrl ? "Değiştir" : "Fotoğraf Seç"}
                 <input type="file" accept="image/jpeg,image/png" onChange={onFileChange} className="hidden" />
               </label>
               <button type="button" onClick={() => setCameraOpen(true)}
-                className="rounded-full border border-blush-200 bg-white/70 px-4 py-1.5 text-sm font-semibold text-blush-600 transition hover:bg-blush-50">
-                📷 Fotoğraf Çek
+                className="btn-secondary flex items-center gap-1.5 text-sm">
+                <Camera className="h-4 w-4" strokeWidth={1.5} />
+                Fotoğraf Çek
               </button>
             </div>
             <p className="text-xs text-slate-400">JPG veya PNG · En fazla 5MB</p>
@@ -122,26 +122,29 @@ function FileUploadBox({ label, hint, previewUrl, onFileChange, onCapture, fileE
         )}
       </div>
       {fileError && <p className="mt-1 text-sm font-medium text-red-600">{fileError}</p>}
-      <p className="mt-1.5 text-xs text-slate-400">🔒 Fotoğraflar işlendikten sonra saklanmaz, paylaşılmaz.</p>
+      <p className="mt-1.5 flex items-center gap-1 text-xs text-slate-400">
+        <Lock className="h-3 w-3" strokeWidth={1.5} />
+        Fotoğraflar işlendikten sonra saklanmaz, paylaşılmaz.
+      </p>
     </div>
   );
 }
 
 export default function UploadForm({ onSubmit, disabled }) {
-  const [previewUrl, setPreviewUrl] = useState(null);
+  const [previewUrl,  setPreviewUrl]  = useState(null);
   const [imageBase64, setImageBase64] = useState(null);
-  const [mediaType, setMediaType] = useState(null);
-  const [fileError, setFileError] = useState(null);
+  const [mediaType,   setMediaType]   = useState(null);
+  const [fileError,   setFileError]   = useState(null);
 
-  const [reportPreviewUrl, setReportPreviewUrl] = useState(null);
-  const [reportBase64, setReportBase64] = useState(null);
-  const [reportMediaType, setReportMediaType] = useState(null);
-  const [reportError, setReportError] = useState(null);
+  const [reportPreviewUrl,   setReportPreviewUrl]   = useState(null);
+  const [reportBase64,       setReportBase64]       = useState(null);
+  const [reportMediaType,    setReportMediaType]    = useState(null);
+  const [reportError,        setReportError]        = useState(null);
 
-  const [ciltTipi, setCiltTipi] = useState("bilmiyorum");
+  const [ciltTipi,   setCiltTipi]   = useState("bilmiyorum");
   const [hassasiyet, setHassasiyet] = useState("");
   const [yasAraligi, setYasAraligi] = useState("");
-  const [sorunlar, setSorunlar] = useState([]);
+  const [sorunlar,   setSorunlar]   = useState([]);
 
   function readImageFile(file, onSuccess, onError) {
     if (!["image/jpeg", "image/png"].includes(file.type)) {
@@ -155,9 +158,6 @@ export default function UploadForm({ onSubmit, disabled }) {
     const reader = new FileReader();
     reader.onload = () => {
       const originalDataUrl = String(reader.result);
-      // Görseli göndermeden önce küçült: uzun kenar en fazla 1280px, JPEG ~0.85.
-      // Büyük telefon fotoğrafları çok daha hızlı yüklenir ve analiz edilir
-      // (Claude zaten büyük görselleri içeride küçültür; kalite kaybı pratikte yok).
       const img = new Image();
       img.onload = () => {
         try {
@@ -169,14 +169,11 @@ export default function UploadForm({ onSubmit, disabled }) {
             height = Math.round(height * scale);
           }
           const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
+          canvas.width = width; canvas.height = height;
           canvas.getContext("2d").drawImage(img, 0, 0, width, height);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-          const base64 = dataUrl.split(",", 2)[1];
-          onSuccess({ dataUrl, base64, type: "image/jpeg" });
+          onSuccess({ dataUrl, base64: dataUrl.split(",", 2)[1], type: "image/jpeg" });
         } catch {
-          // Küçültme başarısız olursa orijinali gönder
           onSuccess({ dataUrl: originalDataUrl, base64: originalDataUrl.split(",", 2)[1], type: file.type });
         }
       };
@@ -192,21 +189,14 @@ export default function UploadForm({ onSubmit, disabled }) {
     setFileError(null);
     const file = e.target.files?.[0];
     if (!file) return;
-    readImageFile(
-      file,
-      ({ dataUrl, base64, type }) => {
-        setPreviewUrl(dataUrl);
-        setImageBase64(base64);
-        setMediaType(type);
-      },
-      setFileError
-    );
+    readImageFile(file, ({ dataUrl, base64, type }) => {
+      setPreviewUrl(dataUrl); setImageBase64(base64); setMediaType(type);
+    }, setFileError);
   }
 
   function handleCapture(dataUrl, type) {
-    const base64 = dataUrl.split(",")[1];
     setPreviewUrl(dataUrl);
-    setImageBase64(base64);
+    setImageBase64(dataUrl.split(",")[1]);
     setMediaType(type);
     setFileError(null);
   }
@@ -215,15 +205,9 @@ export default function UploadForm({ onSubmit, disabled }) {
     setReportError(null);
     const file = e.target.files?.[0];
     if (!file) return;
-    readImageFile(
-      file,
-      ({ dataUrl, base64, type }) => {
-        setReportPreviewUrl(dataUrl);
-        setReportBase64(base64);
-        setReportMediaType(type);
-      },
-      setReportError
-    );
+    readImageFile(file, ({ dataUrl, base64, type }) => {
+      setReportPreviewUrl(dataUrl); setReportBase64(base64); setReportMediaType(type);
+    }, setReportError);
   }
 
   function toggleSorun(value) {
@@ -236,11 +220,7 @@ export default function UploadForm({ onSubmit, disabled }) {
     e.preventDefault();
     if (!imageBase64) return;
     onSubmit({
-      imageBase64,
-      mediaType,
-      previewUrl,
-      reportBase64,
-      reportMediaType,
+      imageBase64, mediaType, previewUrl, reportBase64, reportMediaType,
       form: { cilt_tipi: ciltTipi, hassasiyet, yas_araligi: yasAraligi, cilt_sorunlari: sorunlar },
     });
   }
@@ -248,9 +228,8 @@ export default function UploadForm({ onSubmit, disabled }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto w-full max-w-2xl rounded-3xl glass p-8 shadow-glow animate-fade-up delay-200"
+      className="mx-auto w-full max-w-2xl bg-white border border-slate-200 rounded-2xl p-8 shadow-sm animate-fade-up delay-200"
     >
-      {/* Fotoğraf yükleme */}
       <FileUploadBox
         label="Yüz Fotoğrafı"
         hint="Net, önden çekilmiş bir yüz fotoğrafı yükle"
@@ -261,14 +240,11 @@ export default function UploadForm({ onSubmit, disabled }) {
         required
       />
 
-      {/* Dermatoloji raporu (opsiyonel) */}
       <div className="mt-6">
         <div className="mb-3 flex items-center gap-2">
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-blush-200" />
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Opsiyonel
-          </span>
-          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-blush-200" />
+          <div className="h-px flex-1 bg-slate-100" />
+          <span className="text-xs font-medium uppercase tracking-wide text-slate-400">Opsiyonel</span>
+          <div className="h-px flex-1 bg-slate-100" />
         </div>
         <FileUploadBox
           label="Dermatoloji Raporu"
@@ -279,7 +255,6 @@ export default function UploadForm({ onSubmit, disabled }) {
         />
       </div>
 
-      {/* Form alanları */}
       <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-sm font-semibold text-slate-700">Cilt Tipi</label>
@@ -327,10 +302,10 @@ export default function UploadForm({ onSubmit, disabled }) {
                 type="button"
                 onClick={() => toggleSorun(o.value)}
                 className={
-                  "rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 " +
+                  "rounded-full px-4 py-1.5 text-sm font-medium transition-all " +
                   (active
-                    ? "btn-shine shadow-glow"
-                    : "bg-white/70 text-blush-700 ring-1 ring-blush-100 hover:-translate-y-0.5 hover:bg-blush-50")
+                    ? "bg-blush-600 text-white"
+                    : "bg-white text-blush-700 ring-1 ring-blush-200 hover:bg-blush-50")
                 }
               >
                 {o.label}
@@ -343,9 +318,9 @@ export default function UploadForm({ onSubmit, disabled }) {
       <button
         type="submit"
         disabled={!imageBase64 || disabled}
-        className="btn-shine mt-8 w-full rounded-2xl px-6 py-3.5 text-base font-semibold shadow-glow transition hover:shadow-glow-lg disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-300 disabled:shadow-none"
+        className="btn-primary mt-8 w-full py-3.5 text-base"
       >
-        ✨ Analiz Et
+        Analiz Et
       </button>
     </form>
   );

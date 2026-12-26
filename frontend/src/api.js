@@ -129,7 +129,7 @@ export async function analyzeColorMatchStream(
   });
 
   const response = await fetch(`${API_URL}/api/analyze-color-stream?${params}`, {
-    signal: signal ?? AbortSignal.timeout(30000),
+    signal: signal ?? AbortSignal.timeout(60000),
   });
 
   if (!response.ok) {

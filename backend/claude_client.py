@@ -6,6 +6,9 @@ Groq ücretsiz — günde 14.400 istek, kredi kartı gerekmez.
 import os
 import re
 import json
+import time
+import hashlib
+import threading
 from groq import Groq
 
 from prompts import (
@@ -16,9 +19,11 @@ from prompts import (
     build_compare_user_text,
 )
 
-VISION_MODEL      = "qwen/qwen3.8-27b"      # görsel analiz
-TEXT_MODEL        = "openai/gpt-oss-120b"  # metin/karşılaştırma/sohbet
-FAST_TEXT_MODEL   = "llama-3.1-8b-instant" # hafif, hızlı metin (renk yorumu)
+VISION_MODEL          = "qwen/qwen3.8-27b"                          # görsel analiz (birincil)
+VISION_FALLBACK_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"  # görsel yedek (Groq ücretsiz)
+TEXT_MODEL            = "openai/gpt-oss-120b"                        # metin (birincil)
+TEXT_FALLBACK_MODEL   = "llama-3.3-70b-versatile"                   # metin yedek (Groq ücretsiz)
+FAST_TEXT_MODEL       = "llama-3.1-8b-instant"                      # hafif, hızlı metin (renk yorumu)
 MAX_TOKENS        = 3500
 CHAT_MAX_TOKENS   = 600
 COMPARE_MAX_TOKENS= 2000
@@ -57,6 +62,12 @@ class ClaudeError(Exception):
 _api_key = os.getenv("GROQ_API_KEY")
 _client  = Groq(api_key=_api_key) if _api_key else None
 
+# Max 2 concurrent AI calls; others wait up to timeout then get "Sıradasın" error
+_ai_sem = threading.Semaphore(2)
+# Color match cache: md5(product_type|color_name|color_hex|skin_summary[:80]) → text
+_color_cache: dict = {}
+_color_cache_lock = threading.Lock()
+
 
 def _require_client():
     if not _client:
@@ -81,10 +92,11 @@ def _is_rate_limit(exc: Exception) -> bool:
     return "429" in s or "rate_limit" in s.lower() or "RateLimitError" in type(exc).__name__
 
 
-def _vision(system: str, user_parts: list, max_tokens: int) -> str:
+def _vision(system: str, user_parts: list, max_tokens: int, model: str | None = None) -> str:
+    target = model or VISION_MODEL
     try:
         resp = _client.chat.completions.create(
-            model=VISION_MODEL,
+            model=target,
             messages=[
                 {"role": "system", "content": system},
                 {"role": "user",   "content": user_parts},
@@ -94,32 +106,59 @@ def _vision(system: str, user_parts: list, max_tokens: int) -> str:
         return resp.choices[0].message.content or ""
     except Exception as exc:
         if _is_rate_limit(exc):
-            raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.") from exc
+            raise ClaudeError("rate_limit") from exc
         raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
 
 
 def _text(system: str, user_text: str, max_tokens: int, json_mode: bool = True) -> str:
-    # JSON mode: önce dene, model desteklemiyorsa onsuz tekrar dene
-    for use_json in ([True, False] if json_mode else [False]):
-        kwargs = {"response_format": {"type": "json_object"}} if use_json else {}
-        try:
-            resp = _client.chat.completions.create(
-                model=TEXT_MODEL,
-                messages=[
-                    {"role": "system", "content": system},
-                    {"role": "user",   "content": user_text},
-                ],
-                max_tokens=max_tokens,
-                **kwargs,
-            )
-            return resp.choices[0].message.content or ""
-        except Exception as exc:
-            if _is_rate_limit(exc):
-                raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.") from exc
-            if use_json and "json" in str(exc).lower():
-                continue  # JSON mode desteklenmiyor, onsuz dene
-            raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
+    for model in [TEXT_MODEL, TEXT_FALLBACK_MODEL]:
+        for use_json in ([True, False] if json_mode else [False]):
+            kwargs = {"response_format": {"type": "json_object"}} if use_json else {}
+            try:
+                resp = _client.chat.completions.create(
+                    model=model,
+                    messages=[
+                        {"role": "system", "content": system},
+                        {"role": "user",   "content": user_text},
+                    ],
+                    max_tokens=max_tokens,
+                    **kwargs,
+                )
+                return resp.choices[0].message.content or ""
+            except Exception as exc:
+                if _is_rate_limit(exc):
+                    break  # try next model
+                if use_json and "json" in str(exc).lower():
+                    continue  # JSON mode desteklenmiyor, onsuz dene
+                if model == TEXT_FALLBACK_MODEL:
+                    raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
+                break  # first model error → try fallback
+        else:
+            # inner loop ended without break → JSON fallback exhausted, try next model
+            continue
+        # break was hit → rate limit or error, go to next model
+        if model == TEXT_FALLBACK_MODEL:
+            raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.")
     raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.")
+
+
+_RETRY_DELAYS = [2, 5]
+
+
+def _retry_vision(system: str, user_parts: list, max_tokens: int) -> str:
+    """3 retries on VISION_MODEL with backoff, then 3 retries on VISION_FALLBACK_MODEL."""
+    for model in [VISION_MODEL, VISION_FALLBACK_MODEL]:
+        for attempt in range(3):
+            try:
+                return _vision(system, user_parts, max_tokens, model=model)
+            except ClaudeError as exc:
+                if "rate_limit" in str(exc) and attempt < 2:
+                    time.sleep(_RETRY_DELAYS[attempt])
+                    continue
+                if "rate_limit" in str(exc) and attempt == 2:
+                    break  # exhausted retries for this model → try fallback
+                raise  # non-rate-limit error: propagate immediately
+    raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.")
 
 
 def analyze_skin(
@@ -138,7 +177,13 @@ def analyze_skin(
         user_parts.append({"type": "image_url", "image_url": {"url": f"data:{report_media_type or 'image/jpeg'};base64,{report_base64}"}})
     user_parts.append({"type": "text", "text": build_user_context(form)})
 
-    raw = _vision(SYSTEM_PROMPT, user_parts, MAX_TOKENS)
+    acquired = _ai_sem.acquire(timeout=30)
+    if not acquired:
+        raise ClaudeError("Sıradasın, birkaç saniye bekleyip tekrar dene.")
+    try:
+        raw = _retry_vision(SYSTEM_PROMPT, user_parts, MAX_TOKENS)
+    finally:
+        _ai_sem.release()
     print("=== Groq (analiz) ===\n", raw[:400])
 
     cleaned = _strip_json_fences(raw)
@@ -162,17 +207,21 @@ def chat_followup(conversation_history: list, skin_analysis: dict) -> str:
         role = "assistant" if msg["role"] == "assistant" else "user"
         messages.append({"role": role, "content": msg.get("content", "")})
 
-    try:
-        resp = _client.chat.completions.create(
-            model=TEXT_MODEL,
-            messages=messages,
-            max_tokens=CHAT_MAX_TOKENS,
-        )
-        return resp.choices[0].message.content or ""
-    except Exception as exc:
-        if _is_rate_limit(exc):
-            raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.") from exc
-        raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
+    for model in [TEXT_MODEL, TEXT_FALLBACK_MODEL]:
+        try:
+            resp = _client.chat.completions.create(
+                model=model,
+                messages=messages,
+                max_tokens=CHAT_MAX_TOKENS,
+            )
+            return resp.choices[0].message.content or ""
+        except Exception as exc:
+            if _is_rate_limit(exc):
+                if model == TEXT_FALLBACK_MODEL:
+                    raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.") from exc
+                continue  # try fallback model
+            raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
+    raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.")
 
 
 def compare_products(skin_analysis: dict, products: list) -> dict:
@@ -208,32 +257,69 @@ def analyze_color_match_stream(
     color_hex: str,
     skin_summary: str,
 ):
-    """Generator: düz metin parçalarını SSE için yield eder."""
-    _require_client()
-    user_text = _color_user_text(product_type, product_name, color_name, color_hex, skin_summary)
+    """Generator: returns buffered text as a single SSE chunk.
 
-    for model in [FAST_TEXT_MODEL, TEXT_MODEL]:
-        try:
-            stream = _client.chat.completions.create(
-                model=model,
-                messages=[
-                    {"role": "system", "content": COLOR_MATCH_SYSTEM},
-                    {"role": "user", "content": user_text},
-                ],
-                max_tokens=COLOR_MAX_TOKENS,
-                stream=True,
-            )
-            for chunk in stream:
-                delta = chunk.choices[0].delta.content or ""
-                if delta:
-                    yield delta
-            return
-        except Exception as exc:
-            if _is_rate_limit(exc):
-                raise ClaudeError("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.") from exc
-            if model == TEXT_MODEL:
-                raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
-            continue
+    Checks cache first; on cache miss acquires semaphore (max 2 concurrent)
+    and retries up to 3× on rate-limit with exponential back-off.
+    """
+    _require_client()
+
+    cache_key = hashlib.md5(
+        f"{product_type}|{color_name}|{color_hex}|{skin_summary[:80]}".encode("utf-8")
+    ).hexdigest()
+    with _color_cache_lock:
+        cached = _color_cache.get(cache_key)
+    if cached:
+        yield cached
+        return
+
+    acquired = _ai_sem.acquire(timeout=25)
+    if not acquired:
+        raise ClaudeError("Sıradasın, birkaç saniye bekleyip tekrar dene.")
+
+    try:
+        user_text = _color_user_text(product_type, product_name, color_name, color_hex, skin_summary)
+        full_text = ""
+
+        for attempt in range(3):
+            try:
+                for model in [FAST_TEXT_MODEL, TEXT_MODEL]:
+                    try:
+                        stream = _client.chat.completions.create(
+                            model=model,
+                            messages=[
+                                {"role": "system", "content": COLOR_MATCH_SYSTEM},
+                                {"role": "user", "content": user_text},
+                            ],
+                            max_tokens=COLOR_MAX_TOKENS,
+                            stream=True,
+                        )
+                        buf = []
+                        for chunk in stream:
+                            delta = chunk.choices[0].delta.content or ""
+                            if delta:
+                                buf.append(delta)
+                        full_text = "".join(buf)
+                        break  # model succeeded
+                    except Exception as exc:
+                        if _is_rate_limit(exc):
+                            raise ClaudeError("rate_limit") from exc
+                        if model == TEXT_MODEL:
+                            raise ClaudeError("Şu an bir sorun yaşıyoruz, lütfen tekrar dene.") from exc
+                        continue  # try next model
+                break  # attempt succeeded
+            except ClaudeError as exc:
+                if "rate_limit" in str(exc) and attempt < 2:
+                    time.sleep(_RETRY_DELAYS[attempt])
+                    continue
+                raise
+
+        with _color_cache_lock:
+            _color_cache[cache_key] = full_text
+        yield full_text
+
+    finally:
+        _ai_sem.release()
 
 
 def analyze_color_match(
@@ -302,7 +388,13 @@ def analyze_tryon(
         )
     user_parts.append({"type": "text", "text": " ".join(ctx)})
 
-    raw = _vision(TRYON_SYSTEM_PROMPT, user_parts, TRYON_MAX_TOKENS)
+    acquired = _ai_sem.acquire(timeout=30)
+    if not acquired:
+        raise ClaudeError("Sıradasın, birkaç saniye bekleyip tekrar dene.")
+    try:
+        raw = _retry_vision(TRYON_SYSTEM_PROMPT, user_parts, TRYON_MAX_TOKENS)
+    finally:
+        _ai_sem.release()
     print("=== Groq (tryon) ===\n", raw[:400])
     cleaned = _strip_json_fences(raw)
     try:

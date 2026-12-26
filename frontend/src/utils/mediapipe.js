@@ -169,7 +169,16 @@ function _clothingPosition(poseResult, faceResult, aspect, W, H) {
     py = shoulderY - ph * 0.08;
   }
 
-  return { pos: { x: px, y: py, w: pw, h: ph, angle }, reason: null };
+  // Perspective skew from shoulder–hip lean: how much the body tilts sideways.
+  // skewX = horizontal drift per unit of vertical height (clamped to ±0.25).
+  let skewX = 0;
+  if (lh && rh) {
+    const hipMidX = ((lh.x + rh.x) / 2) * W;
+    const torsoH = ph || 1;
+    skewX = Math.max(-0.25, Math.min(0.25, (hipMidX - shoulderCx) / torsoH));
+  }
+
+  return { pos: { x: px, y: py, w: pw, h: ph, angle, skewX }, reason: null };
 }
 
 function _clothingFromFace(faceResult, aspect, W, H) {

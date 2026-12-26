@@ -1,34 +1,41 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { Droplets, Pipette, Leaf } from "lucide-react";
 import allProducts from "../data/products.json";
 import { compareProducts } from "../api.js";
 import Loader from "../components/Loader.jsx";
 
 const MAKEUP_CAT_LIST = [
-  { value: "ruj", label: "Ruj", emoji: "💄" },
-  { value: "fondoten", label: "Fondöten", emoji: "🫧" },
-  { value: "allik", label: "Allık", emoji: "🌸" },
-  { value: "goz_fari", label: "Göz Farı", emoji: "✨" },
-  { value: "maskara", label: "Maskara", emoji: "👁" },
-  { value: "kapatici", label: "Kapatıcı", emoji: "🪄" },
-  { value: "aydinlatici", label: "Aydınlatıcı", emoji: "🌟" },
+  { value: "ruj",         label: "Ruj" },
+  { value: "fondoten",    label: "Fondöten" },
+  { value: "allik",       label: "Allık" },
+  { value: "goz_fari",    label: "Göz Farı" },
+  { value: "maskara",     label: "Maskara" },
+  { value: "kapatici",    label: "Kapatıcı" },
+  { value: "aydinlatici", label: "Aydınlatıcı" },
 ];
 
 const SKINCARE_CAT_LIST = [
-  { value: "temizleyici", label: "Temizleyici", emoji: "🧴" },
-  { value: "serum", label: "Serum", emoji: "💧" },
-  { value: "nemlendirici", label: "Nemlendirici", emoji: "🌿" },
+  { value: "temizleyici", label: "Temizleyici" },
+  { value: "serum",       label: "Serum" },
+  { value: "nemlendirici",label: "Nemlendirici" },
 ];
 
 const SKINCARE_CATS = new Set(["temizleyici", "serum", "nemlendirici"]);
 
+const SKINCARE_ICONS = {
+  temizleyici: Droplets,
+  serum:       Pipette,
+  nemlendirici: Leaf,
+};
+
 function ScoreBadge({ score }) {
-  const color =
+  const cls =
     score >= 8 ? "bg-emerald-100 text-emerald-700" :
     score >= 6 ? "bg-amber-100 text-amber-700" :
-    "bg-red-100 text-red-700";
+                 "bg-red-100 text-red-700";
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-bold ${color}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-bold ${cls}`}>
       {score}/10
     </span>
   );
@@ -45,30 +52,30 @@ function HexSwatch({ hex, size = 20 }) {
 
 function ProductCard({ product, selected, onToggle, disabled, index }) {
   const isSelected = selected.some((p) => p.id === product.id);
-  const canSelect = !isSelected && selected.length >= 3;
+  const canSelect  = !isSelected && selected.length >= 3;
   const [imgFailed, setImgFailed] = useState(false);
   const [yorumExpanded, setYorumExpanded] = useState(false);
+  const SkincareIcon = SKINCARE_ICONS[product.kategori];
 
   return (
     <div
       onClick={() => !disabled && !canSelect && onToggle(product)}
       style={{ animationDelay: `${index * 40}ms` }}
       className={
-        "relative cursor-pointer select-none rounded-2xl border-2 p-3 transition-all duration-300 animate-fade-up " +
+        "relative cursor-pointer select-none rounded-xl border-2 p-3 transition-all duration-200 animate-fade-up " +
         (isSelected
-          ? "border-blush-500 bg-blush-50/70 shadow-glow"
+          ? "border-blush-500 bg-blush-50"
           : canSelect
-          ? "cursor-not-allowed border-slate-100 bg-white/50 opacity-50"
-          : "border-white/60 glass-soft hover:-translate-y-1 hover:border-blush-300 hover:shadow-glow")
+          ? "cursor-not-allowed border-slate-100 bg-white opacity-50"
+          : "border-slate-200 bg-white hover:border-blush-300")
       }
     >
       {isSelected && (
-        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-brand text-xs font-bold text-white shadow-glow animate-scale-in">
+        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-blush-600 text-xs font-bold text-white">
           {selected.findIndex((p) => p.id === product.id) + 1}
         </span>
       )}
 
-      {/* Görsel ya da hex swatch */}
       <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center">
         {product.gorsel && !imgFailed ? (
           <img
@@ -78,8 +85,8 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
             onError={() => setImgFailed(true)}
           />
         ) : SKINCARE_CATS.has(product.kategori) ? (
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-2xl ring-1 ring-slate-100">
-            {product.kategori === "temizleyici" ? "🧴" : product.kategori === "serum" ? "💧" : "🌿"}
+          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-50 ring-1 ring-slate-100">
+            {SkincareIcon && <SkincareIcon className="h-6 w-6 text-slate-400" strokeWidth={1.5} />}
           </span>
         ) : (
           <span
@@ -193,10 +200,9 @@ function ComparisonResult({ result, products, navigate }) {
   return (
     <div className="mt-8 space-y-6">
       {enUygun && (
-        <div className="relative overflow-hidden rounded-2xl border border-blush-200 bg-white/60 p-5 shadow-glow animate-scale-in">
-          <span className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gradient-brand opacity-20 blur-2xl" />
+        <div className="card border-blush-200 p-5 animate-scale-in">
           <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-blush-500">
-            ✦ En Uygun Ürün
+            En Uygun Ürün
           </p>
           <p className="font-display text-xl font-semibold text-slate-800">
             {enUygun.marka} — {enUygun.urun_adi}
@@ -214,13 +220,13 @@ function ComparisonResult({ result, products, navigate }) {
               key={k.urun_id}
               style={{ animationDelay: `${idx * 90}ms` }}
               className={
-                "rounded-2xl p-5 shadow-soft animate-fade-up lift " +
-                (isWinner ? "bg-white/90 ring-2 ring-blush-400" : "glass")
+                "card p-5 shadow-sm animate-fade-up " +
+                (isWinner ? "border-blush-400" : "")
               }
             >
               {isWinner && (
                 <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-blush-500">
-                  ★ En Uygun
+                  En Uygun
                 </div>
               )}
               {prod && (
@@ -287,9 +293,9 @@ function ComparisonResult({ result, products, navigate }) {
                     sessionStorage.setItem("prova_product_name", `${prod.marka} ${prod.isim} · ${prod.renk_adi}`);
                     navigate("/prova");
                   }}
-                  className="mt-3 w-full rounded-xl border border-blush-200 bg-blush-50/60 py-2 text-xs font-semibold text-blush-600 transition hover:bg-blush-100 hover:text-blush-700"
+                  className="mt-3 w-full rounded-lg border border-blush-200 bg-blush-50 py-2 text-xs font-semibold text-blush-600 transition hover:bg-blush-100"
                 >
-                  👗 Üzerimde Dene
+                  Üzerimde Dene
                 </button>
               )}
             </div>
@@ -298,8 +304,8 @@ function ComparisonResult({ result, products, navigate }) {
       </div>
 
       {result.genel_tavsiye && (
-        <p className="rounded-2xl bg-amber-50/80 px-5 py-4 text-sm text-amber-800 ring-1 ring-amber-100">
-          💡 {result.genel_tavsiye}
+        <p className="rounded-xl bg-amber-50 px-5 py-4 text-sm text-amber-800 ring-1 ring-amber-100">
+          {result.genel_tavsiye}
         </p>
       )}
     </div>
@@ -308,17 +314,16 @@ function ComparisonResult({ result, products, navigate }) {
 
 export default function ProductsPage() {
   const navigate = useNavigate();
-  const [kategori, setKategori] = useState("ruj");
-  const [mainTab, setMainTab] = useState("makyaj"); // "makyaj" | "cilt"
-  const [selected, setSelected] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [compResult, setCompResult] = useState(null);
-  const [error, setError] = useState(null);
+  const [kategori,     setKategori]     = useState("ruj");
+  const [mainTab,      setMainTab]      = useState("makyaj");
+  const [selected,     setSelected]     = useState([]);
+  const [loading,      setLoading]      = useState(false);
+  const [compResult,   setCompResult]   = useState(null);
+  const [error,        setError]        = useState(null);
   const [skinAnalysis, setSkinAnalysis] = useState(null);
   const tabsRef = useRef(null);
 
   const activeCatList = mainTab === "makyaj" ? MAKEUP_CAT_LIST : SKINCARE_CAT_LIST;
-
   const filtered = allProducts.filter((p) => p.kategori === kategori);
 
   useEffect(() => {
@@ -330,9 +335,7 @@ export default function ProductsPage() {
 
   function toggleProduct(product) {
     setSelected((prev) => {
-      if (prev.some((p) => p.id === product.id)) {
-        return prev.filter((p) => p.id !== product.id);
-      }
+      if (prev.some((p) => p.id === product.id)) return prev.filter((p) => p.id !== product.id);
       if (prev.length >= 3) return prev;
       return [...prev, product];
     });
@@ -359,28 +362,25 @@ export default function ProductsPage() {
     <div className="mx-auto max-w-5xl px-1 py-2">
       <div className="mb-8 animate-fade-up">
         <h1 className="font-display text-4xl font-semibold text-slate-800">
-          Ürün <span className="text-gradient">Karşılaştırma</span>
+          Ürün <span className="text-blush-600">Karşılaştırma</span>
         </h1>
         <p className="mt-2 text-slate-500">
           2 veya 3 ürün seç, cilt analizine göre hangisinin sana daha uygun olduğunu öğren.
         </p>
         {skinAnalysis ? (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-600 ring-1 ring-emerald-100">
-            ✓ Cilt analizin bağlı — karşılaştırma kişiselleştirilecek
+            Cilt analizin bağlı — karşılaştırma kişiselleştirilecek
           </p>
         ) : (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-600 ring-1 ring-amber-100">
-            ⚠ Cilt analizi bulunamadı — önce Analiz sayfasından analiz yaptırman önerilir
+            Cilt analizi bulunamadı — önce Analiz sayfasından analiz yaptırman önerilir
           </p>
         )}
       </div>
 
-      {/* Ana sekmeler: Makyaj / Cilt Bakım */}
+      {/* Ana sekmeler */}
       <div className="mb-3 flex gap-2 animate-fade-up delay-75">
-        {[
-          { key: "makyaj", label: "Makyaj" },
-          { key: "cilt", label: "Cilt Bakım" },
-        ].map(({ key, label }) => (
+        {[{ key: "makyaj", label: "Makyaj" }, { key: "cilt", label: "Cilt Bakım" }].map(({ key, label }) => (
           <button
             key={key}
             onClick={() => {
@@ -391,10 +391,10 @@ export default function ProductsPage() {
               setCompResult(null);
             }}
             className={
-              "rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 " +
+              "rounded-full px-5 py-2 text-sm font-semibold transition-all " +
               (mainTab === key
-                ? "btn-shine shadow-glow"
-                : "glass-soft text-blush-700 hover:-translate-y-0.5 hover:shadow-soft")
+                ? "bg-blush-600 text-white"
+                : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-blush-50")
             }
           >
             {label}
@@ -402,30 +402,28 @@ export default function ProductsPage() {
         ))}
       </div>
 
-      {/* Alt kategoriler — flex-wrap, kaydırma yok */}
+      {/* Alt kategoriler */}
       <div ref={tabsRef} className="mb-6 flex flex-wrap gap-2 animate-fade-up delay-100">
         {activeCatList.map((k) => (
           <button
             key={k.value}
             onClick={() => { setKategori(k.value); setSelected([]); setCompResult(null); }}
             className={
-              "rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 " +
+              "rounded-full px-4 py-1.5 text-sm font-medium transition-all " +
               (kategori === k.value
-                ? "bg-blush-500 text-white shadow-glow"
-                : "bg-white/70 text-slate-600 ring-1 ring-slate-200 hover:bg-blush-50 hover:text-blush-700")
+                ? "bg-blush-500 text-white"
+                : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-blush-50 hover:text-blush-700")
             }
           >
-            <span className="mr-1">{k.emoji}</span>{k.label}
+            {k.label}
           </button>
         ))}
       </div>
 
-      {/* Ürün sayısı */}
       <p className="mb-3 text-xs text-slate-400 animate-fade-up delay-100">
         {filtered.length} ürün listeleniyor
       </p>
 
-      {/* Ürün grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {filtered.map((p, i) => (
           <ProductCard
@@ -441,22 +439,22 @@ export default function ProductsPage() {
 
       {/* Seçim özeti + Karşılaştır */}
       {selected.length > 0 && (
-        <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl glass p-5 shadow-glow animate-scale-in sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col items-start gap-4 bg-white border border-slate-200 rounded-xl p-5 shadow-sm animate-scale-in sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-semibold text-slate-800">{selected.length} ürün seçildi</p>
-            <p className="text-sm text-slate-500">{selected.map((p) => p.renk_adi).join(", ")}</p>
+            <p className="text-sm text-slate-500">{selected.map((p) => p.renk_adi || p.isim).join(", ")}</p>
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => { setSelected([]); setCompResult(null); }}
-              className="rounded-xl border border-slate-200 bg-white/60 px-4 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
+              className="btn-secondary text-sm"
             >
               Temizle
             </button>
             <button
               onClick={handleCompare}
               disabled={selected.length < 2 || loading}
-              className="btn-shine rounded-xl px-5 py-2 text-sm font-semibold shadow-glow transition hover:shadow-glow-lg disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-300 disabled:shadow-none"
+              className="btn-primary text-sm disabled:opacity-50"
             >
               Karşılaştır
             </button>
@@ -464,17 +462,16 @@ export default function ProductsPage() {
         </div>
       )}
 
-      {loading && <div className="mt-6"><Loader text="Ürünler karşılaştırılıyor…" /></div>}
+      {loading && <div className="mt-6"><Loader /></div>}
 
       {error && (
-        <div className="mt-6 rounded-2xl bg-red-50 p-5 text-sm text-red-700 ring-1 ring-red-100 animate-fade-up">
+        <div className="mt-6 card bg-red-50 border-red-100 p-5 text-sm text-red-700 animate-fade-up">
           {error}
         </div>
       )}
 
       {compResult && <ComparisonResult result={compResult} products={selected} navigate={navigate} />}
 
-      {/* Attribution */}
       <p className="mt-10 text-center text-[11px] text-slate-400">
         Ürün görselleri:{" "}
         <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer"

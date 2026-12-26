@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { Camera } from "lucide-react";
 import { analyzeColorMatchStream, analyzeProductMatch, fetchProductImage } from "../api.js";
 import { removeBackgroundAI } from "../utils/bgRemoval.js";
 import { getAutoPosition, segmentHair } from "../utils/mediapipe.js";
@@ -23,6 +24,23 @@ function shiftHue(srcData,originHue,targetHue,tolerance=78){
   return out;
 }
 
+/* Sample mean luminance of a rectangular region in a pixel buffer. */
+function sampleBrightness(pixels, imgW, rx, ry, rw, rh) {
+  let sum = 0, count = 0;
+  const step = Math.max(1, Math.round(Math.min(rw, rh) / 12));
+  const x1 = Math.max(0, Math.round(rx)), x2 = Math.min(imgW - 1, Math.round(rx + rw));
+  const y1 = Math.max(0, Math.round(ry)), y2 = Math.round(ry + rh);
+  for (let py = y1; py < y2; py += step) {
+    for (let px = x1; px < x2; px += step) {
+      const i = (py * imgW + px) * 4;
+      if (pixels[i + 3] < 30) continue;
+      sum += pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114;
+      count++;
+    }
+  }
+  return count > 0 ? sum / count : 128;
+}
+
 /* ─── Renk paleti (kıyafet) ─────────────────────────────────────────────── */
 const PALETTE=[
   {grup:"Kırmızı & Pembe",renkler:[{isim:"Yakut",hex:"#B22020"},{isim:"Klasik Kırmızı",hex:"#CC2529"},{isim:"Mercan",hex:"#E05830"},{isim:"Bordo",hex:"#7A1E2A"},{isim:"Fuşya",hex:"#C02868"},{isim:"Gül Kurusu",hex:"#D47888"},{isim:"Blush Pembe",hex:"#E8A8B0"},{isim:"Neon Pembe",hex:"#E8206A"}]},
@@ -42,7 +60,7 @@ const HAIR_PALETTE=[
   {grup:"Pastel & Fantezi",renkler:[{isim:"Gül",hex:"#F0A8B8"},{isim:"Lila",hex:"#C0A0D8"},{isim:"Buz Mavisi",hex:"#A8C8E8"},{isim:"Nane",hex:"#A8D8B8"},{isim:"Şeftali",hex:"#F0C0A0"},{isim:"Lavanta",hex:"#D0A8E0"}]},
 ];
 
-/* ─── TryOnCanvas — interaktif, AI arka plan silinmiş ───────────────────── */
+/* ─── TryOnCanvas — interaktif, perspektif kıyafet yerleştirme ─────────── */
 const HANDLE_R=8, ROT_OFF=36;
 
 function canvasPoint(e,cv){
@@ -53,7 +71,7 @@ function canvasPoint(e,cv){
 
 function friendlyError(msg){
   if(!msg)return"Bir hata oluştu.";
-  if(/429|rate.?limit|too.?many|yoğunluk/i.test(msg))return"Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.";
+  if(/429|rate.?limit|too.?many|yoğunluk|sıradasın/i.test(msg))return msg.includes("Sıradasın")?msg:"Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.";
   if(/groq|openai|api.?key|çağrısı başarısız|exception/i.test(msg))return"Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.";
   return msg;
 }
@@ -68,15 +86,13 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   const origPxRef=useRef(null);
   const origDimRef=useRef({w:0,h:0});
   const[transform,setTransform]=useState(null);
-  const[autoPositionFailed,setAutoPositionFailed]=useState(null); // null=ok, string=reason
+  const[autoPositionFailed,setAutoPositionFailed]=useState(null);
   const[hairMask,setHairMask]=useState(null);
   const autoTransRef=useRef(null);
   const dragRef=useRef(null);
   const pinchRef=useRef(null);
 
   useEffect(()=>{if(!selfieUrl){setSelfieImg(null);return;}const img=new Image();img.onload=()=>setSelfieImg(img);img.src=selfieUrl;},[selfieUrl]);
-
-  // Saç segmentasyonu — kıyafet üzerine saç koyabilmek için
   useEffect(()=>{if(!selfieImg){setHairMask(null);return;}segmentHair(selfieImg).then(r=>setHairMask(r)).catch(()=>{});},[selfieImg]);
 
   useEffect(()=>{
@@ -93,7 +109,6 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
     img.src=productPng;
   },[productPng]);
 
-  // MediaPipe otomatik konum
   useEffect(()=>{
     const cv=cvRef.current;if(!cv||!selfieImg||!productImg)return;
     setAutoPositionFailed(null);
@@ -103,24 +118,23 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
       if(pos){autoTransRef.current=pos;setTransform(pos);}
       else{
         const pw=Math.round(W*0.6),ph=Math.round(pw*aspect);
-        const fallback={x:(W-pw)/2,y:(H-ph)/2,w:pw,h:ph,angle:0};
+        const fallback={x:(W-pw)/2,y:(H-ph)/2,w:pw,h:ph,angle:0,skewX:0};
         autoTransRef.current=fallback;setTransform(fallback);
         setAutoPositionFailed(reason||"Otomatik yerleştirilemedi — ürünü sürükleyip ayarlayabilirsin");
       }
     });
   },[selfieImg,productImg,productKind]);
 
-  // Selfie yoksa ürün-only merkez konum
   useEffect(()=>{
     if(!productImg||selfieImg)return;
     const cv=cvRef.current;if(!cv)return;
     const W=cv.width||400,H=cv.height||480;
     const pw=Math.round(W*0.86),ph=Math.round(pw*(productImg.height/productImg.width));
-    const def={x:(W-pw)/2,y:(H-ph)/2,w:pw,h:ph,angle:0};
+    const def={x:(W-pw)/2,y:(H-ph)/2,w:pw,h:ph,angle:0,skewX:0};
     autoTransRef.current=def;setTransform(def);
   },[productImg,selfieImg]);
 
-  // Canvas çizimi
+  /* ─── Canvas çizimi ─────────────────────────────────────────────────── */
   useEffect(()=>{
     const cv=cvRef.current;if(!cv)return;
     if(!selfieImg&&!productImg)return;
@@ -135,9 +149,11 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
     ctx.clearRect(0,0,cv.width,cv.height);
     if(selfieImg)ctx.drawImage(selfieImg,0,0,cv.width,cv.height);
     else{ctx.fillStyle="#F5EFE9";ctx.fillRect(0,0,cv.width,cv.height);}
-    // Saç pikselleri için selfie verisini şimdi kaydet (ürün çizilmeden önce)
+
+    // Capture selfie pixels before product draw (for hair restoration + lighting)
     let selfiePixels=null;
     if(selfieImg&&hairMask)selfiePixels=ctx.getImageData(0,0,cv.width,cv.height).data.slice();
+
     if(!transform||!origPxRef.current)return;
     let px=origPxRef.current;
     if(selectedColor&&domHue!==null){
@@ -147,22 +163,52 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
     const{w:ow,h:oh}=origDimRef.current;
     const tmp=document.createElement("canvas");tmp.width=ow;tmp.height=oh;
     tmp.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(px),ow,oh),0,0);
-    const{x,y,w,h,angle}=transform;
-    ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(angle);
-    // Makyaj modunda yarı saydam blend
+
+    const{x,y,w,h,angle,skewX=0}=transform;
+    const cx=x+w/2, cy=y+h/2;
+
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(angle);
+    if(skewX!==0)ctx.transform(1,0,skewX,1,0,0);
     if(productKind==="makeup"){ctx.globalAlpha=0.72;ctx.globalCompositeOperation="multiply";}
     ctx.drawImage(tmp,-w/2,-h/2,w,h);
     ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+
+    // Directional lighting overlay for clothing (matches selfie light direction)
+    if(productKind==="clothing"&&selfiePixels){
+      const lBright=sampleBrightness(selfiePixels,cv.width,x,y,w/2,h);
+      const rBright=sampleBrightness(selfiePixels,cv.width,x+w/2,y,w/2,h);
+      const diff=(lBright-rBright)/255;
+      if(Math.abs(diff)>0.04){
+        const grad=ctx.createLinearGradient(-w/2,0,w/2,0);
+        const lo=Math.min(0.11,Math.abs(diff)*0.45);
+        if(diff>0){
+          grad.addColorStop(0,`rgba(255,255,255,${lo})`);
+          grad.addColorStop(1,`rgba(0,0,0,${lo*0.65})`);
+        }else{
+          grad.addColorStop(0,`rgba(0,0,0,${lo*0.65})`);
+          grad.addColorStop(1,`rgba(255,255,255,${lo})`);
+        }
+        ctx.globalCompositeOperation="soft-light";
+        ctx.globalAlpha=0.6;
+        ctx.fillStyle=grad;
+        ctx.fillRect(-w/2,-h/2,w,h);
+        ctx.globalAlpha=1;
+        ctx.globalCompositeOperation="source-over";
+      }
+    }
     ctx.restore();
-    // Saç piksellerini kıyafet kaplamasının üstüne getir
+
+    // Restore hair pixels over clothing overlay
     if(selfiePixels&&hairMask){
       const{mask,width:mw,height:mh}=hairMask;
       const imgData=ctx.getImageData(0,0,cv.width,cv.height);
-      for(let py=0;py<cv.height;py++){for(let px2=0;px2<cv.width;px2++){
-        const mx=Math.min(mw-1,Math.round(px2*(mw/cv.width)));
-        const my=Math.min(mh-1,Math.round(py*(mh/cv.height)));
+      for(let iy=0;iy<cv.height;iy++){for(let ix=0;ix<cv.width;ix++){
+        const mx=Math.min(mw-1,Math.round(ix*(mw/cv.width)));
+        const my=Math.min(mh-1,Math.round(iy*(mh/cv.height)));
         if(mask[my*mw+mx]!==1)continue;
-        const i=(py*cv.width+px2)*4;
+        const i=(iy*cv.width+ix)*4;
         imgData.data[i]=selfiePixels[i];imgData.data[i+1]=selfiePixels[i+1];imgData.data[i+2]=selfiePixels[i+2];imgData.data[i+3]=selfiePixels[i+3];
       }}
       ctx.putImageData(imgData,0,0);
@@ -172,16 +218,17 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
 
   function _drawHandles(ctx,t){
     if(!t)return;
-    const{x,y,w,h,angle}=t;const cx=x+w/2,cy=y+h/2;
+    const{x,y,w,h,angle,skewX=0}=t;const cx=x+w/2,cy=y+h/2;
     ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);
-    ctx.strokeStyle="rgba(201,64,95,0.65)";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+    if(skewX!==0)ctx.transform(1,0,skewX,1,0,0);
+    ctx.strokeStyle="rgba(185,60,80,0.6)";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
     ctx.strokeRect(-w/2,-h/2,w,h);ctx.setLineDash([]);
     for(const[hx,hy]of[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]]){
       ctx.beginPath();ctx.arc(hx,hy,HANDLE_R,0,Math.PI*2);
-      ctx.fillStyle="white";ctx.fill();ctx.strokeStyle="#C9405F";ctx.lineWidth=1.5;ctx.stroke();
+      ctx.fillStyle="white";ctx.fill();ctx.strokeStyle="#b93c50";ctx.lineWidth=1.5;ctx.stroke();
     }
-    ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(0,-h/2-ROT_OFF);ctx.strokeStyle="rgba(201,64,95,0.65)";ctx.lineWidth=1.2;ctx.stroke();
-    ctx.beginPath();ctx.arc(0,-h/2-ROT_OFF,HANDLE_R,0,Math.PI*2);ctx.fillStyle="#C9405F";ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(0,-h/2-ROT_OFF);ctx.strokeStyle="rgba(185,60,80,0.6)";ctx.lineWidth=1.2;ctx.stroke();
+    ctx.beginPath();ctx.arc(0,-h/2-ROT_OFF,HANDLE_R,0,Math.PI*2);ctx.fillStyle="#b93c50";ctx.fill();
     ctx.restore();
   }
 
@@ -202,8 +249,8 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
     const cv=cvRef.current;if(!cv)return;
     e.preventDefault();
     const{x,y}=canvasPoint(e,cv);const hit=_hit(x,y,transform);if(!hit)return;
-    const{x:tx,y:ty,w:tw,h:th,angle:ta}=transform;
-    dragRef.current={hit,sx:x,sy:y,st:{x:tx,y:ty,w:tw,h:th,angle:ta},cx:tx+tw/2,cy:ty+th/2};
+    const{x:tx,y:ty,w:tw,h:th,angle:ta,skewX:sk=0}=transform;
+    dragRef.current={hit,sx:x,sy:y,st:{x:tx,y:ty,w:tw,h:th,angle:ta,skewX:sk},cx:tx+tw/2,cy:ty+th/2};
     cv.style.cursor=hit==="rotate"?"crosshair":hit==="move"?"grabbing":"nwse-resize";
     window.addEventListener("pointermove",onPM,{passive:false});
     window.addEventListener("pointerup",onPU);
@@ -232,7 +279,7 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   if(!productPng&&!selfieUrl)return null;
   return(
     <div className="mt-6 space-y-3 animate-fade-up">
-      <div className="relative overflow-hidden rounded-2xl ring-2 ring-blush-100 shadow-glow bg-slate-50">
+      <div className="relative overflow-hidden rounded-xl ring-1 ring-slate-200 bg-slate-50">
         <canvas ref={cvRef} className="w-full block touch-none select-none" style={{cursor:"default"}}
           onPointerDown={onPD} onTouchStart={onTS} onTouchMove={onTM} onTouchEnd={onTE}/>
         {!productPng&&(<div className="absolute inset-0 flex items-center justify-center"><p className="text-xs text-slate-400">Ürün yükleniyor…</p></div>)}
@@ -240,8 +287,8 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
       {transform&&productPng&&(
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs text-slate-400 mr-auto">Sürükle · köşelerden büyüt · döndür</span>
-          <button onClick={()=>autoTransRef.current&&setTransform({...autoTransRef.current})} className="rounded-xl border border-slate-200 bg-white/70 px-3 py-1.5 text-xs text-slate-600 transition hover:bg-slate-50">Sıfırla</button>
-          <button onClick={download} className="btn-shine rounded-xl px-4 py-1.5 text-xs font-semibold shadow-glow">İndir</button>
+          <button onClick={()=>autoTransRef.current&&setTransform({...autoTransRef.current})} className="btn-secondary text-xs px-3 py-1.5">Sıfırla</button>
+          <button onClick={download} className="btn-primary text-xs px-4 py-1.5">İndir</button>
         </div>
       )}
       {autoPositionFailed&&productPng&&selfieUrl&&(
@@ -259,17 +306,11 @@ function HairCanvas({selfieUrl,selectedColor,intensity,showOriginal}){
   const[segLoading,setSegLoading]=useState(false);
   const[segError,setSegError]=useState(null);
 
-  useEffect(()=>{
-    if(!selfieUrl){setSelfieImg(null);setHairMask(null);return;}
-    const img=new Image();img.onload=()=>setSelfieImg(img);img.src=selfieUrl;
-  },[selfieUrl]);
-
+  useEffect(()=>{if(!selfieUrl){setSelfieImg(null);setHairMask(null);return;}const img=new Image();img.onload=()=>setSelfieImg(img);img.src=selfieUrl;},[selfieUrl]);
   useEffect(()=>{
     if(!selfieImg)return;
     setSegLoading(true);setSegError(null);
-    segmentHair(selfieImg).then(result=>{
-      setHairMask(result);setSegLoading(false);
-    }).catch(()=>{setSegError("Saç algılanamadı — fotoğrafta saç net görünmüyor olabilir");setSegLoading(false);});
+    segmentHair(selfieImg).then(result=>{setHairMask(result);setSegLoading(false);}).catch(()=>{setSegError("Saç algılanamadı — fotoğrafta saç net görünmüyor olabilir");setSegLoading(false);});
   },[selfieImg]);
 
   useEffect(()=>{
@@ -279,35 +320,31 @@ function HairCanvas({selfieUrl,selectedColor,intensity,showOriginal}){
     const ctx=cv.getContext("2d");
     ctx.drawImage(selfieImg,0,0,cv.width,cv.height);
     if(!selectedColor||showOriginal||!hairMask)return;
-
     const imgData=ctx.getImageData(0,0,cv.width,cv.height);
     const{mask,width:mw,height:mh}=hairMask;
     const[tr,tg,tb]=hexToRgb(selectedColor.hex);
     const{h:th,s:ts,l:tl}=rgbToHsl(tr,tg,tb);
     const alpha=intensity/100;
-
-    for(let py=0;py<cv.height;py++){
-      for(let px2=0;px2<cv.width;px2++){
-        const mx=Math.min(mw-1,Math.round(px2*(mw/cv.width)));
-        const my=Math.min(mh-1,Math.round(py*(mh/cv.height)));
-        if(mask[my*mw+mx]!==1)continue;
-        const i=(py*cv.width+px2)*4;
-        if(imgData.data[i+3]<30)continue;
-        const{h:oh,s:os,l:ol}=rgbToHsl(imgData.data[i],imgData.data[i+1],imgData.data[i+2]);
-        const newH=((oh+hueDiffSigned(oh,th)*alpha)%360+360)%360;
-        const newS=Math.min(1,Math.max(0,os+(ts*0.9-os)*alpha));
-        const newL=Math.min(1,Math.max(0,ol+(tl-ol)*alpha*0.55));
-        const[nr,ng,nb]=hslToRgb(newH,newS,newL);
-        imgData.data[i]=nr;imgData.data[i+1]=ng;imgData.data[i+2]=nb;
-      }
-    }
+    for(let py=0;py<cv.height;py++){for(let px2=0;px2<cv.width;px2++){
+      const mx=Math.min(mw-1,Math.round(px2*(mw/cv.width)));
+      const my=Math.min(mh-1,Math.round(py*(mh/cv.height)));
+      if(mask[my*mw+mx]!==1)continue;
+      const i=(py*cv.width+px2)*4;
+      if(imgData.data[i+3]<30)continue;
+      const{h:oh,s:os,l:ol}=rgbToHsl(imgData.data[i],imgData.data[i+1],imgData.data[i+2]);
+      const newH=((oh+hueDiffSigned(oh,th)*alpha)%360+360)%360;
+      const newS=Math.min(1,Math.max(0,os+(ts*0.9-os)*alpha));
+      const newL=Math.min(1,Math.max(0,ol+(tl-ol)*alpha*0.55));
+      const[nr,ng,nb]=hslToRgb(newH,newS,newL);
+      imgData.data[i]=nr;imgData.data[i+1]=ng;imgData.data[i+2]=nb;
+    }}
     ctx.putImageData(imgData,0,0);
   },[selfieImg,hairMask,selectedColor,intensity,showOriginal]);
 
   if(!selfieUrl)return null;
   return(
     <div className="mt-6 space-y-3 animate-fade-up">
-      <div className="relative overflow-hidden rounded-2xl ring-2 ring-blush-100 shadow-glow bg-slate-50">
+      <div className="relative overflow-hidden rounded-xl ring-1 ring-slate-200 bg-slate-50">
         <canvas ref={cvRef} className="w-full block"/>
         {segLoading&&(
           <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-sm">
@@ -327,14 +364,14 @@ function HairCanvas({selfieUrl,selectedColor,intensity,showOriginal}){
 function BgProgress({status,pct}){
   if(status==="idle"||status==="done")return null;
   return(
-    <div className="mt-4 rounded-xl bg-blush-50/80 px-4 py-2.5 text-xs ring-1 ring-blush-100 animate-fade-up">
+    <div className="mt-4 rounded-xl bg-slate-50 px-4 py-2.5 text-xs ring-1 ring-slate-100 animate-fade-up">
       {status==="downloading"?(
         <>
-          <div className="flex justify-between mb-1"><span className="text-blush-700">Model indiriliyor (ilk açılış, önbelleğe alınacak)…</span><span className="text-blush-500 font-semibold">{pct}%</span></div>
-          <div className="h-1.5 w-full rounded-full bg-blush-100"><div className="h-full rounded-full bg-blush-400 transition-all duration-500" style={{width:`${pct}%`}}/></div>
+          <div className="flex justify-between mb-1"><span className="text-slate-600">Model indiriliyor (ilk açılış, önbelleğe alınacak)…</span><span className="text-blush-600 font-semibold">{pct}%</span></div>
+          <div className="h-1.5 w-full rounded-full bg-slate-100"><div className="h-full rounded-full bg-blush-400 transition-all duration-500" style={{width:`${pct}%`}}/></div>
         </>
       ):(
-        <div className="flex items-center gap-2"><span className="text-blush-700">{status==="loading"?"Model hazırlanıyor…":"Arka plan siliniyor…"}</span>
+        <div className="flex items-center gap-2"><span className="text-slate-600">{status==="loading"?"Model hazırlanıyor…":"Arka plan siliniyor…"}</span>
           <div className="ml-auto flex gap-1">{[0,120,240].map(d=><span key={d} className="h-2 w-2 rounded-full bg-blush-400 animate-bounce" style={{animationDelay:`${d}ms`}}/>)}</div>
         </div>
       )}
@@ -343,32 +380,41 @@ function BgProgress({status,pct}){
 }
 
 /* ─── Skor + ResultCard ─────────────────────────────────────────────────── */
-function ScoreBar({score}){const pct=(score/10)*100;const color=score>=8?"#10b981":score>=6?"#f59e0b":"#ef4444";return(<div className="mt-3"><div className="mb-1 flex items-center justify-between"><span className="text-xs text-slate-500">Uyum Skoru</span><span className="font-display text-2xl font-semibold" style={{color}}>{score}/10</span></div><div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full transition-all duration-700" style={{width:`${pct}%`,backgroundColor:color}}/></div></div>);}
+function ScoreBar({score}){const pct=(score/10)*100;const color=score>=8?"#10b981":score>=6?"#f59e0b":"#ef4444";return(<div className="mt-3"><div className="mb-1 flex items-center justify-between"><span className="text-xs text-slate-500">Uyum Skoru</span><span className="font-display text-2xl font-semibold" style={{color}}>{score}/10</span></div><div className="h-2 w-full overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full transition-all duration-700" style={{width:`${pct}%`,backgroundColor:color}}/></div></div>);}
 
 function ResultCard({result}){
   if(!result)return null;
   const{uyum_skoru,genel_yorum,nasil_durur,renk_uyumu,stil_ipuclari,benzer_oneriler,samimi_yorum}=result;
   return(
-    <div className="mt-4 space-y-4 animate-fade-in">
-      <div className="rounded-2xl glass p-5 shadow-glow animate-scale-in"><ScoreBar score={uyum_skoru??0}/>{genel_yorum&&<p className="mt-3 text-sm text-slate-700 leading-relaxed">{genel_yorum}</p>}</div>
-      {nasil_durur&&(<div className="rounded-2xl bg-white/70 p-5 ring-1 ring-slate-100"><p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-blush-500">Nasıl Durur?</p><p className="text-sm text-slate-700 leading-relaxed">{nasil_durur}</p></div>)}
-      {renk_uyumu&&(<div className="rounded-2xl bg-white/70 p-5 ring-1 ring-slate-100"><p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-blush-500">Renk Uyumu</p><p className="text-sm text-slate-700 leading-relaxed">{renk_uyumu}</p></div>)}
-      {stil_ipuclari?.length>0&&(<div className="rounded-2xl bg-white/70 p-5 ring-1 ring-slate-100"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-blush-500">Stil İpuçları</p><ul className="space-y-1.5">{stil_ipuclari.map((tip,i)=>(<li key={i} className="flex gap-2 text-sm text-slate-700"><span className="mt-0.5 flex-shrink-0 text-blush-400">✦</span>{tip}</li>))}</ul></div>)}
-      {benzer_oneriler?.length>0&&(<div className="rounded-2xl bg-white/70 p-5 ring-1 ring-slate-100"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-blush-500">Benzer Öneriler</p><div className="flex flex-wrap gap-2">{benzer_oneriler.map((o,i)=>(<span key={i} className="rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-blush-700 ring-1 ring-blush-100">{o}</span>))}</div></div>)}
-      {samimi_yorum&&(<div className="relative overflow-hidden rounded-2xl border border-blush-200 bg-gradient-to-br from-blush-50 to-purple-50 p-5 shadow-glow"><span className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-gradient-brand opacity-10 blur-2xl"/><p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-blush-500">✦ TenLab Diyor ki…</p><p className="text-sm font-medium leading-relaxed text-slate-700 italic">"{samimi_yorum}"</p></div>)}
+    <div className="mt-4 space-y-3 animate-fade-in">
+      <div className="card p-5 shadow-sm animate-scale-in"><ScoreBar score={uyum_skoru??0}/>{genel_yorum&&<p className="mt-3 text-sm text-slate-700 leading-relaxed">{genel_yorum}</p>}</div>
+      {nasil_durur&&(<div className="card p-5"><p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-blush-500">Nasıl Durur?</p><p className="text-sm text-slate-700 leading-relaxed">{nasil_durur}</p></div>)}
+      {renk_uyumu&&(<div className="card p-5"><p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-blush-500">Renk Uyumu</p><p className="text-sm text-slate-700 leading-relaxed">{renk_uyumu}</p></div>)}
+      {stil_ipuclari?.length>0&&(<div className="card p-5"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-blush-500">Stil İpuçları</p><ul className="space-y-1.5">{stil_ipuclari.map((tip,i)=>(<li key={i} className="flex gap-2 text-sm text-slate-700"><span className="mt-0.5 flex-shrink-0 h-1.5 w-1.5 rounded-full bg-blush-400 mt-2"/>{tip}</li>))}</ul></div>)}
+      {benzer_oneriler?.length>0&&(<div className="card p-5"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-blush-500">Benzer Öneriler</p><div className="flex flex-wrap gap-2">{benzer_oneriler.map((o,i)=>(<span key={i} className="rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-blush-700 ring-1 ring-blush-100">{o}</span>))}</div></div>)}
+      {samimi_yorum&&(<div className="card border-blush-200 p-5"><p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-blush-500">TenLab Diyor ki…</p><p className="text-sm font-medium leading-relaxed text-slate-700 italic">"{samimi_yorum}"</p></div>)}
     </div>
   );
 }
 
 function ColorYorumCard({yorum,colorName,loading,error}){
+  const[slowLoad,setSlowLoad]=useState(false);
+  useEffect(()=>{
+    if(!loading){setSlowLoad(false);return;}
+    const t=setTimeout(()=>setSlowLoad(true),3500);
+    return()=>clearTimeout(t);
+  },[loading]);
+
   if(!loading&&!yorum&&!error)return null;
+  const isQueue=error?.toLowerCase().includes("sıradasın");
   return(
-    <div className="mt-3 rounded-2xl bg-white/70 p-4 ring-1 ring-blush-100 animate-fade-up">
+    <div className="mt-3 card p-4 animate-fade-up">
       <div className="flex items-center gap-2 mb-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-blush-500">✦ Renk Yorumu{colorName?` · ${colorName}`:""}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-blush-500">Renk Yorumu{colorName?` · ${colorName}`:""}</p>
         {loading&&<div className="ml-auto flex gap-1">{[0,120,240].map(d=><span key={d} className="h-2 w-2 rounded-full bg-blush-400 animate-bounce" style={{animationDelay:`${d}ms`}}/>)}</div>}
       </div>
-      {error&&<p className="text-xs text-red-500">{error}</p>}
+      {loading&&slowLoad&&<p className="text-xs text-amber-600 mb-1">Sıradasın, birkaç saniye…</p>}
+      {error&&<p className={`text-xs ${isQueue?"text-amber-600":"text-red-500"}`}>{error}</p>}
       {yorum&&<p className="text-sm text-slate-700 leading-relaxed">{yorum}</p>}
     </div>
   );
@@ -379,24 +425,26 @@ function CameraCapture({onCapture,onCancel}){
   const videoRef=useRef(null);const streamRef=useRef(null);const[ready,setReady]=useState(false);
   useEffect(()=>{navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(stream=>{streamRef.current=stream;if(videoRef.current)videoRef.current.srcObject=stream;setReady(true);}).catch(err=>{onCancel?.();alert("Kamera açılamadı: "+err.message);});return()=>streamRef.current?.getTracks().forEach(t=>t.stop());},[]);
   function capture(){const v=videoRef.current;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);streamRef.current?.getTracks().forEach(t=>t.stop());onCapture(c.toDataURL("image/jpeg",0.9),"image/jpeg");}
-  return(<div className="flex flex-col items-center gap-3 p-3"><div className="relative w-full overflow-hidden rounded-2xl bg-black" style={{aspectRatio:"4/3"}}><video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover"/>{!ready&&<div className="absolute inset-0 flex items-center justify-center text-xs text-white/70">Kamera açılıyor…</div>}</div><div className="flex gap-2"><button onClick={capture} disabled={!ready} className="btn-shine rounded-xl px-5 py-2 text-sm font-semibold shadow-glow disabled:opacity-50">Çek</button><button onClick={onCancel} className="rounded-xl border border-slate-200 bg-white/70 px-4 py-2 text-sm text-slate-600 transition hover:bg-slate-50">İptal</button></div></div>);
+  return(<div className="flex flex-col items-center gap-3 p-3"><div className="relative w-full overflow-hidden rounded-xl bg-black" style={{aspectRatio:"4/3"}}><video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover"/>{!ready&&<div className="absolute inset-0 flex items-center justify-center text-xs text-white/70">Kamera açılıyor…</div>}</div><div className="flex gap-2"><button onClick={capture} disabled={!ready} className="btn-primary disabled:opacity-50">Çek</button><button onClick={onCancel} className="btn-secondary">İptal</button></div></div>);
 }
 
 /* ─── Selfie upload ──────────────────────────────────────────────────────── */
 function UploadZone({label,hint,onFile,preview}){
   const inputRef=useRef();const[dragging,setDragging]=useState(false);const[camOpen,setCamOpen]=useState(false);
   function handleFile(file){if(!file)return;const r=new FileReader();r.onload=e=>onFile(e.target.result,file.type);r.readAsDataURL(file);}
-  if(camOpen)return(<div className="flex flex-col gap-2"><label className="text-sm font-semibold text-slate-700">{label}</label><div className="rounded-2xl border-2 border-blush-200 bg-blush-50/40"><CameraCapture onCapture={(url,type)=>{onFile(url,type);setCamOpen(false);}} onCancel={()=>setCamOpen(false)}/></div></div>);
+  if(camOpen)return(<div className="flex flex-col gap-2"><label className="text-sm font-semibold text-slate-700">{label}</label><div className="rounded-xl border-2 border-blush-200 bg-slate-50"><CameraCapture onCapture={(url,type)=>{onFile(url,type);setCamOpen(false);}} onCancel={()=>setCamOpen(false)}/></div></div>);
   return(
     <div className="flex flex-col gap-2">
       <label className="text-sm font-semibold text-slate-700">{label}</label>
       <div onClick={()=>inputRef.current?.click()} onDragOver={e=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);handleFile(e.dataTransfer.files[0]);}}
-        className={`relative flex min-h-[140px] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed transition-all duration-300 ${dragging?"border-blush-400 bg-blush-50/60 scale-[1.01]":preview?"border-blush-300 bg-white/60":"border-slate-200 bg-white/40 hover:border-blush-300 hover:bg-blush-50/30"}`}>
-        {preview?(<img src={preview} alt={label} className="max-h-32 max-w-full rounded-xl object-contain"/>):(<><div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blush-50 text-xl">🤳</div><div className="text-center"><p className="text-sm font-medium text-slate-600">Tıkla veya sürükle</p><p className="mt-0.5 text-xs text-slate-400">{hint}</p></div></>)}
+        className={`relative flex min-h-[140px] cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed transition-all duration-200 ${dragging?"border-blush-400 bg-blush-50/60":preview?"border-blush-200 bg-white":"border-slate-200 bg-slate-50 hover:border-blush-300 hover:bg-blush-50/30"}`}>
+        {preview?(<img src={preview} alt={label} className="max-h-32 max-w-full rounded-lg object-contain"/>):(<><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-slate-100"><Camera className="h-5 w-5 text-slate-400" strokeWidth={1.5}/></div><div className="text-center"><p className="text-sm font-medium text-slate-600">Tıkla veya sürükle</p><p className="mt-0.5 text-xs text-slate-400">{hint}</p></div></>)}
       </div>
       <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e=>handleFile(e.target.files[0])}/>
       <div className="flex items-center justify-between">
-        <button type="button" onClick={e=>{e.stopPropagation();setCamOpen(true);}} className="text-xs font-semibold text-blush-600 hover:text-blush-700 transition">📷 Selfie Çek</button>
+        <button type="button" onClick={e=>{e.stopPropagation();setCamOpen(true);}} className="flex items-center gap-1 text-xs font-semibold text-blush-600 hover:text-blush-700 transition">
+          <Camera className="h-3.5 w-3.5" strokeWidth={1.5}/>Selfie Çek
+        </button>
         {preview&&<button onClick={()=>onFile(null,null)} className="text-xs text-slate-400 hover:text-blush-500 transition">Kaldır</button>}
       </div>
     </div>
@@ -441,15 +489,11 @@ function ProductInputZone({onLoad,preview}){
     async function onPaste(e){
       const items=Array.from(e.clipboardData?.items||[]);
       for(const item of items){
-        if(item.kind==="file"&&item.type.startsWith("image/")){
-          const f=item.getAsFile();if(f)handleFile(f);return;
-        }
+        if(item.kind==="file"&&item.type.startsWith("image/")){const f=item.getAsFile();if(f)handleFile(f);return;}
       }
       for(const item of items){
         if(item.kind==="string"&&item.type==="text/plain"){
-          item.getAsString(async text=>{
-            if(isImageUrl(text.trim()))await loadFromUrl(text.trim());
-          });
+          item.getAsString(async text=>{if(isImageUrl(text.trim()))await loadFromUrl(text.trim());});
           return;
         }
       }
@@ -470,17 +514,17 @@ function ProductInputZone({onLoad,preview}){
       {mode==="url"?(
         <div className="flex flex-col gap-2">
           <div className="flex gap-2">
-            <input type="url" value={urlVal} onChange={e=>setUrlVal(e.target.value)} onKeyDown={e=>e.key==="Enter"&&loadUrl()} placeholder="ty.gl/... veya cdn.dsmcdn.com/..." className="flex-1 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 text-sm text-slate-700 placeholder-slate-400 focus:border-blush-400 focus:outline-none focus:ring-2 focus:ring-blush-100"/>
-            <button onClick={loadUrl} disabled={urlLoading||!urlVal.trim()} className="rounded-xl bg-gradient-to-r from-blush-500 to-plum-500 px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:shadow-glow-lg disabled:opacity-50">{urlLoading?"…":"Yükle"}</button>
+            <input type="url" value={urlVal} onChange={e=>setUrlVal(e.target.value)} onKeyDown={e=>e.key==="Enter"&&loadUrl()} placeholder="ty.gl/... veya cdn.dsmcdn.com/..." className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 placeholder-slate-400 focus:border-blush-400 focus:outline-none focus:ring-2 focus:ring-blush-100"/>
+            <button onClick={loadUrl} disabled={urlLoading||!urlVal.trim()} className="btn-primary px-4 py-2 text-sm disabled:opacity-50">{urlLoading?"…":"Yükle"}</button>
           </div>
           {urlErr&&<p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg">{urlErr}</p>}
-          {preview&&(<div className="relative overflow-hidden rounded-xl"><img src={preview} alt="Ürün önizleme" className="max-h-36 w-full object-contain rounded-xl bg-slate-50"/><button onClick={()=>{onLoad(null,null);setUrlVal("");}} className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs text-slate-500 shadow hover:text-blush-500">✕</button></div>)}
+          {preview&&(<div className="relative overflow-hidden rounded-xl"><img src={preview} alt="Ürün önizleme" className="max-h-36 w-full object-contain rounded-xl bg-slate-50"/><button onClick={()=>{onLoad(null,null);setUrlVal("");}} className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs text-slate-500 shadow hover:text-blush-500">x</button></div>)}
         </div>
       ):(
         <>
           <div onClick={()=>inputRef.current?.click()} onDragOver={e=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={handleDrop}
-            className={`relative flex min-h-[160px] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed transition-all duration-300 ${dragging?"border-blush-400 bg-blush-50/60 scale-[1.01]":preview?"border-blush-300 bg-white/60":"border-slate-200 bg-white/40 hover:border-blush-300 hover:bg-blush-50/30"}`}>
-            {preview?(<img src={preview} alt="Ürün" className="max-h-36 max-w-full rounded-xl object-contain"/>):(<><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blush-50 text-2xl">📸</div><div className="text-center"><p className="text-sm font-medium text-slate-600">Tıkla, sürükle veya yapıştır</p><p className="mt-0.5 text-xs text-slate-400">Kıyafet, ruj, göz farı, aksesuar…</p></div></>)}
+            className={`relative flex min-h-[160px] cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed transition-all duration-200 ${dragging?"border-blush-400 bg-blush-50/60":preview?"border-blush-200 bg-white":"border-slate-200 bg-slate-50 hover:border-blush-300 hover:bg-blush-50/30"}`}>
+            {preview?(<img src={preview} alt="Ürün" className="max-h-36 max-w-full rounded-lg object-contain"/>):(<><div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white ring-1 ring-slate-100"><Camera className="h-6 w-6 text-slate-400" strokeWidth={1.5}/></div><div className="text-center"><p className="text-sm font-medium text-slate-600">Tıkla, sürükle veya yapıştır</p><p className="mt-0.5 text-xs text-slate-400">Kıyafet, ruj, göz farı, aksesuar…</p></div></>)}
           </div>
           {urlLoading&&<p className="text-xs text-blush-500 animate-pulse">Görsel indiriliyor…</p>}
           {urlErr&&<p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg">{urlErr}</p>}
@@ -509,7 +553,6 @@ export default function TryOnPage(){
   const[skinAnalysis,setSkinAnalysis]=useState(null);
   const[bgStatus,setBgStatus]=useState("idle");
   const[bgPct,setBgPct]=useState(0);
-  // Saç rengi modu
   const[hairColor,setHairColor]=useState(null);
   const[hairIntensity,setHairIntensity]=useState(70);
   const[hairShowOriginal,setHairShowOriginal]=useState(false);
@@ -531,10 +574,8 @@ export default function TryOnPage(){
     }catch(_){}
   },[]);
 
-  // Ürün veya selfie değişince auto-trigger sıfırla
   useEffect(()=>{autoTriggeredRef.current=false;},[productDataUrl,selfieUrl]);
 
-  // Ürün yüklenince AI arka plan silme
   useEffect(()=>{
     if(!productDataUrl){setProductPng(null);setBgStatus("idle");return;}
     setBgStatus("loading");setProductPng(null);setSelectedColor(null);setColorYorum(null);setFullAnalysis(null);colorCacheRef.current={};
@@ -544,7 +585,6 @@ export default function TryOnPage(){
     }).then(png=>{setProductPng(png);setBgStatus("done");}).catch(err=>{console.error("BG removal:",err);setProductPng(productDataUrl);setBgStatus("done");});
   },[productDataUrl]);
 
-  // Ürün + selfie hazır olunca otomatik analiz
   useEffect(()=>{
     if(!productPng||!selfieUrl||productKind==="hair")return;
     if(autoTriggeredRef.current||fullAnalysis||fullAnalysisLoading)return;
@@ -629,21 +669,26 @@ export default function TryOnPage(){
   return(
     <div className="mx-auto max-w-2xl px-1 py-2">
       <div className="mb-8 animate-fade-up">
-        <h1 className="font-display text-4xl font-semibold text-slate-800">Ürün <span className="text-gradient">Prova</span></h1>
+        <h1 className="font-display text-4xl font-semibold text-slate-800">Ürün <span className="text-blush-600">Prova</span></h1>
         <p className="mt-2 text-slate-500 leading-relaxed">Ürün yükle, selfie ekle — farklı renkleri üzerine giydirerek gör, her renk için otomatik stil yorumu al.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {skinAnalysis?(<span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-600 ring-1 ring-emerald-100">✓ Cilt analizin bağlı</span>):(<span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-600 ring-1 ring-amber-100">⚠ Cilt analizi yok — Analiz sayfasından önce analiz yaptır</span>)}
+          {skinAnalysis?(
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-600 ring-1 ring-emerald-100">Cilt analizin bağlı</span>
+          ):(
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-600 ring-1 ring-amber-100">Cilt analizi yok — Analiz sayfasından önce analiz yaptır</span>
+          )}
         </div>
       </div>
 
       {/* Mod seçici */}
       <div className="mb-5 flex gap-2 flex-wrap animate-fade-up">
         {[{k:"clothing",label:"Kıyafet / Aksesuar"},{k:"makeup",label:"Ruj / Makyaj"},{k:"hair",label:"Saç Rengi"}].map(({k,label})=>(
-          <button key={k} onClick={()=>{setProductKind(k);setSelectedColor(null);setColorYorum(null);setFullAnalysis(null);}} className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${productKind===k?"bg-blush-500 text-white shadow-glow":"bg-white/70 text-slate-600 ring-1 ring-slate-200 hover:bg-blush-50"}`}>{label}</button>
+          <button key={k} onClick={()=>{setProductKind(k);setSelectedColor(null);setColorYorum(null);setFullAnalysis(null);}}
+            className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${productKind===k?"bg-blush-600 text-white":"bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-blush-50"}`}>{label}</button>
         ))}
       </div>
 
-      {/* Upload alanı — saç modunda ürün yüklemek gerekmez */}
+      {/* Upload alanı */}
       {!isHairMode?(
         <div className="grid gap-5 sm:grid-cols-2 animate-fade-up delay-75">
           <ProductInputZone preview={productDataUrl} onLoad={(url,type)=>{setProductDataUrl(url);setProductType(type);}}/>
@@ -655,10 +700,8 @@ export default function TryOnPage(){
         </div>
       )}
 
-      {/* BG progress (kıyafet/makyaj modunda) */}
       {!isHairMode&&<BgProgress status={bgStatus} pct={bgPct}/>}
 
-      {/* Canvas — saç modunda HairCanvas, diğerlerinde TryOnCanvas */}
       {isHairMode?(
         <HairCanvas selfieUrl={selfieUrl} selectedColor={hairColor} intensity={hairIntensity} showOriginal={hairShowOriginal}/>
       ):(
@@ -667,12 +710,11 @@ export default function TryOnPage(){
         )
       )}
 
-      {/* Saç rengi paleti + kontroller */}
+      {/* Saç rengi paleti */}
       {isHairMode&&selfieUrl&&(
         <div className="mt-8 animate-fade-up">
-          {/* Önerilen renkler (cilt analizinden) */}
           {skinAnalysis?.mevsimsel_renk_analizi?.uyumlu_renkler?.length>0&&(
-            <div className="mb-4 rounded-2xl bg-blush-50/60 p-4 ring-1 ring-blush-100">
+            <div className="mb-4 card p-4">
               <p className="text-xs font-semibold text-blush-600 mb-2">Sana önerilen renkler</p>
               <p className="text-xs text-slate-500">{skinAnalysis.mevsimsel_renk_analizi.uyumlu_renkler.slice(0,6).map(r=>r.isim).join(", ")}</p>
             </div>
@@ -688,9 +730,9 @@ export default function TryOnPage(){
               <div className="inline-flex items-center gap-2 rounded-full bg-blush-50 px-3 py-1.5 text-xs font-semibold text-blush-700 ring-1 ring-blush-200">
                 <span className="h-4 w-4 rounded-full ring-1 ring-white/80" style={{backgroundColor:hairColor.hex}}/>
                 {hairColor.isim}
-                <button onClick={()=>{setHairColor(null);setHairYorum(null);}} className="ml-1 text-blush-400 hover:text-blush-600 transition">✕</button>
+                <button onClick={()=>{setHairColor(null);setHairYorum(null);}} className="ml-1 text-blush-400 hover:text-blush-600 transition">x</button>
               </div>
-              <button onClick={()=>setHairShowOriginal(v=>!v)} className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${hairShowOriginal?"bg-slate-700 text-white":"bg-white/70 text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}>
+              <button onClick={()=>setHairShowOriginal(v=>!v)} className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${hairShowOriginal?"bg-slate-700 text-white":"bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}>
                 {hairShowOriginal?"Önceki":"Sonrası"}
               </button>
             </div>
@@ -702,8 +744,7 @@ export default function TryOnPage(){
                 <label className="text-xs text-slate-500">Yoğunluk</label>
                 <span className="text-xs font-semibold text-blush-600">%{hairIntensity}</span>
               </div>
-              <input type="range" min={10} max={100} step={5} value={hairIntensity} onChange={e=>setHairIntensity(Number(e.target.value))}
-                className="w-full accent-blush-500"/>
+              <input type="range" min={10} max={100} step={5} value={hairIntensity} onChange={e=>setHairIntensity(Number(e.target.value))} className="w-full accent-blush-500"/>
             </div>
           )}
 
@@ -714,7 +755,7 @@ export default function TryOnPage(){
                 <div className="flex flex-wrap gap-2">
                   {grup.renkler.map(r=>(
                     <button key={r.hex} title={r.isim} onClick={()=>handleHairColorSelect(r)}
-                      className={`h-9 w-9 rounded-full ring-2 transition-all duration-200 hover:scale-110 ${hairColor?.hex===r.hex?"ring-blush-500 scale-110 shadow-glow":"ring-white/80 shadow-sm"}`}
+                      className={`h-9 w-9 rounded-full ring-2 transition-all duration-200 hover:scale-110 ${hairColor?.hex===r.hex?"ring-blush-500 scale-110":"ring-white/80 shadow-sm"}`}
                       style={{backgroundColor:r.hex}}/>
                   ))}
                 </div>
@@ -738,7 +779,7 @@ export default function TryOnPage(){
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-blush-50 px-3 py-1.5 text-xs font-semibold text-blush-700 ring-1 ring-blush-200">
               <span className="h-4 w-4 rounded-full ring-1 ring-white/80" style={{backgroundColor:selectedColor.hex}}/>
               {selectedColor.isim}
-              <button onClick={()=>{setSelectedColor(null);setColorYorum(null);setColorYorumError(null);clearTimeout(colorDebRef.current);}} className="ml-1 text-blush-400 hover:text-blush-600 transition">✕</button>
+              <button onClick={()=>{setSelectedColor(null);setColorYorum(null);setColorYorumError(null);clearTimeout(colorDebRef.current);}} className="ml-1 text-blush-400 hover:text-blush-600 transition">x</button>
             </div>
           )}
 
@@ -749,7 +790,7 @@ export default function TryOnPage(){
                 <div className="flex flex-wrap gap-2">
                   {grup.renkler.map(r=>(
                     <button key={r.hex} title={r.isim} onClick={()=>handleColorSelect(r)}
-                      className={`h-9 w-9 rounded-full ring-2 transition-all duration-200 hover:scale-110 ${selectedColor?.hex===r.hex?"ring-blush-500 scale-110 shadow-glow":"ring-white/80 shadow-sm"}`}
+                      className={`h-9 w-9 rounded-full ring-2 transition-all duration-200 hover:scale-110 ${selectedColor?.hex===r.hex?"ring-blush-500 scale-110":"ring-white/80 shadow-sm"}`}
                       style={{backgroundColor:r.hex}}/>
                   ))}
                 </div>
@@ -759,10 +800,8 @@ export default function TryOnPage(){
 
           <ColorYorumCard yorum={colorYorum} colorName={selectedColor?.isim} loading={colorYorumLoading} error={colorYorumError}/>
 
-          {/* Derin analiz */}
           <div className="mt-6">
-            <button onClick={runFullAnalysis} disabled={fullAnalysisLoading}
-              className="btn-shine rounded-xl px-5 py-2.5 text-sm font-semibold shadow-glow disabled:opacity-60">
+            <button onClick={runFullAnalysis} disabled={fullAnalysisLoading} className="btn-primary disabled:opacity-60">
               {fullAnalysisLoading?"Analiz yapılıyor…":"Görsel Stil Analizi Yap"}
             </button>
             <p className="mt-1.5 text-xs text-slate-400">
@@ -776,10 +815,10 @@ export default function TryOnPage(){
       {!isHairMode&&(fullAnalysisLoading||fullAnalysis||fullAnalysisError)&&(
         <div ref={analysisRef} className="mt-8 scroll-mt-6">
           <div className="mb-2 flex items-center gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-blush-500">✦ Stil Analizi{selectedColor?` · ${selectedColor.isim}`:""}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-blush-500">Stil Analizi{selectedColor?` · ${selectedColor.isim}`:""}</p>
             {fullAnalysisLoading&&<div className="ml-auto flex gap-1">{[0,120,240].map(d=><span key={d} className="h-2 w-2 rounded-full bg-blush-400 animate-bounce" style={{animationDelay:`${d}ms`}}/>)}</div>}
           </div>
-          {fullAnalysisError&&<div className="rounded-2xl bg-red-50 p-4 text-sm text-red-700 ring-1 ring-red-100 animate-fade-up">{fullAnalysisError}</div>}
+          {fullAnalysisError&&<div className="card bg-red-50 border-red-100 p-4 text-sm text-red-700 animate-fade-up">{fullAnalysisError}</div>}
           <ResultCard result={fullAnalysis}/>
         </div>
       )}

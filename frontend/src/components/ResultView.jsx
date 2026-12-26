@@ -36,7 +36,7 @@ function Info({ label, value }) {
 function SectionTitle({ children, badge }) {
   return (
     <h3 className="mb-4 flex items-center font-display text-lg font-semibold text-slate-800">
-      <span className="mr-2.5 h-5 w-1 rounded-full bg-gradient-brand" />
+      <span className="mr-2.5 h-5 w-1 rounded-full bg-blush-600" />
       {children}
       {badge}
     </h3>
@@ -101,26 +101,25 @@ export default function ResultView({ result, previewUrl, onReset }) {
       {/* Başlık */}
       <div className="flex items-center justify-between animate-fade-up">
         <h2 className="font-display text-3xl font-semibold text-slate-800">
-          İşte <span className="text-gradient">Cildin</span>
+          İşte <span className="text-blush-600">Cildin</span>
         </h2>
         <button
           onClick={onReset}
-          className="rounded-full glass px-4 py-2 text-sm font-semibold text-blush-700 shadow-soft transition hover:-translate-y-0.5 hover:shadow-glow"
+          className="btn-secondary text-sm"
         >
-          ↻ Yeni Analiz
+          Yeni Analiz
         </button>
       </div>
 
       {/* Cilt Analizi */}
-      <div className="rounded-3xl glass p-6 shadow-glow animate-fade-up delay-75 lift">
+      <div className="card p-6 shadow-sm animate-fade-up delay-75">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
           {previewUrl && (
             <div className="relative flex-shrink-0">
-              <div className="absolute -inset-1 rounded-2xl bg-gradient-brand opacity-60 blur" />
               <img
                 src={previewUrl}
                 alt="Yüklenen fotoğraf"
-                className="relative h-28 w-28 rounded-2xl object-cover ring-2 ring-white"
+                className="h-28 w-28 rounded-xl object-cover ring-1 ring-slate-200"
               />
             </div>
           )}
@@ -154,10 +153,10 @@ export default function ResultView({ result, previewUrl, onReset }) {
 
       {/* Mevsimsel Renk Analizi */}
       {mevsim.mevsim && (
-        <div className="rounded-3xl glass p-6 shadow-glow animate-fade-up delay-150 lift">
+        <div className="card p-6 shadow-sm animate-fade-up delay-150">
           <SectionTitle>Mevsimsel Renk Analizi</SectionTitle>
           <div className="mb-4">
-            <p className="font-display text-3xl font-semibold text-gradient">{mevsim.mevsim}</p>
+            <p className="font-display text-3xl font-semibold text-blush-600">{mevsim.mevsim}</p>
             {mevsim.alt_tip && (
               <p className="text-sm font-medium text-slate-600 mt-0.5">{mevsim.alt_tip}</p>
             )}
@@ -230,7 +229,7 @@ export default function ResultView({ result, previewUrl, onReset }) {
 
       {/* Saç Rengi Önerisi */}
       {(sac.onerilen_tonlar?.length > 0 || sac.aciklama) && (
-        <div className="rounded-3xl glass p-6 shadow-glow animate-fade-up delay-200 lift">
+        <div className="card p-6 shadow-sm animate-fade-up delay-200">
           <SectionTitle>Saç Rengi Önerisi</SectionTitle>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {sac.onerilen_tonlar?.length > 0 && (
@@ -269,7 +268,7 @@ export default function ResultView({ result, previewUrl, onReset }) {
           {makyaj.map((item, i) => (
             <div
               key={i}
-              className="rounded-2xl glass p-5 shadow-soft lift animate-fade-up"
+              className="card p-5 shadow-sm animate-fade-up"
               style={{ animationDelay: `${300 + i * 60}ms` }}
             >
               <div className="mb-2 flex items-center justify-between">
@@ -291,14 +290,14 @@ export default function ResultView({ result, previewUrl, onReset }) {
 
       {/* Dermatoloji Raporu */}
       {dermo.genel_deger && (
-        <div className="rounded-3xl glass p-6 shadow-glow animate-fade-up delay-400 lift">
+        <div className="card p-6 shadow-sm animate-fade-up delay-400">
           <SectionTitle>Dermatoloji Raporu</SectionTitle>
           <div className="mb-4 flex items-center gap-3">
             <span className={`rounded-full px-3 py-1 text-sm font-semibold ${dermoRenkClass}`}>
               {dermo.genel_deger}
             </span>
             {dermo.dermatologa_git && (
-              <span className="rounded-full bg-red-100 px-3 py-1 text-sm font-semibold text-red-700 animate-glow-pulse">
+              <span className="rounded-full bg-red-100 px-3 py-1 text-sm font-semibold text-red-700">
                 Dermatologa Gidilmesi Öneriliyor
               </span>
             )}
@@ -335,7 +334,7 @@ export default function ResultView({ result, previewUrl, onReset }) {
           <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {bakim.sabah_rutini?.length > 0 && (
               <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
-                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700">☀ Sabah Rutini</h4>
+                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700">Sabah Rutini</h4>
                 <ol className="space-y-1">
                   {bakim.sabah_rutini.map((s, i) => (
                     <li key={i} className="flex gap-2 text-sm text-slate-600">
@@ -348,7 +347,7 @@ export default function ResultView({ result, previewUrl, onReset }) {
             )}
             {bakim.aksam_rutini?.length > 0 && (
               <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
-                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-indigo-700">🌙 Akşam Rutini</h4>
+                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-indigo-700">Akşam Rutini</h4>
                 <ol className="space-y-1">
                   {bakim.aksam_rutini.map((s, i) => (
                     <li key={i} className="flex gap-2 text-sm text-slate-600">
@@ -365,9 +364,7 @@ export default function ResultView({ result, previewUrl, onReset }) {
         {/* Kullanmalı / Kaçınmalı */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5 lift">
-            <h4 className="mb-3 flex items-center gap-2 font-semibold text-emerald-700">
-              <span className="text-lg">✓</span> Kullanmalı
-            </h4>
+            <h4 className="mb-3 font-semibold text-emerald-700">Kullanmalı</h4>
             <ul className="space-y-3">
               {kullanmali.map((item, i) => (
                 <li key={i}>
@@ -379,9 +376,7 @@ export default function ResultView({ result, previewUrl, onReset }) {
             </ul>
           </div>
           <div className="rounded-2xl border border-red-100 bg-red-50/60 p-5 lift">
-            <h4 className="mb-3 flex items-center gap-2 font-semibold text-red-700">
-              <span className="text-lg">✕</span> Kaçınmalı
-            </h4>
+            <h4 className="mb-3 font-semibold text-red-700">Kaçınmalı</h4>
             <ul className="space-y-3">
               {kacinmali.map((item, i) => (
                 <li key={i}>
@@ -402,8 +397,8 @@ export default function ResultView({ result, previewUrl, onReset }) {
       </section>
 
       {uyari && (
-        <p className="rounded-2xl bg-amber-50/80 px-5 py-4 text-sm text-amber-800 ring-1 ring-amber-100 animate-fade-up">
-          ⚠️ {uyari}
+        <p className="rounded-xl bg-amber-50 px-5 py-4 text-sm text-amber-800 ring-1 ring-amber-100 animate-fade-up">
+          {uyari}
         </p>
       )}
 
