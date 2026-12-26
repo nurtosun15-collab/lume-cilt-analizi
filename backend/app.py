@@ -8,6 +8,7 @@ Akış:
 """
 
 import base64
+import json as _json
 import re as _re
 import urllib.request
 import urllib.parse
@@ -51,46 +52,127 @@ def health():
     return jsonify({"status": "ok"})
 
 
+_NO_IMAGE_MSG = (
+    "Bu linkten ürün görseli alınamadı. "
+    "Trendyol'da ürün görseline sağ tıklayıp 'Resim Adresini Kopyala' de ve buraya yapıştır, "
+    "ya da görseli bu kutuya sürükle."
+)
+
+# Trendyol Türkiye başlıkları — select-country yönlendirmesini ve JS fallback'i önler
+_TR_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/124.0.0.0 Safari/537.36"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+    "Cookie": "RBT-country=TR; locale=tr-TR; language=tr; storefrontId=1; countryCode=TR",
+    "Referer": "https://www.trendyol.com/",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none",
+}
+
+
+def _is_product_cdn_url(url: str) -> bool:
+    """cdn.dsmcdn.com ürün görseli mi, logo/ikon/varlık mı?"""
+    if "cdn.dsmcdn.com" not in url:
+        return False
+    lower = url.lower()
+    bad = ["/assets/", "/logo", "/icon", "favicon", "placeholder",
+           "no-image", "default", "og-image", "site-logo", "thumbnail",
+           "brand-logo", "store-logo", "seller-logo", "trendyol-logo"]
+    return not any(p in lower for p in bad)
+
+
+def _extract_product_img(html: str) -> str | None:
+    """HTML'den ürün görsel URL'ini çıkar. Öncelik sırası: JSON-LD > CDN > og:image."""
+
+    # 1. JSON-LD Product şeması — en güvenilir kaynak
+    for jm in _re.finditer(
+        r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+        html, _re.DOTALL | _re.IGNORECASE
+    ):
+        try:
+            data = _json.loads(jm.group(1).strip())
+            items = data if isinstance(data, list) else [data]
+            for item in items:
+                typ = item.get("@type", "")
+                if "Product" not in typ:  # Product, ProductGroup her ikisi de
+                    continue
+                img = item.get("image")
+                if isinstance(img, list):
+                    img = img[0] if img else None
+                if isinstance(img, dict):
+                    img = img.get("url") or img.get("contentUrl") or img.get("@id")
+                if isinstance(img, str) and img.startswith("http") and _is_product_cdn_url(img):
+                    return img
+        except Exception:
+            pass
+
+    # 2. Trendyol CDN ürün URL'leri — ty{n}/prod/ veya ty{n}/product/ (orijinal boyut öncelikli)
+    for pattern in [
+        r'https://cdn\.dsmcdn\.com/ty\d+/prod(?:uct)?/org/[^\s"\'\\<>]+\.(?:jpg|jpeg|png|webp)',
+        r'https://cdn\.dsmcdn\.com/ty\d+/prod(?:uct)?/[^\s"\'\\<>]+_org[^\s"\'\\<>]*\.(?:jpg|jpeg|png|webp)',
+        r'https://cdn\.dsmcdn\.com/ty\d+/prod(?:uct)?/[^\s"\'\\<>]+\.(?:jpg|jpeg|png|webp)',
+    ]:
+        matches = _re.findall(pattern, html, _re.IGNORECASE)
+        if matches:
+            return matches[0]
+
+    # 3. Gömülü ürün durum verisi (window.__PRODUCT_STATE__ veya benzer)
+    m = _re.search(r'"imagePath"\s*:\s*"(https://cdn\.dsmcdn\.com[^"]+)"', html)
+    if m and _is_product_cdn_url(m.group(1)):
+        return m.group(1)
+
+    m = _re.search(r'"url"\s*:\s*"(https://cdn\.dsmcdn\.com/ty\d+/product/[^"]+\.(?:jpg|jpeg|png|webp))"', html, _re.IGNORECASE)
+    if m:
+        return m.group(1)
+
+    # 4. og:image — ama sadece CDN ürün URL'iyse kabul et
+    for pat in [
+        r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+    ]:
+        m = _re.search(pat, html, _re.IGNORECASE)
+        if m and _is_product_cdn_url(m.group(1)):
+            return m.group(1)
+
+    return None
+
+
 @app.get("/api/fetch-product-image")
 def fetch_product_image():
     """
     ty.gl kısa link, Trendyol ürün sayfası veya direkt görsel URL'inden
-    ürün görselini çekip base64 döner. Türkiye dışı yönlendirmeleri çözer.
+    ürün görselini çekip base64 döner. Logo/ikon gibi ürün dışı görselleri reddeder.
     """
     url = request.args.get("url", "").strip()
     if not url:
         return jsonify({"error": "url parametresi gerekli"}), 400
 
-    # Türkçe/Türkiye başlıkları — select-country yönlendirmesini önler
-    _TR_HEADERS = {
-        "User-Agent": (
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
-            "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 "
-            "Mobile/15E148 Safari/604.1"
-        ),
-        "Accept": "text/html,application/xhtml+xml,*/*;q=0.9",
-        "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
-        "Cookie": "RBT-country=TR; locale=tr; language=tr; storefrontId=1",
-        "Referer": "https://www.trendyol.com/",
-    }
-
     def _resolve_url(start_url: str) -> tuple[str, str]:
-        """Yönlendirmeleri takip et, select-country varsa cb param'ı çöz.
-        Döner: (son_url, html_içeriği)."""
+        """Yönlendirmeleri takip et, select-country varsa cb param'ını çöz."""
         current = start_url
-        for _ in range(6):
+        for _ in range(8):
             req = urllib.request.Request(current, headers=_TR_HEADERS)
-            with urllib.request.urlopen(req, timeout=15) as r:
+            with urllib.request.urlopen(req, timeout=20) as r:
                 final = r.geturl()
                 raw = r.read()
 
             html = raw.decode("utf-8", errors="ignore")
 
             # select-country sayfasına düşüldüyse cb param'ından gerçek URL'i çek
-            if "select-country" in final:
+            if "select-country" in final or "select-country" in html[:2000]:
                 parsed = urllib.parse.urlparse(final)
                 params = urllib.parse.parse_qs(parsed.query)
                 cb = params.get("cb", [None])[0]
+                if not cb:
+                    # HTML içinde cb değerini ara
+                    mc = _re.search(r'[?&]cb=([^&"\']+)', html[:3000])
+                    if mc:
+                        cb = urllib.parse.unquote(mc.group(1))
                 if cb:
                     decoded = urllib.parse.unquote(cb)
                     current = (
@@ -99,14 +181,20 @@ def fetch_product_image():
                         else decoded
                     )
                     continue
+                # cb yoksa ürün URL'ini HTML'den bulmayı dene
+                pm = _re.search(r'href=["\']([^"\']*trendyol\.com/[^"\']+/p-\d+[^"\']*)["\']', html)
+                if pm:
+                    current = pm.group(1)
+                    continue
 
             return final, html
 
         return current, ""
 
     def _fetch_image(img_url: str) -> tuple[bytes, str]:
-        req = urllib.request.Request(img_url, headers=_TR_HEADERS)
-        with urllib.request.urlopen(req, timeout=15) as r:
+        img_headers = {**_TR_HEADERS, "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8"}
+        req = urllib.request.Request(img_url, headers=img_headers)
+        with urllib.request.urlopen(req, timeout=20) as r:
             return r.read(), r.headers.get("Content-Type", "image/jpeg")
 
     try:
@@ -119,10 +207,10 @@ def fetch_product_image():
                 "media_type": media_type,
             })
 
-        # Kısa link veya ürün sayfası — önce URL'i çöz
+        # Kısa link veya ürün sayfası — URL'i çöz
         final_url, html = _resolve_url(url)
 
-        # Hâlâ direkt görsel URL'ine indirdi mi?
+        # Çözümlenen URL direkt görsel mi?
         if _re.search(r'\.(jpg|jpeg|png|webp|gif)(\?|$)', final_url, _re.IGNORECASE):
             img_data, ct = _fetch_image(final_url)
             media_type = ct.split(";")[0].strip() or "image/jpeg"
@@ -131,36 +219,21 @@ def fetch_product_image():
                 "media_type": media_type,
             })
 
-        # HTML'den og:image çek
-        m = _re.search(
-            r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
-            html, _re.IGNORECASE
-        ) or _re.search(
-            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
-            html, _re.IGNORECASE
-        )
+        # HTML'den ürün görselini çıkar (logo/ikon doğrulamasıyla)
+        img_url = _extract_product_img(html)
 
-        # JSON-LD içinde image URL'i
-        if not m:
-            m = _re.search(r'"image"\s*:\s*"(https?://[^"]+\.(jpg|jpeg|png|webp))', html)
+        if not img_url:
+            # Son çare: sayfa HTML'inde herhangi bir CDN URL'i var mı?
+            any_cdn = _re.search(r'(https://cdn\.dsmcdn\.com/[^\s"\'\\<>]+\.(?:jpg|jpeg|png|webp))', html, _re.IGNORECASE)
+            if any_cdn and _is_product_cdn_url(any_cdn.group(1)):
+                img_url = any_cdn.group(1)
 
-        # Trendyol CDN fallback
-        if not m:
-            m = _re.search(r'(https://cdn\.dsmcdn\.com[^\s"\'\\]+\.jpg)', html)
+        if not img_url:
+            return jsonify({"error": _NO_IMAGE_MSG}), 404
 
-        if not m:
-            return jsonify({
-                "error": (
-                    "Bu linkten görsel alınamadı. "
-                    "Ürün fotoğrafına uzun bas (mobil) veya sağ tıkla → 'Görüntüyü kaydet' "
-                    "→ Fotoğraf sekmesinden yükle."
-                )
-            }), 404
-
-        img_url = m.group(1)
         img_data, ct = _fetch_image(img_url)
         media_type = ct.split(";")[0].strip() or "image/jpeg"
-        if "text" in media_type:
+        if not media_type.startswith("image/"):
             media_type = "image/jpeg"
 
         return jsonify({
@@ -169,13 +242,7 @@ def fetch_product_image():
         })
 
     except Exception as exc:
-        return jsonify({
-            "error": (
-                "Bu linkten görsel alınamadı. "
-                "Ürün fotoğrafına uzun bas (mobil) veya sağ tıkla → 'Görüntüyü kaydet' "
-                f"→ Fotoğraf sekmesinden yükle. ({str(exc)[:60]})"
-            )
-        }), 502
+        return jsonify({"error": f"{_NO_IMAGE_MSG} (hata: {str(exc)[:80]})"}), 502
 
 
 @app.post("/api/analyze")

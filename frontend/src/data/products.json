@@ -1,888 +1,175 @@
 [
-  {
-    "id": "maybelline-vivid-rebel-red",
-    "marka": "Maybelline",
-    "isim": "Color Sensational Vivid Matte Liquid",
-    "kategori": "ruj",
-    "renk_adi": "Rebel Red",
-    "hex": "#B7233B",
-    "finish": "mat",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d0b6855d9b603a00f776de498c971b88_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Canlı, cesur renk. Kadifemsi mat finish ve uzun ömürlü formül.",
-    "icerik_ozeti": "Hyalüronik asit, Bal nektarı"
-  },
-  {
-    "id": "maybelline-vivid-fuchsia-ecstasy",
-    "marka": "Maybelline",
-    "isim": "Color Sensational Vivid Matte Liquid",
-    "kategori": "ruj",
-    "renk_adi": "Fuchsia Ecstasy",
-    "hex": "#B12156",
-    "finish": "mat",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d0b6855d9b603a00f776de498c971b88_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Çarpıcı fuşya ton. Soğuk undertone'a sahip ciltler için ideal.",
-    "icerik_ozeti": "Hyalüronik asit, Bal nektarı"
-  },
-  {
-    "id": "maybelline-rebel-bloom-rose-rush",
-    "marka": "Maybelline",
-    "isim": "Color Sensational Rebel Bloom",
-    "kategori": "ruj",
-    "renk_adi": "Rose Rush",
-    "hex": "#BD2629",
-    "finish": "kremsi",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/fb9e6485500135d94163577da4c3579b_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Canlı pastel tonlar, süper doygun pigmentler ve bal nektarı.",
-    "icerik_ozeti": "Bal nektarı, E vitamini, Nem içerikleri"
-  },
-  {
-    "id": "maybelline-buffs-maple-kiss",
-    "marka": "Maybelline",
-    "isim": "Color Sensational The Buffs",
-    "kategori": "ruj",
-    "renk_adi": "Maple Kiss",
-    "hex": "#A95D50",
-    "finish": "kremsi",
-    "undertone_uyum": [
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/27afa69db661563a1d6135bb5f6079dd_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Derin nudo-kahve ton. Sıcak undertone'lu orta-koyu ciltler için mükemmel.",
-    "icerik_ozeti": "Bal nektarı, Kaolin, Doğal pigmentler"
-  },
-  {
-    "id": "loreal-pure-reds-liya",
-    "marka": "L'Oreal Paris",
-    "isim": "Colour Riche Collection Exclusive Pure Reds",
-    "kategori": "ruj",
-    "renk_adi": "Liya's Red",
-    "hex": "#C90E32",
-    "finish": "mat",
-    "undertone_uyum": [
-      "nötr",
-      "soğuk"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/5d0df885cb5721b74b32f64884736ce4_ra,w158,h184_pa,w158,h184.jpg",
-    "aciklama": "Ünlü isimlerden ilham alan 6 özel mat kırmızı ton. Kadifemsi formül, Jojoba yağı.",
-    "icerik_ozeti": "Jojoba yağı, Yumuşak yoğun kadife formül"
-  },
-  {
-    "id": "loreal-pure-reds-eva",
-    "marka": "L'Oreal Paris",
-    "isim": "Colour Riche Collection Exclusive Pure Reds",
-    "kategori": "ruj",
-    "renk_adi": "Eva's Red",
-    "hex": "#8E1305",
-    "finish": "mat",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/5d0df885cb5721b74b32f64884736ce4_ra,w158,h184_pa,w158,h184.jpg",
-    "aciklama": "Derin koyu kırmızı. Sıcak ve nötr undertone'lu koyu ciltlere mükemmel yakışır.",
-    "icerik_ozeti": "Jojoba yağı, Yumuşak yoğun kadife formül"
-  },
-  {
-    "id": "loreal-infallible-cherry-noir",
-    "marka": "L'Oreal Paris",
-    "isim": "Infallible Lipstick",
-    "kategori": "ruj",
-    "renk_adi": "Cherry Noir",
-    "hex": "#692628",
-    "finish": "mat",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/8768b6e9ad0890545f5f261980727caa_ra,w158,h184_pa,w158,h184.jpg",
-    "aciklama": "24 saate kadar kalıcı. Hyalüronik jel ile dolu renk ve nem bir arada.",
-    "icerik_ozeti": "Hyalüronik jel, 24 saat triple-action formül"
-  },
-  {
-    "id": "nyx-luv-out-loud-passionate",
-    "marka": "NYX Professional Makeup",
-    "isim": "Luv Out Loud Liquid Lipstick",
-    "kategori": "ruj",
-    "renk_adi": "Passionate",
-    "hex": "#773950",
-    "finish": "mat",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw063995a2/ProductImages/2017/Lips/Luv_Out_Loud_Liquid_Lipstick/luvoutloudliquidlipstick_main.jpg?sw=390&sh=390&sm=fit",
-    "aciklama": "Kadifemsi mat 6 renkten biri. Güzelliğin gerçek ifadesi için tasarlandı.",
-    "icerik_ozeti": "Vitamin E, Hafif mat formül"
-  },
-  {
-    "id": "nyx-simply-red-candy-apple",
-    "marka": "NYX Professional Makeup",
-    "isim": "Simply Red Lip Cream",
-    "kategori": "ruj",
-    "renk_adi": "Candy Apple",
-    "hex": "#E62E50",
-    "finish": "kremsi saten",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw4879365d/ProductImages/Lips/Simply_Red_Lip_Cream/simplyredlipcream_main.jpg?sw=390&sh=390&sm=fit",
-    "aciklama": "Klasik kırmızı koleksiyonundan canlı renk. Kremsi, nemlendirici formül.",
-    "icerik_ozeti": "Nemlendirici formül, Saten bitiş"
-  },
-  {
-    "id": "nyx-simply-nude-disrobed",
-    "marka": "NYX Professional Makeup",
-    "isim": "Simply Nude Lip Cream",
-    "kategori": "ruj",
-    "renk_adi": "Disrobed",
-    "hex": "#ED9B8F",
-    "finish": "saten mat",
-    "undertone_uyum": [
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw6790cad4/ProductImages/Lips/Simply_Nude_Lip_Cream/simplynudlipcream_main.jpg?sw=390&sh=390&sm=fit",
-    "aciklama": "Sıcak nudo tonlar koleksiyonundan. Kadifemsi, nemlendirici krem formül.",
-    "icerik_ozeti": "Nemlendirici formül, Saten mat bitiş"
-  },
-  {
-    "id": "maybelline-fit-me-stick-classic-ivory",
-    "marka": "Maybelline",
-    "isim": "Fit Me Shine-Free Foundation Stick",
-    "kategori": "fondoten",
-    "renk_adi": "Classic Ivory",
-    "hex": "#FFD9B9",
-    "finish": "mat",
-    "undertone_uyum": [
-      "nötr",
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d04e7c2ed65dabe1dca4eed9aa268e95_ra,w158,h184_pa,w158,h184.png",
-    "kapsama": "orta-tam",
-    "aciklama": "Jel stick fondöten. Anlık mat ve kusursuz görünüm, parlamasızlaştırıcı çekirdek.",
-    "icerik_ozeti": "Parlamasızlaştırıcı bileşenler, Jel formül"
-  },
-  {
-    "id": "maybelline-fit-me-stick-natural-beige",
-    "marka": "Maybelline",
-    "isim": "Fit Me Shine-Free Foundation Stick",
-    "kategori": "fondoten",
-    "renk_adi": "Natural Beige",
-    "hex": "#FACFA8",
-    "finish": "mat",
-    "undertone_uyum": [
-      "nötr",
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d04e7c2ed65dabe1dca4eed9aa268e95_ra,w158,h184_pa,w158,h184.png",
-    "kapsama": "orta-tam",
-    "aciklama": "Orta ten için jel stick fondöten. Seyahatte pratik, mat finish.",
-    "icerik_ozeti": "Parlamasızlaştırıcı bileşenler, Jel formül"
-  },
-  {
-    "id": "maybelline-dream-velvet-ivory",
-    "marka": "Maybelline",
-    "isim": "Dream Velvet Foundation",
-    "kategori": "fondoten",
-    "renk_adi": "Ivory",
-    "hex": "#F6D2BC",
-    "finish": "kadife mat",
-    "undertone_uyum": [
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/24517c6c81c92eda31cd32b6327c1298_ra,w158,h184_pa,w158,h184.png",
-    "kapsama": "orta",
-    "aciklama": "Jel-whipped formül. 12 saat nem, yumuşak kadife mat sonuç.",
-    "icerik_ozeti": "Nemlendirici jel-whipped formül, 12 saat hidrasyon"
-  },
-  {
-    "id": "maybelline-dream-velvet-honey-beige",
-    "marka": "Maybelline",
-    "isim": "Dream Velvet Foundation",
-    "kategori": "fondoten",
-    "renk_adi": "Honey Beige",
-    "hex": "#E4A890",
-    "finish": "kadife mat",
-    "undertone_uyum": [
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/24517c6c81c92eda31cd32b6327c1298_ra,w158,h184_pa,w158,h184.png",
-    "kapsama": "orta",
-    "aciklama": "Sıcak bal rengi ton. Orta ten için 12 saat nem ve kadife mat.",
-    "icerik_ozeti": "Nemlendirici jel-whipped formül, 12 saat hidrasyon"
-  },
-  {
-    "id": "maybelline-dream-matte-classic-ivory",
-    "marka": "Maybelline",
-    "isim": "Dream Matte Mousse Foundation",
-    "kategori": "fondoten",
-    "renk_adi": "Classic Ivory",
-    "hex": "#f3d7b3",
-    "finish": "kadife mat",
-    "undertone_uyum": [
-      "nötr",
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/029889b345c76a70e8bb978b73ed1a87_ra,w158,h184_pa,w158,h184.png",
-    "kapsama": "orta-tam",
-    "aciklama": "Hava-yumuşak mousse formül. %100 kadife mat kompleksiyon, normal-yağlı ciltler için.",
-    "icerik_ozeti": "Mousse formül, mat kompleksiyon teknolojisi"
-  },
-  {
-    "id": "loreal-lumi-cushion-buff-beige",
-    "marka": "L'Oreal Paris",
-    "isim": "True Match Lumi Cushion Foundation",
-    "kategori": "fondoten",
-    "renk_adi": "Buff Beige",
-    "hex": "#D09A7A",
-    "finish": "parlak/ışıltılı",
-    "undertone_uyum": [
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/0350aac08c86bccd97c2a5ca26b15ae9_ra,w158,h184_pa,w158,h184.jpg",
-    "kapsama": "hafif-orta",
-    "aciklama": "Cushion fondöten devrimi. Tek bir dokunuşta taze, ışıltılı parlaklık.",
-    "icerik_ozeti": "Cushion teknolojisi, ışıltı formülü"
-  },
-  {
-    "id": "loreal-lumi-healthy-nude-beige",
-    "marka": "L'Oreal Paris",
-    "isim": "True Match Lumi Healthy Luminous Foundation",
-    "kategori": "fondoten",
-    "renk_adi": "Nude Beige",
-    "hex": "#f0d1b2",
-    "finish": "ışıltılı",
-    "undertone_uyum": [
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/7d8276b94863d7cff212d0161b5c632e_ra,w158,h184_pa,w158,h184.jpeg",
-    "kapsama": "hafif-orta",
-    "aciklama": "%40 saf su içeriği ile gün boyu hidrasyon. SPF 20 koruma, ışıltılı finish.",
-    "icerik_ozeti": "%40 saf su, SPF 20, ışıl ışıl formül"
-  },
-  {
-    "id": "loreal-visible-lift-blur-light-ivory",
-    "marka": "L'Oreal Paris",
-    "isim": "Visible Lift Blur Foundation",
-    "kategori": "fondoten",
-    "renk_adi": "Light Ivory",
-    "hex": "#F9D4B6",
-    "finish": "bulanık/saten",
-    "undertone_uyum": [
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/c207687e567547445338321ae28c9b96_ra,w158,h184_pa,w158,h184.jpeg",
-    "kapsama": "orta",
-    "aciklama": "Opti-Blur teknolojisi ile kırışıklık ve düzensizlikleri gizler. Yastık dokulu.",
-    "icerik_ozeti": "Opti-Blur teknolojisi, yumuşak yastık dokusu"
-  },
-  {
-    "id": "maybelline-fit-me-blush-medium-coral",
-    "marka": "Maybelline",
-    "isim": "Fit Me Blush",
-    "kategori": "allik",
-    "renk_adi": "Medium Coral",
-    "hex": "#FC9D8F",
-    "finish": "mat pudra",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/53d5f825461117c0d96946e1029510b0_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Hafif pigmentler kolayca karışır. Doğal, solmayan yanak rengi.",
-    "icerik_ozeti": "Hafif pudra pigmentleri, mat finish"
-  },
-  {
-    "id": "maybelline-fit-me-blush-light-rose",
-    "marka": "Maybelline",
-    "isim": "Fit Me Blush",
-    "kategori": "allik",
-    "renk_adi": "Light Rose",
-    "hex": "#FFAAAF",
-    "finish": "mat pudra",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/53d5f825461117c0d96946e1029510b0_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Açık pembe gül tonu. Soğuk-nötr ciltlere doğal parlaklık katar.",
-    "icerik_ozeti": "Hafif pudra pigmentleri, mat finish"
-  },
-  {
-    "id": "maybelline-dream-bouncy-fresh-pink",
-    "marka": "Maybelline",
-    "isim": "Dream Bouncy Blush",
-    "kategori": "allik",
-    "renk_adi": "Fresh Pink",
-    "hex": "#ecc3d5",
-    "finish": "krem-pudra",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/51eacb9efebbaee39399e65ffe3d9416_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Silikon elastomer formül. Pudra kadar hafif, krem gibi cilde yerleşir.",
-    "icerik_ozeti": "Silikon elastomer teknolojisi, krem-pudra füzyonu"
-  },
-  {
-    "id": "maybelline-dream-bouncy-peach-satin",
-    "marka": "Maybelline",
-    "isim": "Dream Bouncy Blush",
-    "kategori": "allik",
-    "renk_adi": "Peach Satin",
-    "hex": "#ecbaba",
-    "finish": "krem-pudra",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/51eacb9efebbaee39399e65ffe3d9416_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Saten şeftali tonu. Sıcak undertone'lu ciltlerde güneşten bronzlaşmış görünüm.",
-    "icerik_ozeti": "Silikon elastomer teknolojisi, krem-pudra füzyonu"
-  },
-  {
-    "id": "nyx-rouge-cream-tickled",
-    "marka": "NYX Professional Makeup",
-    "isim": "Rouge Cream Blush",
-    "kategori": "allik",
-    "renk_adi": "Tickled",
-    "hex": "#EC6E71",
-    "finish": "krem",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw91979480/ProductImages/Face/Rouge_Cream_Blush/rougecreamblush_main.jpg?sw=390&sh=390&sm=fit",
-    "aciklama": "Kadifemsi mineral krem allık. Işıltılı renk geçişi, cilde şeffaf renk bırakır.",
-    "icerik_ozeti": "Mineral formül, şeer renk geçişi"
-  },
-  {
-    "id": "nyx-rouge-cream-boho-chic",
-    "marka": "NYX Professional Makeup",
-    "isim": "Rouge Cream Blush",
-    "kategori": "allik",
-    "renk_adi": "Boho Chic",
-    "hex": "#E4878F",
-    "finish": "krem",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw91979480/ProductImages/Face/Rouge_Cream_Blush/rougecreamblush_main.jpg?sw=390&sh=390&sm=fit",
-    "aciklama": "Soğuk pembe ton. Mineral krem formül ile şeer, ışıltılı yanak rengi.",
-    "icerik_ozeti": "Mineral formül, şeer renk geçişi"
-  },
-  {
-    "id": "nyx-baked-blush-ladylike",
-    "marka": "NYX Professional Makeup",
-    "isim": "Baked Blush",
-    "kategori": "allik",
-    "renk_adi": "Ladylike",
-    "hex": "#FAD1CD",
-    "finish": "pırıltılı",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dwfdfb0cd6/ProductImages/Face/Baked_Blush/800897824181_bakedblush_fullonfemme_main.jpg?sw=390&sh=390&sm=fit",
-    "aciklama": "Fırınlanmış lüks formül. Pigment dolu, doğal parlaklık için tasarlandı.",
-    "icerik_ozeti": "Fırınlanmış lüks formül, yüksek pigment"
-  },
-  {
-    "id": "maybelline-electric-pink",
-    "marka": "Maybelline",
-    "isim": "Color Sensational Vivid Matte Liquid",
-    "kategori": "ruj",
-    "renk_adi": "Electric Pink",
-    "hex": "#D81E5B",
-    "finish": "mat",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d0b6855d9b603a00f776de498c971b88_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Elektrik gibi canlı pembe. Soğuk undertone'lara çarpıcı kontrast.",
-    "icerik_ozeti": "Hyalüronik asit, Bal nektarı"
-  },
-  {
-    "id": "maybelline-nude-thrill",
-    "marka": "Maybelline",
-    "isim": "Color Sensational Vivid Matte Liquid",
-    "kategori": "ruj",
-    "renk_adi": "Nude Thrill",
-    "hex": "#C97B6B",
-    "finish": "mat",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d0b6855d9b603a00f776de498c971b88_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Sıcak nude-kahve ton. Günlük, doğal mat görünüm.",
-    "icerik_ozeti": "Hyalüronik asit, Bal nektarı"
-  },
-  {
-    "id": "maybelline-coral-burst",
-    "marka": "Maybelline",
-    "isim": "Color Sensational Rebel Bloom",
-    "kategori": "ruj",
-    "renk_adi": "Coral Burst",
-    "hex": "#E5573B",
-    "finish": "kremsi",
-    "undertone_uyum": [
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/fb9e6485500135d94163577da4c3579b_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Şeftali-mercan tonu. Sıcak ciltlerde taze bir görünüm.",
-    "icerik_ozeti": "Bal nektarı, E vitamini, Nem içerikleri"
-  },
-  {
-    "id": "loreal-blakes-red",
-    "marka": "L'Oreal Paris",
-    "isim": "Colour Riche Collection Exclusive Pure Reds",
-    "kategori": "ruj",
-    "renk_adi": "Blake's Red",
-    "hex": "#B11226",
-    "finish": "mat",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/5d0df885cb5721b74b32f64884736ce4_ra,w158,h184_pa,w158,h184.jpg",
-    "aciklama": "Mavi alt tonlu klasik kırmızı. Dişleri daha beyaz gösterir.",
-    "icerik_ozeti": "E vitamini, Argan yağı"
-  },
-  {
-    "id": "loreal-always-toasted",
-    "marka": "L'Oreal Paris",
-    "isim": "Infallible Lipstick",
-    "kategori": "ruj",
-    "renk_adi": "Always Toasted",
-    "hex": "#8A4B3B",
-    "finish": "mat",
-    "undertone_uyum": [
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/8768b6e9ad0890545f5f261980727caa_ra,w158,h184_pa,w158,h184.jpg",
-    "aciklama": "Kavrulmuş kahve-nude. Uzun ömürlü, transfer etmeyen mat formül.",
-    "icerik_ozeti": "E vitamini, Nemlendirici kompleks"
-  },
-  {
-    "id": "nyx-empowered",
-    "marka": "NYX Professional Makeup",
-    "isim": "Luv Out Loud Liquid Lipstick",
-    "kategori": "ruj",
-    "renk_adi": "Empowered",
-    "hex": "#9B2D4F",
-    "finish": "mat",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw063995a2/ProductImages/2017/Lips/Luv_Out_Loud_Liquid_Lipstick/luvoutloudliquidlipstick_main.jpg?sw=390&sh=390&sm=fit",
-    "aciklama": "Koyu berry tonu. Tek katta tam kapatıcı, mat bitiş.",
-    "icerik_ozeti": "E vitamini"
-  },
-  {
-    "id": "nyx-exposed",
-    "marka": "NYX Professional Makeup",
-    "isim": "Simply Nude Lip Cream",
-    "kategori": "ruj",
-    "renk_adi": "Exposed",
-    "hex": "#D98C7A",
-    "finish": "saten mat",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw6790cad4/ProductImages/Lips/Simply_Nude_Lip_Cream/simplynudlipcream_main.jpg?sw=390&sh=390&sm=fit",
-    "aciklama": "Yumuşak nude saten. Doğal dudak rengini güzelleştirir.",
-    "icerik_ozeti": "Nemlendirici içerikler"
-  },
-  {
-    "id": "maybelline-buff-beige",
-    "marka": "Maybelline",
-    "isim": "Fit Me Shine-Free Foundation Stick",
-    "kategori": "fondoten",
-    "renk_adi": "Buff Beige",
-    "hex": "#EEC09A",
-    "finish": "mat",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d04e7c2ed65dabe1dca4eed9aa268e95_ra,w158,h184_pa,w158,h184.png",
-    "kapsama": "orta-tam",
-    "aciklama": "Açık-orta bej. Parlamayı kontrol eden mat bitiş.",
-    "icerik_ozeti": "Kaolin kil"
-  },
-  {
-    "id": "maybelline-sun-beige",
-    "marka": "Maybelline",
-    "isim": "Fit Me Shine-Free Foundation Stick",
-    "kategori": "fondoten",
-    "renk_adi": "Sun Beige",
-    "hex": "#D8A271",
-    "finish": "mat",
-    "undertone_uyum": [
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/d04e7c2ed65dabe1dca4eed9aa268e95_ra,w158,h184_pa,w158,h184.png",
-    "kapsama": "orta-tam",
-    "aciklama": "Sıcak orta ton. Gözenekleri ve parlamayı dengeler.",
-    "icerik_ozeti": "Kaolin kil"
-  },
-  {
-    "id": "maybelline-pure-beige",
-    "marka": "Maybelline",
-    "isim": "Dream Velvet Foundation",
-    "kategori": "fondoten",
-    "renk_adi": "Pure Beige",
-    "hex": "#EBC0A4",
-    "finish": "kadife mat",
-    "undertone_uyum": [
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/24517c6c81c92eda31cd32b6327c1298_ra,w158,h184_pa,w158,h184.png",
-    "kapsama": "orta",
-    "aciklama": "Kadifemsi orta-açık ton. Nemlendirici his bırakan mat bitiş.",
-    "icerik_ozeti": "Su bazlı nemlendirici"
-  },
-  {
-    "id": "maybelline-caramel",
-    "marka": "Maybelline",
-    "isim": "Dream Velvet Foundation",
-    "kategori": "fondoten",
-    "renk_adi": "Caramel",
-    "hex": "#C68A66",
-    "finish": "kadife mat",
-    "undertone_uyum": [
-      "sıcak"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/24517c6c81c92eda31cd32b6327c1298_ra,w158,h184_pa,w158,h184.png",
-    "kapsama": "orta",
-    "aciklama": "Karamel orta-koyu ton. Doğal kadife görünüm.",
-    "icerik_ozeti": "Su bazlı nemlendirici"
-  },
-  {
-    "id": "loreal-natural-beige",
-    "marka": "L'Oreal Paris",
-    "isim": "True Match Lumi Cushion Foundation",
-    "kategori": "fondoten",
-    "renk_adi": "Natural Beige",
-    "hex": "#E0B48F",
-    "finish": "parlak/ışıltılı",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/0350aac08c86bccd97c2a5ca26b15ae9_ra,w158,h184_pa,w158,h184.jpg",
-    "kapsama": "hafif-orta",
-    "aciklama": "Işıltılı orta ton. Cilde nemli, sağlıklı bir parlaklık verir.",
-    "icerik_ozeti": "SPF, Nemlendirici"
-  },
-  {
-    "id": "loreal-nude-beige",
-    "marka": "L'Oreal Paris",
-    "isim": "Visible Lift Blur Foundation",
-    "kategori": "fondoten",
-    "renk_adi": "Nude Beige",
-    "hex": "#ECC4A2",
-    "finish": "bulanık/saten",
-    "undertone_uyum": [
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/c207687e567547445338321ae28c9b96_ra,w158,h184_pa,w158,h184.jpeg",
-    "kapsama": "orta",
-    "aciklama": "Gözenek görünümünü bulanıklaştıran saten bitiş.",
-    "icerik_ozeti": "Optik bulanıklaştırıcı pigmentler"
-  },
-  {
-    "id": "maybelline-deep-wine",
-    "marka": "Maybelline",
-    "isim": "Fit Me Blush",
-    "kategori": "allik",
-    "renk_adi": "Deep Wine",
-    "hex": "#C04A5B",
-    "finish": "mat pudra",
-    "undertone_uyum": [
-      "soğuk"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/53d5f825461117c0d96946e1029510b0_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Koyu şarap tonu. Soğuk ciltlerde belirgin, mat etki.",
-    "icerik_ozeti": "Hafif pudra formül"
-  },
-  {
-    "id": "maybelline-nude-blush",
-    "marka": "Maybelline",
-    "isim": "Fit Me Blush",
-    "kategori": "allik",
-    "renk_adi": "Nude",
-    "hex": "#E8A48C",
-    "finish": "mat pudra",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/53d5f825461117c0d96946e1029510b0_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Doğal nude-şeftali. Günlük, fark edilir ama abartısız.",
-    "icerik_ozeti": "Hafif pudra formül"
-  },
-  {
-    "id": "maybelline-hot-tamale",
-    "marka": "Maybelline",
-    "isim": "Dream Bouncy Blush",
-    "kategori": "allik",
-    "renk_adi": "Hot Tamale",
-    "hex": "#E67A8E",
-    "finish": "krem-pudra",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal",
-      "karma"
-    ],
-    "gorsel": "https://d3t32hsnjxo7q6.cloudfront.net/i/51eacb9efebbaee39399e65ffe3d9416_ra,w158,h184_pa,w158,h184.png",
-    "aciklama": "Canlı pembe krem-pudra. Yanaklara taze, dolgun bir renk.",
-    "icerik_ozeti": "Jel-pudra hibrit"
-  },
-  {
-    "id": "nyx-natural-rouge",
-    "marka": "NYX Professional Makeup",
-    "isim": "Rouge Cream Blush",
-    "kategori": "allik",
-    "renk_adi": "Natural",
-    "hex": "#D98A7E",
-    "finish": "krem",
-    "undertone_uyum": [
-      "sıcak",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "kuru",
-      "normal"
-    ],
-    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dw91979480/ProductImages/Face/Rouge_Cream_Blush/rougecreamblush_main.jpg?sw=390&sh=390&sm=fit",
-    "aciklama": "Doğal gül-nude krem allık. Cilde kaynayan ışıltılı bitiş.",
-    "icerik_ozeti": "Krem formül"
-  },
-  {
-    "id": "nyx-spanish-rose",
-    "marka": "NYX Professional Makeup",
-    "isim": "Baked Blush",
-    "kategori": "allik",
-    "renk_adi": "Spanish Rose",
-    "hex": "#E07A8A",
-    "finish": "pırıltılı",
-    "undertone_uyum": [
-      "soğuk",
-      "nötr"
-    ],
-    "cilt_tipi_uyum": [
-      "normal",
-      "karma",
-      "yağlı"
-    ],
-    "gorsel": "https://www.nyxcosmetics.com/dw/image/v2/AANG_PRD/on/demandware.static/-/Sites-cpd-nyxusa-master-catalog/default/dwfdfb0cd6/ProductImages/Face/Baked_Blush/800897824181_bakedblush_fullonfemme_main.jpg?sw=390&sh=390&sm=fit",
-    "aciklama": "Pişirilmiş gül tonu. Hafif pırıltılı, aydınlatıcı etki.",
-    "icerik_ozeti": "Pişirilmiş pudra"
-  }
+  {"id":"maybelline-vivid-rebel-red","marka":"Maybelline","isim":"Color Sensational Vivid Matte Liquid","kategori":"ruj","renk_adi":"Rebel Red","hex":"#B7233B","finish":"mat","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Canlı, cesur renk. Kadifemsi mat finish ve uzun ömürlü formül.","icerik_ozeti":"Hyalüronik asit, Bal nektarı","yorum":"Sıcak tona sahipsen bu kırmızı seni yakar — altın ya da bakır küpelerle kombine et."},
+  {"id":"maybelline-vivid-fuchsia-ecstasy","marka":"Maybelline","isim":"Color Sensational Vivid Matte Liquid","kategori":"ruj","renk_adi":"Fuchsia Ecstasy","hex":"#B12156","finish":"mat","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Çarpıcı fuşya ton. Soğuk undertone'a sahip ciltler için ideal.","icerik_ozeti":"Hyalüronik asit, Bal nektarı","yorum":"Soğuk tona sahipsen bu fuşya dişlerini kardan beyaz gösterir."},
+  {"id":"maybelline-rebel-bloom-rose-rush","marka":"Maybelline","isim":"Color Sensational Rebel Bloom","kategori":"ruj","renk_adi":"Rose Rush","hex":"#BD2629","finish":"kremsi","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Canlı pastel tonlar, süper doygun pigmentler.","icerik_ozeti":"Bal nektarı, E vitamini","yorum":"Günlük sıcak ton — makyaj yapmamış gibi makyajlı görünmek isteyenler için."},
+  {"id":"maybelline-buffs-maple-kiss","marka":"Maybelline","isim":"Color Sensational The Buffs","kategori":"ruj","renk_adi":"Maple Kiss","hex":"#A95D50","finish":"kremsi","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"Derin nudo-kahve ton. Sıcak undertone'lu orta-koyu ciltler için mükemmel.","icerik_ozeti":"Bal nektarı, Kaolin","yorum":"Orta-koyu cilt tonlarında süper doğal durur, o 'benim dudak rengim' hissi."},
+  {"id":"maybelline-electric-pink","marka":"Maybelline","isim":"Color Sensational Vivid Matte Liquid","kategori":"ruj","renk_adi":"Electric Pink","hex":"#D81E5B","finish":"mat","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Elektrik gibi canlı pembe. Soğuk undertone'lara çarpıcı kontrast.","icerik_ozeti":"Hyalüronik asit, Bal nektarı","yorum":"Soğuk tona sahipsen bu renkle adım attığında herkes döner."},
+  {"id":"maybelline-nude-thrill","marka":"Maybelline","isim":"Color Sensational Vivid Matte Liquid","kategori":"ruj","renk_adi":"Nude Thrill","hex":"#C97B6B","finish":"mat","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Sıcak nude-kahve ton. Günlük, doğal mat görünüm.","icerik_ozeti":"Hyalüronik asit, Bal nektarı","yorum":"Ofis ya da okul için zahmetsiz şık — hiç düşünmeden sürebilirsin."},
+  {"id":"maybelline-coral-burst","marka":"Maybelline","isim":"Color Sensational Rebel Bloom","kategori":"ruj","renk_adi":"Coral Burst","hex":"#E5573B","finish":"kremsi","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Şeftali-mercan tonu. Sıcak ciltlerde taze bir görünüm.","icerik_ozeti":"Bal nektarı, E vitamini","yorum":"Yaz aylarında bronzlaşmış ciltlerde muhteşem parlar."},
+  {"id":"loreal-pure-reds-liya","marka":"L'Oreal Paris","isim":"Colour Riche Collection Exclusive","kategori":"ruj","renk_adi":"Liya's Red","hex":"#C90E32","finish":"mat","undertone_uyum":["nötr","soğuk"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Ünlü isimlerden ilham alan mat kırmızı ton.","icerik_ozeti":"Jojoba yağı","yorum":"Klasik kırmızı arıyorsan bu tam isabet — soğuk tona da sıcak tona da gider."},
+  {"id":"loreal-pure-reds-eva","marka":"L'Oreal Paris","isim":"Colour Riche Collection Exclusive","kategori":"ruj","renk_adi":"Eva's Red","hex":"#8E1305","finish":"mat","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Derin koyu kırmızı. Sıcak ve nötr undertone'lu koyu ciltlere mükemmel yakışır.","icerik_ozeti":"Jojoba yağı","yorum":"Koyu ciltte bu bordo-kırmızı tam kraliçe etkisi yaratır."},
+  {"id":"loreal-infallible-cherry-noir","marka":"L'Oreal Paris","isim":"Infallible Lipstick","kategori":"ruj","renk_adi":"Cherry Noir","hex":"#692628","finish":"mat","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"24 saate kadar kalıcı. Hyalüronik jel ile nem ve renk bir arada.","icerik_ozeti":"Hyalüronik jel","yorum":"Sabah sürüp akşamı bul, transferi neredeyse sıfır — tembelliğin en şık hali."},
+  {"id":"loreal-blakes-red","marka":"L'Oreal Paris","isim":"Colour Riche Collection Exclusive","kategori":"ruj","renk_adi":"Blake's Red","hex":"#B11226","finish":"mat","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Mavi alt tonlu klasik kırmızı. Dişleri daha beyaz gösterir.","icerik_ozeti":"E vitamini, Argan yağı","yorum":"Soğuk tona sahipsen ve 'dişlerim sarı görünüyor' diye korkuyorsan bu tam çözümün."},
+  {"id":"loreal-always-toasted","marka":"L'Oreal Paris","isim":"Infallible Lipstick","kategori":"ruj","renk_adi":"Always Toasted","hex":"#8A4B3B","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"Kavrulmuş kahve-nude. Uzun ömürlü, transfer etmeyen mat formül.","icerik_ozeti":"E vitamini, Nemlendirici kompleks","yorum":"Sonbahar-kış için doğulmuş bir ton — kaşmir süveter gibi hissettiriyor."},
+  {"id":"nyx-luv-out-loud-passionate","marka":"NYX Professional Makeup","isim":"Luv Out Loud Liquid Lipstick","kategori":"ruj","renk_adi":"Passionate","hex":"#773950","finish":"mat","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Kadifemsi mat. Güzelliğin gerçek ifadesi için tasarlandı.","icerik_ozeti":"Vitamin E","yorum":"Berry-mor arası bu ton düşük fiyata Charlotte Tilbury hissi veriyor."},
+  {"id":"nyx-simply-red-candy-apple","marka":"NYX Professional Makeup","isim":"Simply Red Lip Cream","kategori":"ruj","renk_adi":"Candy Apple","hex":"#E62E50","finish":"kremsi saten","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Klasik kırmızı koleksiyonundan canlı renk. Kremsi nemlendirici formül.","icerik_ozeti":"Nemlendirici formül, Saten bitiş","yorum":"Mat istemiyor ama renkli saten istiyorsan bu tam sana göre."},
+  {"id":"nyx-simply-nude-disrobed","marka":"NYX Professional Makeup","isim":"Simply Nude Lip Cream","kategori":"ruj","renk_adi":"Disrobed","hex":"#ED9B8F","finish":"saten mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"Sıcak nudo tonlar koleksiyonundan. Kadifemsi nemlendirici krem formül.","icerik_ozeti":"Nemlendirici formül","yorum":"Sıcak tenin varsa bu nude'ı sürdüğünde dudakların daha dolgun görünür."},
+  {"id":"nyx-empowered","marka":"NYX Professional Makeup","isim":"Luv Out Loud Liquid Lipstick","kategori":"ruj","renk_adi":"Empowered","hex":"#9B2D4F","finish":"mat","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Koyu berry tonu. Tek katta tam kapatıcı, mat bitiş.","icerik_ozeti":"Vitamin E","yorum":"O güçlü, 'benimle uğraşma' enerjisi veren tonlardan — soğuk tenle müthiş."},
+  {"id":"nyx-exposed","marka":"NYX Professional Makeup","isim":"Simply Nude Lip Cream","kategori":"ruj","renk_adi":"Exposed","hex":"#D98C7A","finish":"saten mat","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Yumuşak nude saten. Doğal dudak rengini güzelleştirir.","icerik_ozeti":"Nemlendirici içerikler","yorum":"'Hiç makyaj yapmadım' havasını vermek isteyenler için şampiyona."},
+  {"id":"golden-rose-velvet-dusty-rose","marka":"Golden Rose","isim":"Velvet Matte Lipstick","kategori":"ruj","renk_adi":"Dusty Rose","hex":"#C47B8A","finish":"kadife mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Toz gül tonu. Soğuk ciltlerde masumane ama göz alıcı.","icerik_ozeti":"Jojoba yağı, E vitamini","yorum":"Soğuk ten + bu toz pembe = doğal güzelliğini öne çıkaran kombinasyon."},
+  {"id":"golden-rose-velvet-ruby-red","marka":"Golden Rose","isim":"Velvet Matte Lipstick","kategori":"ruj","renk_adi":"Ruby Red","hex":"#B22037","finish":"kadife mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Yakut kırmızısı. Her ten tonuna yakışan timeless bir seçim.","icerik_ozeti":"Jojoba yağı","yorum":"Her tona giden o nadir kırmızılardan — fiyatına göre kalitesi inanılmaz."},
+  {"id":"golden-rose-velvet-terracotta","marka":"Golden Rose","isim":"Velvet Matte Lipstick","kategori":"ruj","renk_adi":"Terracotta","hex":"#C4603A","finish":"kadife mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Toprak tonu terracotta. Sıcak undertone ile sonbahar hasadı.","icerik_ozeti":"Jojoba yağı","yorum":"Sıcak tenin varsa bu renk sana özelmiş gibi durur — dene ve gör."},
+  {"id":"golden-rose-velvet-berry","marka":"Golden Rose","isim":"Velvet Matte Lipstick","kategori":"ruj","renk_adi":"Berry","hex":"#8A2D52","finish":"kadife mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Derin berry. Soğuk ciltlerde kraliçe havası.","icerik_ozeti":"E vitamini","yorum":"Kış akşamları ve gece çıkışları için mükemmel — gözler senden ayrılmaz."},
+  {"id":"golden-rose-velvet-nude-beige","marka":"Golden Rose","isim":"Velvet Matte Lipstick","kategori":"ruj","renk_adi":"Nude Beige","hex":"#C49070","finish":"kadife mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"Sıcak bej nude. Minimum çabayla maksimum şıklık.","icerik_ozeti":"Jojoba yağı","yorum":"Sıcak tona sahipsen bu nude seni en doğal halinle gösterir."},
+  {"id":"flormar-perfect-matte-barely-pink","marka":"Flormar","isim":"Perfect Matte Lipstick","kategori":"ruj","renk_adi":"Barely Pink","hex":"#E8A5A0","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Neredeyse yok gibi pembe. Hafif bir renk dokunuşu isteyenler için.","icerik_ozeti":"Vitamin E","yorum":"Öğrenci buluşmasından iş görüşmesine her ortamda geçer."},
+  {"id":"flormar-perfect-matte-crimson","marka":"Flormar","isim":"Perfect Matte Lipstick","kategori":"ruj","renk_adi":"Crimson","hex":"#C4283C","finish":"mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Parlak kırmızı. Her ten tonuna yakışan klasik.","icerik_ozeti":"Jojoba yağı","yorum":"Uygun fiyatlı klasik kırmızı arıyorsan Flormar'ı geç miş sayılırsın."},
+  {"id":"flormar-perfect-matte-raisin","marka":"Flormar","isim":"Perfect Matte Lipstick","kategori":"ruj","renk_adi":"Raisin","hex":"#7B2D3E","finish":"mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Üzüm kırmızısı. Soğuk ciltlerde derin ve sofistike görünüm.","icerik_ozeti":"Vitamin E","yorum":"Bu tonu sürdüğünde herkes 'bu makyajcı kim' diye sorar."},
+  {"id":"catrice-ultimate-nude-comfort","marka":"Catrice","isim":"Ultimate Stay Lipstick","kategori":"ruj","renk_adi":"Nude Comfort","hex":"#C49682","finish":"mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Konforlu nude. Uzun süre transfer etmeyen mat bitiş.","icerik_ozeti":"Hyalüronik asit","yorum":"Her tene uyum sağlayan nötr nude — kayıp olmayan bir tercih."},
+  {"id":"catrice-ultimate-deep-berry","marka":"Catrice","isim":"Ultimate Stay Lipstick","kategori":"ruj","renk_adi":"Deep Berry","hex":"#7A2545","finish":"mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Derin soğuk berry. Soğuk ten için mükemmel kontrast.","icerik_ozeti":"Hyalüronik asit","yorum":"Pahalı görünüp aslında Catrice olduğunun kurtarıcı rengi — şiddetle tavsiye."},
+  {"id":"charlotte-tilbury-pillow-talk","marka":"Charlotte Tilbury","isim":"Matte Revolution Lipstick","kategori":"ruj","renk_adi":"Pillow Talk","hex":"#C4826E","finish":"saten mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"The ikonik Pillow Talk. Her ciltte 'benim rengim' hissi veren efsane.","icerik_ozeti":"Hyalüronik asit, Peptidler","yorum":"Hype'ı hak ediyor — cilt tonu ne olursa olsun dudakları dolgun gösteriyor."},
+  {"id":"charlotte-tilbury-glastonberry","marka":"Charlotte Tilbury","isim":"Matte Revolution Lipstick","kategori":"ruj","renk_adi":"Glastonberry","hex":"#8B2252","finish":"saten mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma"],"gorsel":"","aciklama":"Derin soğuk berry-mürdüm. Festival enerjisi, lüks his.","icerik_ozeti":"Hyalüronik asit, Peptidler","yorum":"Soğuk ten + bu renk = Instagram'da kaybolup gitme garantisi."},
+  {"id":"mac-ruby-woo","marka":"MAC","isim":"Retro Matte Lipstick","kategori":"ruj","renk_adi":"Ruby Woo","hex":"#CC2529","finish":"kadife mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Dünyanın en çok satılan rujlarından. Mavi-kırmızı tonu dişleri beyazlatır.","icerik_ozeti":"Mango yağı","yorum":"Soğuk tenin varsa bu ikonik kırmızı hayatında bir kez olsun olmalı."},
+  {"id":"mac-velvet-teddy","marka":"MAC","isim":"Retro Matte Lipstick","kategori":"ruj","renk_adi":"Velvet Teddy","hex":"#C49070","finish":"kadife mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Derin nötr çıplak ton. Her cilt tonunda çalışan efsane nude.","icerik_ozeti":"Mango yağı","yorum":"The nude ruj — her ciltte çalışır, hiç düşünmeden al."},
+  {"id":"huda-beauty-venus","marka":"Huda Beauty","isim":"Power Bullet Matte Lipstick","kategori":"ruj","renk_adi":"Venus","hex":"#D4826E","finish":"mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Sıcak nudo ton. Orta yoğunlukta pigment, günlük kullanım için ideal.","icerik_ozeti":"Vitamin E","yorum":"Nötr nudo arıyorsan Huda bunu inanılmaz yumuşatmış — nemlendirir gibi hissettiriyor."},
+  {"id":"huda-beauty-girls-trip","marka":"Huda Beauty","isim":"Power Bullet Matte Lipstick","kategori":"ruj","renk_adi":"Girls Trip","hex":"#C45070","finish":"mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Soğuk pembe-mürdüm. Gece partisi için biçilmiş kaftan.","icerik_ozeti":"Vitamin E","yorum":"Soğuk ciltlerde bu renk seni birkaç yaş genç gösterir — ciddiyim."},
+  {"id":"unfilter-beauty-02-blush-gloss","marka":"Unfilter Beauty","isim":"Gloss","kategori":"ruj","renk_adi":"02 Blush Gloss","hex":"#E8A0A8","finish":"gloss/parlak","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Hafif tint'li gloss. Dolgun görünüm, nem, parlaklık bir arada.","icerik_ozeti":"Hyalüronik asit, Jojoba yağı","yorum":"Cildimi Bul önerisi: soğuk ten + bu gloss = fotoğraflarda dudakların cızıl cızıl parlar."},
+  {"id":"unfilter-beauty-05-nude-silk","marka":"Unfilter Beauty","isim":"Gloss","kategori":"ruj","renk_adi":"05 Nude Silk","hex":"#C49070","finish":"gloss/parlak","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"İpeksi sıcak nude gloss. Minimal makyaj için mükemmel son dokunuş.","icerik_ozeti":"Hyalüronik asit","yorum":"Cildimi Bul önerisi: sıcak tenle bu gloss gün içinde üzerine tekrar sürebileceğin konforlu tercih."},
+  {"id":"unfilter-beauty-08-spice","marka":"Unfilter Beauty","isim":"Gloss","kategori":"ruj","renk_adi":"08 Spice","hex":"#A05040","finish":"gloss/parlak","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["normal","karma"],"gorsel":"","aciklama":"Derin baharat tonu gloss. Sıcak ciltlerde lüks, olgun bir hava.","icerik_ozeti":"Jojoba yağı","yorum":"Cildimi Bul önerisi: bu Türk markası Spice tonuyla sıcak ciltlere tam isabet — yerli gurur."},
+
+  {"id":"maybelline-fit-me-stick-classic-ivory","marka":"Maybelline","isim":"Fit Me Shine-Free Foundation Stick","kategori":"fondoten","renk_adi":"Classic Ivory","hex":"#FFD9B9","finish":"mat","undertone_uyum":["nötr","sıcak"],"cilt_tipi_uyum":["karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Jel stick fondöten. Anlık mat ve kusursuz görünüm.","icerik_ozeti":"Parlamasızlaştırıcı bileşenler","yorum":"Stickli fondötenden korkmana gerek yok, bu çok kolay uygulanıyor."},
+  {"id":"maybelline-fit-me-stick-natural-beige","marka":"Maybelline","isim":"Fit Me Shine-Free Foundation Stick","kategori":"fondoten","renk_adi":"Natural Beige","hex":"#FACFA8","finish":"mat","undertone_uyum":["nötr","sıcak"],"cilt_tipi_uyum":["karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Orta ten için jel stick fondöten. Seyahatte pratik.","icerik_ozeti":"Parlamasızlaştırıcı bileşenler","yorum":"Çantaya atıp gittiğin, dokunma ihtiyacı duymadığın fondöten."},
+  {"id":"maybelline-dream-velvet-ivory","marka":"Maybelline","isim":"Dream Velvet Foundation","kategori":"fondoten","renk_adi":"Ivory","hex":"#F6D2BC","finish":"kadife mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","kapsama":"orta","aciklama":"Jel-whipped formül. 12 saat nem, yumuşak kadife mat sonuç.","icerik_ozeti":"Nemlendirici jel-whipped formül","yorum":"Kuru cilt + mat fondöten = genellikle felakettir, ama bu istisna."},
+  {"id":"maybelline-dream-velvet-honey-beige","marka":"Maybelline","isim":"Dream Velvet Foundation","kategori":"fondoten","renk_adi":"Honey Beige","hex":"#E4A890","finish":"kadife mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","kapsama":"orta","aciklama":"Sıcak bal rengi ton. Orta ten için 12 saat nem ve kadife mat.","icerik_ozeti":"Nemlendirici jel-whipped formül","yorum":"Sıcak tona sahipsen bu ton nemlendirir gibi hissettiriyor — sonbahar favorin olacak."},
+  {"id":"maybelline-dream-matte-classic-ivory","marka":"Maybelline","isim":"Dream Matte Mousse Foundation","kategori":"fondoten","renk_adi":"Classic Ivory","hex":"#f3d7b3","finish":"kadife mat","undertone_uyum":["nötr","sıcak"],"cilt_tipi_uyum":["karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Hava-yumuşak mousse formül. %100 kadife mat kompleksiyon.","icerik_ozeti":"Mousse formül","yorum":"Yağlı cilt için en iyi mousse fondötenlerden biri — ciddiyim."},
+  {"id":"maybelline-buff-beige","marka":"Maybelline","isim":"Fit Me Shine-Free Foundation Stick","kategori":"fondoten","renk_adi":"Buff Beige","hex":"#EEC09A","finish":"mat","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Açık-orta bej. Parlamayı kontrol eden mat bitiş.","icerik_ozeti":"Kaolin kil","yorum":"Yağlanmayı durdurmak istiyorsan kaolin içeriği işini görüyor."},
+  {"id":"maybelline-sun-beige","marka":"Maybelline","isim":"Fit Me Shine-Free Foundation Stick","kategori":"fondoten","renk_adi":"Sun Beige","hex":"#D8A271","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Sıcak orta ton. Gözenekleri ve parlamayı dengeler.","icerik_ozeti":"Kaolin kil","yorum":"Bronzlaşmış sıcak cilt için birebir eşleşen ton."},
+  {"id":"loreal-lumi-cushion-buff-beige","marka":"L'Oreal Paris","isim":"True Match Lumi Cushion Foundation","kategori":"fondoten","renk_adi":"Buff Beige","hex":"#D09A7A","finish":"parlak/ışıltılı","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","kapsama":"hafif-orta","aciklama":"Cushion fondöten. Tek dokunuşta taze, ışıltılı parlaklık.","icerik_ozeti":"Cushion teknolojisi","yorum":"Sıcak ışıltı isteyenler için ideal — flaşta fotoğraflar mükemmel çıkıyor."},
+  {"id":"loreal-lumi-healthy-nude-beige","marka":"L'Oreal Paris","isim":"True Match Lumi Healthy Foundation","kategori":"fondoten","renk_adi":"Nude Beige","hex":"#f0d1b2","finish":"ışıltılı","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","kapsama":"hafif-orta","aciklama":"%40 saf su içeriği ile gün boyu hidrasyon. SPF 20.","icerik_ozeti":"%40 saf su, SPF 20","yorum":"SPF istiyor ama ekstra adım istemiyorsan bu harika bir çözüm."},
+  {"id":"golden-rose-coverage-ivory","marka":"Golden Rose","isim":"Coverage Foundation","kategori":"fondoten","renk_adi":"Ivory","hex":"#F5D5B5","finish":"mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["karma","yağlı"],"gorsel":"","kapsama":"tam","aciklama":"Yüksek kapatıcılık. Lekeleri ve kızarıklıkları örter.","icerik_ozeti":"Kaolin, Silika","yorum":"Leke veya kızarıklık var ve bunları görmek istemiyorsan bu tam doğru tercih."},
+  {"id":"golden-rose-coverage-natural-beige","marka":"Golden Rose","isim":"Coverage Foundation","kategori":"fondoten","renk_adi":"Natural Beige","hex":"#E8C09A","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["karma","yağlı"],"gorsel":"","kapsama":"tam","aciklama":"Sıcak orta ton. Uzun süre mat kalma.","icerik_ozeti":"Kaolin, Silika","yorum":"Sıcak ten için güvenilir, bütçe dostu tam kapatıcı."},
+  {"id":"golden-rose-coverage-golden-tan","marka":"Golden Rose","isim":"Coverage Foundation","kategori":"fondoten","renk_adi":"Golden Tan","hex":"#D4956A","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["normal","karma"],"gorsel":"","kapsama":"tam","aciklama":"Altın bronz ton. Koyu sıcak ciltler için mükemmel eşleşme.","icerik_ozeti":"Kaolin","yorum":"Altın sıcak tona sahipsen bu ton sana neredeyse custom yapılmış gibi."},
+  {"id":"flormar-full-coverage-warm-vanilla","marka":"Flormar","isim":"Full Coverage Foundation","kategori":"fondoten","renk_adi":"Warm Vanilla","hex":"#F0C9A0","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","kapsama":"tam","aciklama":"Sıcak vanilya. Tam kapatıcı ama cilt gibi duran formül.","icerik_ozeti":"Vitamin E, Argan yağı","yorum":"Sıcak tona sahipsen bu fondöten fiyatına inanılmaz kalitede."},
+  {"id":"mac-studio-fix-n15","marka":"MAC","isim":"Studio Fix Fluid SPF 15","kategori":"fondoten","renk_adi":"N15","hex":"#F5D2B5","finish":"mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Matte finish, SPF 15. Uzun süreli mat görünüm.","icerik_ozeti":"SPF 15, Kaolin","yorum":"MAC Studio Fix klasikleşmiş bir sebepten — uzun süre gerçekten mat kalıyor."},
+  {"id":"mac-studio-fix-nw25","marka":"MAC","isim":"Studio Fix Fluid SPF 15","kategori":"fondoten","renk_adi":"NW25","hex":"#E0B590","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Sıcak-orta ton, uzun ömürlü mat finish.","icerik_ozeti":"SPF 15","yorum":"Sıcak orta ton için MAC'in en çok satan numaralarından."},
+  {"id":"charlotte-tilbury-airbrush-fair","marka":"Charlotte Tilbury","isim":"Airbrush Flawless Foundation","kategori":"fondoten","renk_adi":"1 Fair","hex":"#F5D5C0","finish":"saten","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","kapsama":"orta","aciklama":"Hava fırçası etkisi. Gözeneksiz, pürüzsüz cilt görünümü.","icerik_ozeti":"Hyalüronik asit, Peptidler","yorum":"Fiyatına değer mi? Özel günler için evet — retouşsuz fotoğraf garantisi."},
+  {"id":"elf-halo-glow-fair","marka":"e.l.f.","isim":"Halo Glow Liquid Filter","kategori":"fondoten","renk_adi":"Fair Neutral","hex":"#F5D5B5","finish":"ışıltılı","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","kapsama":"hafif","aciklama":"Işıl ışıl serum-fondöten hibrit. Cilde doğal parlaklık.","icerik_ozeti":"Hyalüronik asit, Niacinamide","yorum":"Charlotte Tilbury Flawless Filter'ın bütçe dostu kopyası ve eşit derecede güzel."},
+  {"id":"catrice-all-matt-warm-ivory","marka":"Catrice","isim":"All Matt Plus Foundation","kategori":"fondoten","renk_adi":"Warm Ivory","hex":"#F0C9A0","finish":"mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["karma","yağlı"],"gorsel":"","kapsama":"orta","aciklama":"Uzun süre mat. Gözenek görünümünü azaltır.","icerik_ozeti":"Silika","yorum":"Fiyat-performans şampiyonu — Catrice her zaman böyle sürpriz yapar."},
+
+  {"id":"maybelline-fit-me-blush-medium-coral","marka":"Maybelline","isim":"Fit Me Blush","kategori":"allik","renk_adi":"Medium Coral","hex":"#FC9D8F","finish":"mat pudra","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Hafif pigmentler kolayca karışır. Doğal, solmayan yanak rengi.","icerik_ozeti":"Hafif pudra pigmentleri","yorum":"Allık süremiyorum diyenler için ideal başlangıç — karıştırması çok kolay."},
+  {"id":"maybelline-fit-me-blush-light-rose","marka":"Maybelline","isim":"Fit Me Blush","kategori":"allik","renk_adi":"Light Rose","hex":"#FFAAAF","finish":"mat pudra","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Açık pembe gül tonu. Soğuk-nötr ciltlere doğal parlaklık katar.","icerik_ozeti":"Hafif pudra pigmentleri","yorum":"Soğuk tene bu gülpembe — sanki hafifçe çimdiklenmiş gibi duruyor."},
+  {"id":"maybelline-dream-bouncy-fresh-pink","marka":"Maybelline","isim":"Dream Bouncy Blush","kategori":"allik","renk_adi":"Fresh Pink","hex":"#ecc3d5","finish":"krem-pudra","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"Silikon elastomer formül. Pudra kadar hafif, krem gibi cilde yerleşir.","icerik_ozeti":"Silikon elastomer","yorum":"Parmakla sürdüğünde cilde kaynıyor — krem allık sevenler için."},
+  {"id":"maybelline-dream-bouncy-peach-satin","marka":"Maybelline","isim":"Dream Bouncy Blush","kategori":"allik","renk_adi":"Peach Satin","hex":"#ecbaba","finish":"krem-pudra","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Saten şeftali tonu. Sıcak ciltlerde bronzlaşmış görünüm.","icerik_ozeti":"Silikon elastomer","yorum":"Sıcak tenle bu şeftali tonu yaz/ilkbahar için biçilmiş kaftan."},
+  {"id":"maybelline-deep-wine","marka":"Maybelline","isim":"Fit Me Blush","kategori":"allik","renk_adi":"Deep Wine","hex":"#C04A5B","finish":"mat pudra","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Koyu şarap tonu. Soğuk ciltlerde belirgin, mat etki.","icerik_ozeti":"Hafif pudra formül","yorum":"Soğuk ten + şarap allık = dramatik ama doğal bir hava."},
+  {"id":"nyx-rouge-cream-tickled","marka":"NYX Professional Makeup","isim":"Rouge Cream Blush","kategori":"allik","renk_adi":"Tickled","hex":"#EC6E71","finish":"krem","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"Kadifemsi mineral krem allık. Işıltılı renk geçişi.","icerik_ozeti":"Mineral formül","yorum":"Bu rengi sürdüğünde 'ben yürüyüşten döndüm' havası veriyorsun — en doğal renk."},
+  {"id":"nyx-rouge-cream-boho-chic","marka":"NYX Professional Makeup","isim":"Rouge Cream Blush","kategori":"allik","renk_adi":"Boho Chic","hex":"#E4878F","finish":"krem","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"Soğuk pembe ton. Mineral krem formül ile şeer ışıltılı yanak rengi.","icerik_ozeti":"Mineral formül","yorum":"Soğuk tene bu pembe gerçekten güzel oturuyor — doğal ama fark edilir."},
+  {"id":"nyx-baked-blush-ladylike","marka":"NYX Professional Makeup","isim":"Baked Blush","kategori":"allik","renk_adi":"Ladylike","hex":"#FAD1CD","finish":"pırıltılı","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["normal","karma"],"gorsel":"","aciklama":"Fırınlanmış lüks formül. Pigment dolu, doğal parlaklık.","icerik_ozeti":"Fırınlanmış lüks formül","yorum":"Pırıltılı allık korkutmasın — bu çok ince bir parıltı, hiç abartmıyor."},
+  {"id":"golden-rose-blush-coral-reef","marka":"Golden Rose","isim":"Blush-On","kategori":"allik","renk_adi":"Coral Reef","hex":"#F08060","finish":"pudra","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Mercan tonlu allık. Sıcak ciltlere taze ve canlı görünüm.","icerik_ozeti":"Pudra formül","yorum":"Sıcak ten için yazın vazgeçilmez allığı — taze bir hava yaratıyor."},
+  {"id":"golden-rose-blush-rose-petal","marka":"Golden Rose","isim":"Blush-On","kategori":"allik","renk_adi":"Rose Petal","hex":"#E87888","finish":"pudra","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Gül yapraklı soğuk pembe. Soğuk ciltlerde tatlı ve taze.","icerik_ozeti":"Pudra formül","yorum":"Soğuk ten + gül pembesi = herkesin 'ne kadar taze görünüyorsun' diyeceği kombinasyon."},
+  {"id":"flormar-baked-warm-flush","marka":"Flormar","isim":"Baked Blush","kategori":"allik","renk_adi":"Warm Flush","hex":"#E89878","finish":"pırıltılı","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["normal","karma"],"gorsel":"","aciklama":"Fırınlanmış şeftali-turuncu. Sıcak tenle mercan parıltısı.","icerik_ozeti":"Fırınlanmış pudra","yorum":"Sıcak tende bu allık bayılacaksın — bronz glow etkisi inanılmaz."},
+  {"id":"mac-powder-blush-peaches","marka":"MAC","isim":"Powder Blush","kategori":"allik","renk_adi":"Peaches","hex":"#E8906A","finish":"pudra","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"MAC'in ikonik şeftali allığı. Warm bir parlaklık.","icerik_ozeti":"Silika, Mika","yorum":"MAC'in en klasik rengi — uzun süredir üretiliyor çünkü herkes seviyor."},
+  {"id":"mac-powder-blush-raizin","marka":"MAC","isim":"Powder Blush","kategori":"allik","renk_adi":"Raizin","hex":"#C45870","finish":"pudra","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Derin soğuk berry allık. Dramatik ama sofistike.","icerik_ozeti":"Silika, Mika","yorum":"Soğuk ten + bu koyu berry allık = çarpıcı bir görünüm garantisi."},
+  {"id":"charlotte-tilbury-cheek-swish","marka":"Charlotte Tilbury","isim":"Cheek to Chic Blush","kategori":"allik","renk_adi":"Swish","hex":"#F0C0B8","finish":"pudra","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Nötr toz pembe allık. Her cilt tonuyla çalışan ışıltılı finish.","icerik_ozeti":"Mika, E vitamini","yorum":"Her tene uyum sağlayan nötr allık — fiyatına değer çünkü uzun süre devam ediyor."},
+  {"id":"fenty-beauty-blush-paradise-punch","marka":"Fenty Beauty","isim":"Snap Shadows Blush","kategori":"allik","renk_adi":"Paradise Punch","hex":"#E06878","finish":"pudra","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Soğuk canlı pembe. Rihanna'nın favorisi dedikleri ton.","icerik_ozeti":"Pigment yoğun pudra formül","yorum":"Soğuk tende bu canlı pembe — tek allıkla tüm farkı yaratan seçim."},
+  {"id":"nars-blush-orgasm","marka":"NARS","isim":"Blush","kategori":"allik","renk_adi":"Orgasm","hex":"#E8906A","finish":"pırıltılı","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Dünyanın en ünlü allığı. Şeftali-altın pırıltı kombinasyonu.","icerik_ozeti":"Mika, altın pırıltı","yorum":"Sıcak ten + NARS Orgasm = Instagram'da sizi filter sandıkları makyaj."},
+
+  {"id":"urban-decay-half-baked","marka":"Urban Decay","isim":"Naked Singles Eye Shadow","kategori":"goz_fari","renk_adi":"Half Baked","hex":"#C89060","finish":"shimmer","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Altın-bronz shimmer. Sıcak ciltlerde muhteşem parlar.","icerik_ozeti":"Silika, Mika","yorum":"Sıcak tenin varsa bu altın göz farı seni Cleopatra gibi gösterir."},
+  {"id":"urban-decay-hustle","marka":"Urban Decay","isim":"Naked Singles Eye Shadow","kategori":"goz_fari","renk_adi":"Hustle","hex":"#8A6040","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Derin kahve mat. Smoky göz için vazgeçilmez.","icerik_ozeti":"Silika","yorum":"Sıcak tenin varsa bu kahveyi krease'e sürdüğünde gözlerin derinleşiyor."},
+  {"id":"urban-decay-blackout","marka":"Urban Decay","isim":"Naked Singles Eye Shadow","kategori":"goz_fari","renk_adi":"Blackout","hex":"#202020","finish":"mat","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Siyah mat. Derin smoky göz için nihai temel renk.","icerik_ozeti":"Silika","yorum":"Her cilt tonuna uyan evrensel siyah — smoky makyajın temeli."},
+  {"id":"urban-decay-toasted","marka":"Urban Decay","isim":"Naked Singles Eye Shadow","kategori":"goz_fari","renk_adi":"Toasted","hex":"#A87850","finish":"shimmer","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Kavrulmuş bronz shimmer. Sıcak gözler için.","icerik_ozeti":"Silika, Mika","yorum":"Sıcak tende bu bronz shimmer gözlere ışık veriyor — tek renk bile yeterli."},
+  {"id":"nyx-born-to-glow-moonbeam","marka":"NYX Professional Makeup","isim":"Born to Glow Shimmer","kategori":"goz_fari","renk_adi":"Moonbeam","hex":"#F5D090","finish":"shimmer","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Altın ışıltı shimmer. Göze ışık verir.","icerik_ozeti":"Mika","yorum":"İç köşeye veya lid'e sürdüğünde gözler iki kat büyük görünüyor."},
+  {"id":"nyx-born-to-glow-rose-quartz","marka":"NYX Professional Makeup","isim":"Born to Glow Shimmer","kategori":"goz_fari","renk_adi":"Rose Quartz","hex":"#E8B0B8","finish":"shimmer","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Gül kuvars pembe shimmer. Soğuk ciltlerde romantik göz.","icerik_ozeti":"Mika","yorum":"Soğuk tende bu pembe shimmer ile badem göz efekti yaratabilirsin."},
+  {"id":"mac-eye-shadow-satin-taupe","marka":"MAC","isim":"Eye Shadow","kategori":"goz_fari","renk_adi":"Satin Taupe","hex":"#987060","finish":"saten","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Nötr taupe saten. Her cilt tonuyla uyumlu günlük temel renk.","icerik_ozeti":"Silika","yorum":"Her tene uyan o 'hiç düşünmeden al' göz farlarından."},
+  {"id":"mac-eye-shadow-cranberry","marka":"MAC","isim":"Eye Shadow","kategori":"goz_fari","renk_adi":"Cranberry","hex":"#802040","finish":"mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Derin kırmızı-mürdüm mat. Soğuk gözler için dramatik.","icerik_ozeti":"Silika","yorum":"Soğuk tende bu kırmızımsı ton göz çukuruna uygulandığında büyüleyici."},
+  {"id":"charlotte-tilbury-pillow-talk-shadow","marka":"Charlotte Tilbury","isim":"Luxury Eye Shadow","kategori":"goz_fari","renk_adi":"Pillow Talk","hex":"#E8A898","finish":"shimmer","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Pillow Talk koleksiyonunun göz farı versiyonu. Romantik ışıltı.","icerik_ozeti":"Mika, E vitamini","yorum":"Ruj ile birlikte kullanınca o tam Pillow Talk bakışı elde ediyorsun."},
+  {"id":"flormar-eye-shadow-smoky-brown","marka":"Flormar","isim":"Eye Shadow","kategori":"goz_fari","renk_adi":"Smoky Brown","hex":"#604030","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Derin kahve mat. Smoky göz temeli.","icerik_ozeti":"Silika","yorum":"Pahalı smoky göz setlerine gerek yok — bu Flormar tonu işini görüyor."},
+  {"id":"flormar-eye-shadow-shimmer-bronze","marka":"Flormar","isim":"Eye Shadow","kategori":"goz_fari","renk_adi":"Shimmer Bronze","hex":"#A87040","finish":"shimmer","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Bronz shimmer. Sıcak ışıltı seven ciltler için.","icerik_ozeti":"Mika","yorum":"Bu bronz shimmer ile kapı dışarı çıkmak için tek renk yeterli."},
+  {"id":"flormar-eye-shadow-plum","marka":"Flormar","isim":"Eye Shadow","kategori":"goz_fari","renk_adi":"Plum","hex":"#702850","finish":"mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Derin mürdüm mat. Soğuk ciltlerde güçlü göz makyajı.","icerik_ozeti":"Silika","yorum":"Soğuk ten + mor göz + makyajsız dudak = kusursuz denge."},
+  {"id":"golden-rose-eye-shadow-champagne","marka":"Golden Rose","isim":"Eye Shadow","kategori":"goz_fari","renk_adi":"Champagne","hex":"#F0D0A0","finish":"shimmer","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Şampanya altın shimmer. Sıcak ciltlerde muhteşem.","icerik_ozeti":"Mika","yorum":"Ucuz fiyata lüks göz — sıcak tende gözlerin yıldızlar gibi parlıyor."},
+  {"id":"catrice-eye-sand-storm","marka":"Catrice","isim":"Absolute Eye Colour","kategori":"goz_fari","renk_adi":"Sand Storm","hex":"#D0A878","finish":"saten","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Kum fırtınası saten ton. Hafif ışıltılı günlük göz.","icerik_ozeti":"Silika, Mika","yorum":"Çalışmak için harika — ofiste parlak değil ama sıkıcı da değil."},
+  {"id":"catrice-eye-lilac-haze","marka":"Catrice","isim":"Absolute Eye Colour","kategori":"goz_fari","renk_adi":"Lilac Haze","hex":"#A888C0","finish":"mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma"],"gorsel":"","aciklama":"Leylak-mor mat. Soğuk ciltlerde taze ve modern.","icerik_ozeti":"Silika","yorum":"Soğuk tende lila göz şu an çok trend — Catrice'in bütçe dostu versiyonu."},
+  {"id":"huda-beauty-mirage","marka":"Huda Beauty","isim":"Desert Dusk Palette","kategori":"goz_fari","renk_adi":"Mirage","hex":"#D09060","finish":"shimmer","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Çöl altın shimmer. Huda'nın ikonik Desert Dusk paletinden.","icerik_ozeti":"Mika","yorum":"Sıcak tenin varsa bu altın shimmer ile bambaşka bir atmosfer yaratıyorsun."},
+
+  {"id":"maybelline-sky-high-black","marka":"Maybelline","isim":"Lash Sensational Sky High","kategori":"maskara","renk_adi":"Black","hex":"#1A1A1A","finish":"hacimli + uzatıcı","undertone_uyum":["sıcak","soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Viral olan maskara. Kirpikleri uçtan uca uzatır, hacim verir.","icerik_ozeti":"Bambu özü, Hindistan cevizi yağı","yorum":"Neden bu kadar viral? Çünkü gerçekten her kirpiği kaplıyor — siyah kaş boyalı efekti."},
+  {"id":"maybelline-sky-high-waterproof","marka":"Maybelline","isim":"Lash Sensational Sky High Waterproof","kategori":"maskara","renk_adi":"Waterproof Black","hex":"#1A1A1A","finish":"suya dayanıklı + uzatıcı","undertone_uyum":["sıcak","soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Sky High'ın suya dayanıklı versiyonu. Havuz da dahil.","icerik_ozeti":"Bambu özü","yorum":"Plaja veya yağmura gidiyorsan bu olmazsa olmaz — soluğu var suyun altında."},
+  {"id":"loreal-telescopic-carbon-black","marka":"L'Oreal Paris","isim":"Telescopic Mascara","kategori":"maskara","renk_adi":"Carbon Black","hex":"#0D0D0D","finish":"uzatıcı + ayırıcı","undertone_uyum":["sıcak","soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Teleskopik fırça. Her kirpiği tek tek tanımlar ve uzatır.","icerik_ozeti":"Panthenol","yorum":"Kirpikleri birbirine yapıştırmadan uzatmak istiyorsan bu fırça tasarımı mükemmel."},
+  {"id":"nyx-on-the-rise-black","marka":"NYX Professional Makeup","isim":"On The Rise Volume Liftscara","kategori":"maskara","renk_adi":"Black","hex":"#1A1A1A","finish":"hacimli + kıvırtıcı","undertone_uyum":["sıcak","soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Kirpikleri yukarı kaldırır ve hacim verir. Kıvırtıcı eklentisiz.","icerik_ozeti":"Vitamin E","yorum":"Düz kirpikler için biçilmiş kaftan — kıvırtma aleti kullanmadan kıvırtıcı etki."},
+  {"id":"rimmel-scandaleyes-black","marka":"Rimmel","isim":"ScandalEyes Mascara","kategori":"maskara","renk_adi":"Black","hex":"#0D0D0D","finish":"hacimli + uzatıcı","undertone_uyum":["sıcak","soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Dramatik hacim ve uzunluk. Sahne hazır görünüm.","icerik_ozeti":"Panthenol, Ceramide","yorum":"Sahte kirpik efekti isteyenler için — tek kat bile fark yaratıyor."},
+  {"id":"flormar-full-lash-black","marka":"Flormar","isim":"Full Lash Mascara","kategori":"maskara","renk_adi":"Black","hex":"#1A1A1A","finish":"hacimli","undertone_uyum":["sıcak","soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Tam dolgunluk. Her kirpiği kaplar, dökülmez.","icerik_ozeti":"Vitamin E","yorum":"Flormar her zaman fiyat-performans şampiyonu — bu da öyle."},
+  {"id":"golden-rose-3d-mascara-black","marka":"Golden Rose","isim":"3D Volume Mascara","kategori":"maskara","renk_adi":"Intense Black","hex":"#0D0D0D","finish":"3D hacim + uzatıcı","undertone_uyum":["sıcak","soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"3D fırça teknolojisi. Kirpiklere her açıdan pigment.","icerik_ozeti":"Panthenol","yorum":"Derin siyahıyla sahte kirpik gibi duruyor — özellikle ışık altında."},
+  {"id":"charlotte-tilbury-push-up-black","marka":"Charlotte Tilbury","isim":"Pillow Talk Push Up Lashes Mascara","kategori":"maskara","renk_adi":"Feline Black","hex":"#1A1A1A","finish":"kıvırtıcı + uzatıcı","undertone_uyum":["sıcak","soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Kirpikleri yukarı kaldırır, uzatır. Pillow Talk koleksiyonundan.","icerik_ozeti":"Vitamin E, Ceramide","yorum":"Charlotte Tilbury sihirli fırçası gerçekten farklı bir şekil veriyor — lüks his."},
+  {"id":"mac-false-lash-effect-black","marka":"MAC","isim":"False Lash Effect Mascara","kategori":"maskara","renk_adi":"Black","hex":"#0D0D0D","finish":"sahte kirpik efekti","undertone_uyum":["sıcak","soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Sahte kirpik efekti. MAC'in en dramatik maskara formülü.","icerik_ozeti":"Ceramide, Vaks","yorum":"Gerçekten sahte kirpik taktınız mı diye soruyorlar — tek kat sonrası."},
+  {"id":"loreal-telescopic-waterproof","marka":"L'Oreal Paris","isim":"Telescopic Waterproof Mascara","kategori":"maskara","renk_adi":"Blackest Black","hex":"#000000","finish":"suya dayanıklı + uzatıcı","undertone_uyum":["sıcak","soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Suya dayanıklı teleskopik formül. Yaz ve spor aktiviteleri için.","icerik_ozeti":"Panthenol, Su dayanıklı polimer","yorum":"Yüzdükten sonra bile kirpikler yerinde — su geçirmez dedikleri bu."},
+
+  {"id":"maybelline-fit-me-concealer-fair","marka":"Maybelline","isim":"Fit Me Concealer","kategori":"kapatici","renk_adi":"Fair","hex":"#F5D5B5","finish":"mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Hafif açık ton. Göz altını ve lekeleri örter.","icerik_ozeti":"Vitamin E","yorum":"Fit Me kapatıcının formatı mükemmel — ince, tam oturtuyor."},
+  {"id":"maybelline-fit-me-concealer-light","marka":"Maybelline","isim":"Fit Me Concealer","kategori":"kapatici","renk_adi":"Light","hex":"#ECC49A","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Sıcak açık ton. Göz altını kararmalarını gizler.","icerik_ozeti":"Vitamin E","yorum":"Sıcak tende göz altı halkaları için en iyi değer-performans kapatıcı."},
+  {"id":"maybelline-fit-me-concealer-medium","marka":"Maybelline","isim":"Fit Me Concealer","kategori":"kapatici","renk_adi":"Medium","hex":"#D4A07A","finish":"mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Orta ton nötr. Leke ve kızarıklıkları örter.","icerik_ozeti":"Vitamin E","yorum":"Orta ton için standart başvuru — neredeyse her ten tonuyla uyuşuyor."},
+  {"id":"maybelline-fit-me-concealer-tan","marka":"Maybelline","isim":"Fit Me Concealer","kategori":"kapatici","renk_adi":"Tan","hex":"#C08060","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","kapsama":"orta-tam","aciklama":"Koyu sıcak ten için kapatıcı. Göz altı ve leke gizleyici.","icerik_ozeti":"Vitamin E","yorum":"Koyu sıcak tende göz altı için birebir eşleşme."},
+  {"id":"loreal-infallible-vanilla","marka":"L'Oreal Paris","isim":"Infallible More Than Concealer","kategori":"kapatici","renk_adi":"Vanilla","hex":"#F0D0B0","finish":"mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","kapsama":"tam","aciklama":"Yüksek kapatıcılık. 24 saat kalıcı.","icerik_ozeti":"Hyalüronik asit","yorum":"Lekeleri kapatmak istiyorsan tam kapatıcı formül şart — bu iş yapıyor."},
+  {"id":"loreal-infallible-cashew","marka":"L'Oreal Paris","isim":"Infallible More Than Concealer","kategori":"kapatici","renk_adi":"Cashew","hex":"#D4A07A","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","kapsama":"tam","aciklama":"Sıcak orta ton tam kapatıcı. Uzun süre kalıcı.","icerik_ozeti":"Hyalüronik asit","yorum":"Sıcak tende koyu halka varsa bu tam kapatamazsın deme."},
+  {"id":"nyx-hd-concealer-porcelain","marka":"NYX Professional Makeup","isim":"HD Photogenic Concealer","kategori":"kapatici","renk_adi":"Porcelain","hex":"#F5E0C8","finish":"hafif mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","kapsama":"orta","aciklama":"HD fotoğraf performansı. Işıkta da karanlıkta da pürüzsüz.","icerik_ozeti":"Vitamin E","yorum":"Fotoğraf çekimi olacak günlerde bu kapatıcı ile rahat et — kamera görünmüyor."},
+  {"id":"nyx-hd-concealer-buff","marka":"NYX Professional Makeup","isim":"HD Photogenic Concealer","kategori":"kapatici","renk_adi":"Buff","hex":"#E0C0A0","finish":"hafif mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","kapsama":"orta","aciklama":"Sıcak orta ton HD kapatıcı. Gece-gündüz mükemmel cilt.","icerik_ozeti":"Vitamin E","yorum":"Sıcak tene bu buff tonu pürüzsüz oturuyor — temel kapatıcı olarak almaya değer."},
+  {"id":"golden-rose-moisture-concealer-light","marka":"Golden Rose","isim":"Moisture Fit Concealer","kategori":"kapatici","renk_adi":"Light","hex":"#F0D5B8","finish":"nemlendirici mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","kapsama":"orta","aciklama":"Nem içerikleriyle zengin. Kuru ciltlere kapatıcılık + bakım.","icerik_ozeti":"Hyalüronik asit, Aloe vera","yorum":"Kuru ciltte çoğu kapatıcı krepe çeker — bu atmıyor."},
+  {"id":"catrice-liquid-camouflage-porcelain","marka":"Catrice","isim":"Liquid Camouflage Concealer","kategori":"kapatici","renk_adi":"Porcelain","hex":"#F5D5B5","finish":"mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","kapsama":"tam","aciklama":"Kamuflaj seviyesinde kapatıcılık. Lekeleri, morlukları örter.","icerik_ozeti":"Silika","yorum":"Kamuflaj diyen yalan söylemiyor — akne lekeleri için şimdiye kadar denediğim en iyi bütçeli seçenek."},
+  {"id":"mac-studio-fix-concealer-nw20","marka":"MAC","isim":"Studio Fix 24-Hour Concealer","kategori":"kapatici","renk_adi":"NW20","hex":"#E8C09A","finish":"mat","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","kapsama":"tam","aciklama":"24 saat kapatıcılık. MAC Studio Fix'in kapatıcı versiyonu.","icerik_ozeti":"SPF 35","yorum":"Sıcak tende SPF'li kapatıcı istiyorsan MAC'in bu ürününe bak."},
+  {"id":"charlotte-tilbury-magic-away-fair","marka":"Charlotte Tilbury","isim":"Magic Away Concealer","kategori":"kapatici","renk_adi":"Fair","hex":"#F5D5C0","finish":"pürüzsüz mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","kapsama":"orta-tam","aciklama":"Sihrini göz altına yansıt. Peptit içerikli büyük kapasiteli kapatıcı.","icerik_ozeti":"Peptidler, Hyalüronik asit","yorum":"Fiyatlı ama neden? Çünkü gerçekten krepe çekmiyor — kuru ciltte mucize."},
+  {"id":"charlotte-tilbury-magic-away-medium","marka":"Charlotte Tilbury","isim":"Magic Away Concealer","kategori":"kapatici","renk_adi":"Medium","hex":"#DCA882","finish":"pürüzsüz mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","kapsama":"orta-tam","aciklama":"Orta ton peptit içerikli kapatıcı.","icerik_ozeti":"Peptidler, Hyalüronik asit","yorum":"Orta ton nötr ciltte göz altına mükemmel yatıyor."},
+  {"id":"nyx-hd-concealer-beige","marka":"NYX Professional Makeup","isim":"HD Photogenic Concealer","kategori":"kapatici","renk_adi":"Beige","hex":"#D4A882","finish":"hafif mat","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","kapsama":"orta","aciklama":"Nötr bej HD kapatıcı. Fotoğrafta da gerçekte de pürüzsüz.","icerik_ozeti":"Vitamin E","yorum":"Nötr orta ton için güvenilir her-zaman-hazır kapatıcı."},
+
+  {"id":"maybelline-master-chrome-gold","marka":"Maybelline","isim":"Master Chrome Metallic Highlighter","kategori":"aydinlatici","renk_adi":"Molten Gold","hex":"#D4A040","finish":"metalik pırıltılı","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Eriyik altın metalik. Işıl ışıl, yoğun metalik parlaklık.","icerik_ozeti":"Mika, altın pigment","yorum":"Sıcak tende bu altın aydınlatıcıyla sanki güneşin kaynağı sensin."},
+  {"id":"maybelline-master-chrome-rose-gold","marka":"Maybelline","isim":"Master Chrome Metallic Highlighter","kategori":"aydinlatici","renk_adi":"Molten Rose Gold","hex":"#D49080","finish":"metalik pırıltılı","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Eriyik rose gold metalik. Nötr ciltlerde romantik ışıltı.","icerik_ozeti":"Mika, rose gold pigment","yorum":"Nötr tene rose gold aydınlatıcı — düğün-nişan gibi özel günler için biçilmiş."},
+  {"id":"nyx-born-to-glow-gleam","marka":"NYX Professional Makeup","isim":"Born to Glow Liquid Highlighter","kategori":"aydinlatici","renk_adi":"Gleam","hex":"#F0D890","finish":"sıvı ışıltılı","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"Sıcak altın ışıltı. Fondöten altına veya üstüne damlat.","icerik_ozeti":"Mika","yorum":"Fondötenin altına bir damla karıştır — setten çıkmış gibi cilt efekti."},
+  {"id":"nyx-born-to-glow-synthetica","marka":"NYX Professional Makeup","isim":"Born to Glow Liquid Highlighter","kategori":"aydinlatici","renk_adi":"Synthetica","hex":"#E0C0D0","finish":"sıvı ışıltılı","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"Soğuk sedef-pembe ışıltı. Soğuk ciltlerde ay ışığı efekti.","icerik_ozeti":"Mika","yorum":"Soğuk tende bu sedef ışıltı moonlight efekti yaratıyor — büyüleyici."},
+  {"id":"golden-rose-highlighter-champagne","marka":"Golden Rose","isim":"Highlighter","kategori":"aydinlatici","renk_adi":"Champagne","hex":"#F5D890","finish":"pırıltılı","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Şampanya altın pırıltı. Sıcak ciltlerde lüks parlaklık.","icerik_ozeti":"Mika, E vitamini","yorum":"Sıcak tende bütçe dostu şampanya aydınlatıcı — fiyatına göre kalitesi şaşırtıcı."},
+  {"id":"golden-rose-highlighter-rose-gold","marka":"Golden Rose","isim":"Highlighter","kategori":"aydinlatici","renk_adi":"Rose Gold","hex":"#E0A890","finish":"pırıltılı","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Rose gold pırıltı. Nötr ciltlerde romantik ışıltı.","icerik_ozeti":"Mika","yorum":"Nötr tende bu rose gold allık kemiğine sürdüğünde eşsiz bir yumuşaklık veriyor."},
+  {"id":"golden-rose-highlighter-moonlight","marka":"Golden Rose","isim":"Highlighter","kategori":"aydinlatici","renk_adi":"Moonlight","hex":"#F0E8D0","finish":"pırıltılı","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal"],"gorsel":"","aciklama":"Ay ışığı sedef. Çok ince pırıltı, sadece ışık gibi.","icerik_ozeti":"Mika","yorum":"Çok parlıyorum diye korkan var mı? Bu aydınlatıcı çok doğal — fark edilir ama abartılı değil."},
+  {"id":"charlotte-tilbury-flawless-filter-fair","marka":"Charlotte Tilbury","isim":"Flawless Filter","kategori":"aydinlatici","renk_adi":"1 Fair","hex":"#F5D5B5","finish":"ışıltılı serum","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Işıltılı primer/fondöten filtresi. 'Filter' efektini gerçek hayata taşır.","icerik_ozeti":"Hyalüronik asit, Mika","yorum":"Instagram filtresini gerçek yüzüne taşıyan ürün — tek başına bile yeterli."},
+  {"id":"charlotte-tilbury-flawless-filter-medium","marka":"Charlotte Tilbury","isim":"Flawless Filter","kategori":"aydinlatici","renk_adi":"3 Medium","hex":"#E0B88A","finish":"ışıltılı serum","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Sıcak orta ton ışıltılı filtre. Fondöten altına karıştır.","icerik_ozeti":"Hyalüronik asit, Mika","yorum":"Sıcak tende bu ton ile o 'filmed in golden hour' makyajı yakalıyorsun."},
+  {"id":"fenty-beauty-killawatt","marka":"Fenty Beauty","isim":"Killawatt Freestyle Highlighter","kategori":"aydinlatici","renk_adi":"Who Needs Clothes","hex":"#D4A060","finish":"metalik pırıltılı","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Rihanna'nın en çok sevdiği aydınlatıcı. Derin altın metalik.","icerik_ozeti":"Mika, altın pigment","yorum":"Sıcak koyu ciltlerde bu aydınlatıcı ile cilt neredeyse iç ışık saçıyor."},
+  {"id":"mac-mineralize-soft-and-gentle","marka":"MAC","isim":"Mineralize Skinfinish","kategori":"aydinlatici","renk_adi":"Soft and Gentle","hex":"#E8C890","finish":"ışıltılı pudra","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"MAC'in ikonik mineral aydınlatıcısı. İnce ışıltı, lüks his.","icerik_ozeti":"Mika, mineral pigmentler","yorum":"MAC Soft and Gentle yıllardır liste başında — sebebi var, o mükemmel ince pırıltı."},
+  {"id":"nars-illuminator-orgasm","marka":"NARS","isim":"Illuminator","kategori":"aydinlatici","renk_adi":"Orgasm","hex":"#E8906A","finish":"sıvı pırıltılı","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"NARS Orgasm'ın aydınlatıcı formu. Şeftali-altın ışıltı.","icerik_ozeti":"Mika","yorum":"Sıcak tende NARS Orgasm aydınlatıcı ile filtresiz fotoğrafa hazırsın."},
+  {"id":"huda-beauty-nymph-platinum","marka":"Huda Beauty","isim":"N.Y.M.P.H. Highlighter","kategori":"aydinlatici","renk_adi":"Platinum Blonde","hex":"#F0E0C0","finish":"pırıltılı","undertone_uyum":["nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Nötr platin ışıltı. Her ciltte sedef parlaklık.","icerik_ozeti":"Mika, E vitamini","yorum":"Nötr tene platin aydınlatıcı — sofistike, abartılı değil, lüks görünüyor."},
+  {"id":"nyx-mascara-mavi","marka":"NYX Professional Makeup","isim":"Total Control Fan Mascara","kategori":"maskara","renk_adi":"Electric Blue","hex":"#1E5FBF","finish":"ayırıcı + renkli","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Elektrik mavi renkli maskara. Kirpiklere renk ve hacim katar.","icerik_ozeti":"Vitamin E, Su dayanıklı pigment","yorum":"Beyaz gözlü ve soğuk tenli biri için mavi maskara tamamen farklı bir çekicilik katıyor."},
+  {"id":"loreal-mascara-mor","marka":"L'Oreal Paris","isim":"Voluminous Color Burst Mascara","kategori":"maskara","renk_adi":"Violet","hex":"#7030A0","finish":"hacimli + renkli","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Derin menekşe mor. Yeşil ve ela gözlerde inanılmaz derinlik yaratır.","icerik_ozeti":"Pigment kompleksi, Lash boosting formula","yorum":"Yeşil ya da ela gözlerin varsa bu mor maskara gözlerini büyütüyor — bunu dene ve şaşır."},
+  {"id":"flormar-mascara-bordo","marka":"Flormar","isim":"Coloured Mascara","kategori":"maskara","renk_adi":"Burgundy","hex":"#7A1E2A","finish":"hacimli + renkli","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Derin bordo-mürdüm ton. Kahverengi gözlerde sıcak derinlik.","icerik_ozeti":"Vitamin E","yorum":"Kahve gözlüysen bordo maskara ile gözlerin fındık rengi daha da öne çıkıyor."},
+  {"id":"golden-rose-mascara-yesil","marka":"Golden Rose","isim":"Coloured Mascara","kategori":"maskara","renk_adi":"Emerald Green","hex":"#1A6B40","finish":"uzatıcı + renkli","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Zümrüt yeşili renkli maskara. Farklılık arayan ruhlar için.","icerik_ozeti":"Panthenol","yorum":"Klasikten çıkmak istiyorsan bu yeşil maskara hem cesur hem de şık bir seçim."},
+  {"id":"maybelline-mascara-bakir","marka":"Maybelline","isim":"Lash Sensational Color Burst","kategori":"maskara","renk_adi":"Copper Bronze","hex":"#B05C20","finish":"hacimli + renkli","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Bakır bronz renkli maskara. Sıcak tenli esmer güzellere özel.","icerik_ozeti":"Bambu özü, Metalik pigment","yorum":"Sıcak koyu tene bakır maskara — altın küpelerle kombine edince bak seyret."},
+  {"id":"catrice-mascara-mavi-koyu","marka":"Catrice","isim":"Lash Blast Volume Colour","kategori":"maskara","renk_adi":"Midnight Blue","hex":"#1A2C5A","finish":"hacimli + renkli","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Lacivert-mavi renkli maskara. Siyah kadar dramatik ama daha yaratıcı.","icerik_ozeti":"Panthenol, Ceramide","yorum":"Siyahın yerine geçecek en güzel alternatif — soğuk tende gözleri derinleştiriyor."},
+  {"id":"urban-decay-shadow-electric","marka":"Urban Decay","isim":"Eyeshadow Single","kategori":"goz_fari","renk_adi":"Electric","hex":"#2060D0","finish":"glitter","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Elektrik mavi glitter. Sahne hazır, festival enerjisi.","icerik_ozeti":"Mika, Glitter pigment","yorum":"Festival veya gece çıkışı için tek renk yeterli — bu elektrik mavi konuşturuyor."},
+  {"id":"nyx-shadow-neon-green","marka":"NYX Professional Makeup","isim":"Vivid Brights Eye Shadow","kategori":"goz_fari","renk_adi":"Vivid Lime","hex":"#78CC20","finish":"mat","undertone_uyum":["sıcak","nötr"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Neon sarı-yeşil. Alt göze veya iç köşeye sürmek için ideal.","icerik_ozeti":"Silika, Neon pigment","yorum":"Sadece alt göze bir çizgi halinde sürmek bile insanları durduruyor — cesursan dene."},
+  {"id":"huda-beauty-shadow-turuncu","marka":"Huda Beauty","isim":"Desert Dusk Palette","kategori":"goz_fari","renk_adi":"Spice","hex":"#D05020","finish":"shimmer","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Parlak bakır-turuncu shimmer. Sıcak gözler için dramatik canlılık.","icerik_ozeti":"Mika, Shimmer pigment","yorum":"Sıcak tende bu turuncu shimmer ile gözlerin ateş gibi yanıyor — makyaj sanatçısı etkisi."},
+  {"id":"charlotte-tilbury-shadow-violet","marka":"Charlotte Tilbury","isim":"Luxury Eye Shadow","kategori":"goz_fari","renk_adi":"Fallen Angel","hex":"#5C2080","finish":"shimmer","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Derin menekşe-mor shimmer. Soğuk ciltlerde büyüleyici derinlik.","icerik_ozeti":"Mika, E vitamini","yorum":"Soğuk ten + mor shimmer = herkesin 'ne sürdün?' diye soracağı göz makyajı."},
+  {"id":"catrice-shadow-turkuaz","marka":"Catrice","isim":"Absolute Eye Colour","kategori":"goz_fari","renk_adi":"Aqua Dream","hex":"#20A0B0","finish":"shimmer","undertone_uyum":["soğuk","nötr"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Turkuaz shimmer. Mavi ve yeşil gözlerde şaşırtıcı derinlik.","icerik_ozeti":"Silika, Mika","yorum":"Mavi ya da yeşil gözlüysen bu turkuaz shimmer ile gözlerin deniz gibi parlar."},
+  {"id":"flormar-shadow-sari","marka":"Flormar","isim":"Eye Shadow","kategori":"goz_fari","renk_adi":"Lemon Drop","hex":"#F0D020","finish":"shimmer","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Parlak limon sarısı shimmer. Yaz makyajının en cesur rengi.","icerik_ozeti":"Mika","yorum":"Yaz aylarında siyah göz yerine bu sarıyı denemeye hazır mısın? Fark inanılmaz."},
+  {"id":"mac-shadow-pink-neon","marka":"MAC","isim":"Eye Shadow","kategori":"goz_fari","renk_adi":"Fuchsia Shock","hex":"#D01880","finish":"mat","undertone_uyum":["soğuk"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Neon fuşya mat. Pop art cesaret isteyenler için.","icerik_ozeti":"Silika","yorum":"Soğuk tende bu neon fuşya ile göz makyajın bir sanat eserine dönüşüyor."},
+  {"id":"golden-rose-shadow-mercan","marka":"Golden Rose","isim":"Eye Shadow","kategori":"goz_fari","renk_adi":"Coral Reef","hex":"#E06040","finish":"shimmer","undertone_uyum":["sıcak"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Parlak mercan shimmer. Sıcak ciltlerde taze ve enerjik göz.","icerik_ozeti":"Mika","yorum":"Yaz esmerliğiyle bu mercan shimmer mükemmel uyum sağlıyor — bronzlaşmış ciltte muhteşem."},
+
+  {"id":"cerave-foaming-cleanser","marka":"CeraVe","isim":"Foaming Facial Cleanser","kategori":"temizleyici","renk_adi":"Köpük Jel","hex":"#A8D8E8","finish":"köpüklü","undertone_uyum":["yağlı","karma"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Ceramide ve niacinamide içerikli köpük temizleyici. Yağlı ve karma ciltlerde gözenekleri temizler.","icerik_ozeti":"Ceramide, Niacinamide, Hyalüronik Asit","yorum":"Yağlı cilt varsa bu köpüğü bir dene — sıkı ama nem bariyerini bozmadan temizliyor."},
+  {"id":"cerave-hydrating-cleanser","marka":"CeraVe","isim":"Hydrating Facial Cleanser","kategori":"temizleyici","renk_adi":"Kremsi Jel","hex":"#D8EEF5","finish":"kremsi","undertone_uyum":["kuru","normal"],"cilt_tipi_uyum":["kuru","normal","hassas"],"gorsel":"","aciklama":"Ceramide ve hyalüronik asit içerikli nemlendirici temizleyici. Kuru ciltler için ideal.","icerik_ozeti":"Ceramide, Hyalüronik Asit, Glycerin","yorum":"Kuru ciltliler biliyor — bu temizleyici yüzü yıkadıktan sonra bile kuruluğa bırakmıyor."},
+  {"id":"laroche-effaclar-gel","marka":"La Roche-Posay","isim":"Effaclar Foaming Gel","kategori":"temizleyici","renk_adi":"Jel Köpük","hex":"#B8D0E0","finish":"jel-köpük","undertone_uyum":["yağlı","karma"],"cilt_tipi_uyum":["normal","karma","yağlı","akne prone"],"gorsel":"","aciklama":"Akne eğilimli yağlı ciltler için pH dengeli jel temizleyici. Dermatoloji test edilmiş.","icerik_ozeti":"Zinc PCA, Niacinamide, Glycerin","yorum":"Akne mücadelesi yapıyorsan La Roche-Posay Effaclar temizleyici ana karakterin olsun."},
+  {"id":"laroche-toleriane-cleanser","marka":"La Roche-Posay","isim":"Toleriane Hydrating Gentle Cleanser","kategori":"temizleyici","renk_adi":"Jel Krem","hex":"#E0EFF8","finish":"jel-krem","undertone_uyum":["hassas","kuru"],"cilt_tipi_uyum":["kuru","normal","hassas"],"gorsel":"","aciklama":"Aşırı hassas ve kuru ciltler için prebiyotik formüllü nazik temizleyici.","icerik_ozeti":"Ceramide, Niacinamide, Prebiyotik","yorum":"Hassas cildin varsa ve her temizleyici tahriş yapıyorsa bu sana göre — eczane kalitesi."},
+  {"id":"theordinary-squalane-cleanser","marka":"The Ordinary","isim":"Squalane Cleanser","kategori":"temizleyici","renk_adi":"Yağ-Bazlı","hex":"#F5EDD8","finish":"yağ-bazlı","undertone_uyum":["kuru","normal"],"cilt_tipi_uyum":["kuru","normal","hassas"],"gorsel":"","aciklama":"Squalane bazlı makyaj temizleyici ve nemlendirici temizleyici çift işlev.","icerik_ozeti":"Squalane, Ceramide esterleri","yorum":"Makyajı ve gün boyunca biriken kirleticiyi aynı anda çıkartıyor — çift temizleme için mükemmel birinci adım."},
+  {"id":"cosrx-low-ph-cleanser","marka":"COSRX","isim":"Low pH Good Morning Gel Cleanser","kategori":"temizleyici","renk_adi":"Jel","hex":"#D8E8D8","finish":"jel","undertone_uyum":["tüm ciltler"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Düşük pH formüllü sabah temizleyici. Cildin asit bariyerini korur.","icerik_ozeti":"Tea tree yağı, Betaine Salicylate, Allantoin","yorum":"Sabahları hafif ama etkili temizleme isteyenler için K-beauty'nin en sevilen temizleyicisi."},
+  {"id":"cetaphil-gentle-cleanser","marka":"Cetaphil","isim":"Gentle Skin Cleanser","kategori":"temizleyici","renk_adi":"Losyon","hex":"#F0EDE8","finish":"kremsi losyon","undertone_uyum":["hassas","kuru"],"cilt_tipi_uyum":["kuru","normal","hassas"],"gorsel":"","aciklama":"50 yıldır dermatologların tercihi. Parfümsüz, kokusuz, nazik formül.","icerik_ozeti":"Glycerin, Niacinamide, Pantenol","yorum":"Dermatolojik formülden çekinen varsa merak etme — bu hafif temizleyici her ciltle barışık."},
+  {"id":"neutrogena-facial-bar","marka":"Neutrogena","isim":"Transparent Facial Bar","kategori":"temizleyici","renk_adi":"Sabun Bar","hex":"#E8D870","finish":"sabun","undertone_uyum":["tüm ciltler"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Hafif kıvam, derin temizlik. Yüz pırıl pırıl kalır.","icerik_ozeti":"Glycerin","yorum":"Basit ama etkili — krem temizleyicilere alternatif arıyorsan bu klasik köpük."},
+
+  {"id":"theordinary-niacinamide","marka":"The Ordinary","isim":"Niacinamide 10% + Zinc 1%","kategori":"serum","renk_adi":"Şeffaf Serum","hex":"#E8F0E8","finish":"serum","undertone_uyum":["yağlı","karma","leke prone"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Gözenek görünümünü azaltır, sebum kontrolü sağlar, leke açar. The Ordinary'nin en çok satan ürünü.","icerik_ozeti":"Niacinamide %10, Zinc PCA %1","yorum":"Neden herkes bunu kullanıyor? Çünkü gözenekler küçülüyor, yağlanma azalıyor ve lekeler açılıyor."},
+  {"id":"theordinary-aha-bha","marka":"The Ordinary","isim":"AHA 30% + BHA 2% Peeling Solution","kategori":"serum","renk_adi":"Kırmızı Peeling","hex":"#E8503C","finish":"peeling asit","undertone_uyum":["kuru","normal","karma","yağlı"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Kimyasal peeling maskesi. Hücre yenilenmesini hızlandırır, gözenek tıkanıklıklarını giderir.","icerik_ozeti":"AHA %30, BHA %2, Tasmanian Pepperberry","yorum":"Haftada 1-2 kez 10 dakika yeterli — ertesi sabah 'ciltim nasıl bu kadar pürüzsüz?' diyeceksin."},
+  {"id":"theordinary-hyaluronic","marka":"The Ordinary","isim":"Hyaluronic Acid 2% + B5","kategori":"serum","renk_adi":"Şeffaf Serum","hex":"#D8ECFC","finish":"serum","undertone_uyum":["kuru","normal"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı","hassas"],"gorsel":"","aciklama":"Çoklu hyalüronik asit formülü + B5. Derin cilt nemlendirmesi.","icerik_ozeti":"Hyalüronik Asit %2, Panthenol (B5)","yorum":"Rutinin en basit ama en zorunlu adımı — nemlendirici öncesi bu serumu sürersen fark göz önünde."},
+  {"id":"theordinary-vitamin-c","marka":"The Ordinary","isim":"Vitamin C Suspension 23%","kategori":"serum","renk_adi":"Sarı Serum","hex":"#F8D840","finish":"krem-serum","undertone_uyum":["leke","aydınlatma"],"cilt_tipi_uyum":["normal","karma"],"gorsel":"","aciklama":"Yüksek konsantrasyon vitamin C. Leke aydınlatma ve antioksidan koruma.","icerik_ozeti":"Askorbik Asit %23, Squalane","yorum":"Hafif karıncalanma normal — ama birkaç hafta sonra lekeler solunca anlaşılıyor neden bu kadar popüler."},
+  {"id":"theordinary-retinol","marka":"The Ordinary","isim":"Retinol 0.5% in Squalane","kategori":"serum","renk_adi":"Şeffaf Yağ-Serum","hex":"#F5E8D0","finish":"serum","undertone_uyum":["yaşlanma karşıtı"],"cilt_tipi_uyum":["normal","karma"],"gorsel":"","aciklama":"Hafif-orta konsantrasyon retinol. Kırışık önleme ve cilt yenilenmesi için.","icerik_ozeti":"Retinol %0.5, Squalane","yorum":"Retinol'e yeni başlıyorsan bu konsantrasyon ile başla — SPF ile kombinlemeyi unutma."},
+  {"id":"cosrx-snail-essence","marka":"COSRX","isim":"Advanced Snail 96 Mucin Power Essence","kategori":"serum","renk_adi":"Şeffaf Esans","hex":"#E8F0E0","finish":"esans","undertone_uyum":["kuru","hassas","onarım"],"cilt_tipi_uyum":["kuru","normal","karma","hassas"],"gorsel":"","aciklama":"%96 salyangoz müsini. Onarıcı, nemlendirici ve cilt bariyeri güçlendirici.","icerik_ozeti":"Salyangoz Müsini %96, Sodium Hyaluronate","yorum":"Tahriş olan veya bariyer hasarı olan ciltler için K-beauty'nin en onarıcı esansı."},
+  {"id":"laroche-hyalu-b5","marka":"La Roche-Posay","isim":"Hyalu B5 Pure Hyaluronic Acid Serum","kategori":"serum","renk_adi":"Şeffaf Serum","hex":"#D0E8F5","finish":"serum","undertone_uyum":["kuru","normal"],"cilt_tipi_uyum":["kuru","normal","karma","hassas"],"gorsel":"","aciklama":"Çift konsantrasyonlu hyalüronik asit + B5. Dolgunlaştırıcı ve nem bariyeri güçlendirici.","icerik_ozeti":"Hyalüronik Asit, Panthenol B5, Madecassoside","yorum":"La Roche-Posay kalitesiyle hyalüronik asit — sıkılaştırıcı ve dolgunlaştırıcı etkisi gerçekten görülüyor."},
+  {"id":"laroche-vitamin-c10","marka":"La Roche-Posay","isim":"Pure Vitamin C10 Serum","kategori":"serum","renk_adi":"Hafif Sarı Serum","hex":"#F8E870","finish":"serum","undertone_uyum":["leke","aydınlatma"],"cilt_tipi_uyum":["kuru","normal","karma","hassas"],"gorsel":"","aciklama":"Saf %10 vitamin C + nörosensin içerikli aydınlatıcı serum. Hassas ciltlere uygun formül.","icerik_ozeti":"Askorbik Asit %10, Salicylic Acid, Neurosensine","yorum":"Güçlü vitamin C serumlarına cildin tahriş oluyorsa bu daha hafif versiyonu dene."},
+  {"id":"paulas-choice-bha","marka":"Paula's Choice","isim":"2% BHA Liquid Exfoliant","kategori":"serum","renk_adi":"Şeffaf Likit","hex":"#F0F5F0","finish":"likit exfoliant","undertone_uyum":["yağlı","karma","siyah nokta"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Salisilik asit içerikli gözenek temizleyici ve kararlaştırıcı. Dermatoloji onaylı.","icerik_ozeti":"Salisilik Asit %2, Green Tea Extract","yorum":"Siyah noktalar ve genişlemiş gözenekler için tek adres — hafif pamukla sürüp bekle, fark görülüyor."},
+  {"id":"skinceuticals-ce-ferulic","marka":"SkinCeuticals","isim":"C E Ferulic Serum","kategori":"serum","renk_adi":"Altın Serum","hex":"#E8C860","finish":"serum","undertone_uyum":["antioksidan","aydınlatma"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Premium vitamin C + E + ferulik asit kombinasyonu. Antioksidan kalkan ve leke aydınlatma.","icerik_ozeti":"Vitamin C %15, Vitamin E, Ferulic Acid","yorum":"Lüks segment serumların şampiyonu — fiyatını hak ettiğini 4-6 haftada görüyorsun."},
+  {"id":"vichy-liftactiv-vitamin-c","marka":"Vichy","isim":"LiftActiv Vitamin C Brightening Serum","kategori":"serum","renk_adi":"Turuncu Serum","hex":"#F0A850","finish":"serum","undertone_uyum":["aydınlatma","cansız cilt"],"cilt_tipi_uyum":["kuru","normal","karma"],"gorsel":"","aciklama":"Saf %15 vitamin C + hyalüronik asit. 10 günde görünür aydınlatma.","icerik_ozeti":"Vitamin C %15, Hyalüronik Asit, Blueberry Extract","yorum":"Vichy dermoloji güvencesiyle yüksek konsantrasyonlu C vitamini — cansız renk için tam çözüm."},
+
+  {"id":"cerave-moisturizing-cream","marka":"CeraVe","isim":"Moisturizing Cream","kategori":"nemlendirici","renk_adi":"Yoğun Krem","hex":"#F0EDE8","finish":"krem","undertone_uyum":["kuru","hassas"],"cilt_tipi_uyum":["kuru","normal","hassas"],"gorsel":"","aciklama":"Ceramide ve hyalüronik asit içeren efsane nemlendirici. Hafif non-komedojenik formül.","icerik_ozeti":"Ceramide, Hyalüronik Asit, MVE Teknolojisi","yorum":"Dünyanın en çok satan nemlendirici bu yüzden değil — gerçekten her cilde uyuyor ve üzerine makyaj güzel oturuyor."},
+  {"id":"cerave-pm-lotion","marka":"CeraVe","isim":"PM Facial Moisturizing Lotion","kategori":"nemlendirici","renk_adi":"Gece Losyonu","hex":"#E8EEF5","finish":"losyon","undertone_uyum":["karma","yağlı"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Niacinamide ve ceramide içerikli hafif gece losyonu. Gözenek görünümünü azaltır.","icerik_ozeti":"Niacinamide, Ceramide, Hyalüronik Asit","yorum":"Gece kullanımı için hafif ama etkili — sabah uyandığında cilt pürüzsüz hissediyor."},
+  {"id":"laroche-cicaplast","marka":"La Roche-Posay","isim":"Cicaplast Baume B5+","kategori":"nemlendirici","renk_adi":"Onarıcı Balm","hex":"#D8EAF0","finish":"balm","undertone_uyum":["hassas","onarım","tahriş"],"cilt_tipi_uyum":["kuru","normal","hassas"],"gorsel":"","aciklama":"Panthenol + ceramide + madecassoside içerikli onarıcı bakım. Tahriş ve bariyer hasarı için.","icerik_ozeti":"Panthenol B5, Ceramide, Madecassoside","yorum":"Cildin tahriş mi oldu, peeling sonrası mı bakıma ihtiyacı var? Cicaplast her durumda seni kurtarır."},
+  {"id":"neutrogena-hydro-boost","marka":"Neutrogena","isim":"Hydro Boost Water Gel","kategori":"nemlendirici","renk_adi":"Su Jel","hex":"#B8E0F8","finish":"jel","undertone_uyum":["karma","yağlı","normal"],"cilt_tipi_uyum":["normal","karma","yağlı"],"gorsel":"","aciklama":"Hyalüronik asit içerikli su bazlı jel nemlendirici. Yağlanma olmadan 48 saat nem.","icerik_ozeti":"Hyalüronik Asit, Trehalose","yorum":"Yağlı ciltler için nimet — jel kıvamı yüzü dolgunlaştırıyor ama komedojenik değil."},
+  {"id":"cetaphil-moisturizing-cream","marka":"Cetaphil","isim":"Moisturizing Cream","kategori":"nemlendirici","renk_adi":"Hafif Krem","hex":"#F5F0E8","finish":"krem","undertone_uyum":["hassas","kuru"],"cilt_tipi_uyum":["kuru","normal","hassas"],"gorsel":"","aciklama":"Dermatoloji test edilmiş, parfümsüz, koku içermeyen hassas cilt nemlendirici.","icerik_ozeti":"Glycerin, Niacinamide, Pantenol","yorum":"Hassas cilt için en güvenli seçeneklerden — dermatolojik test gerçekten söz."},
+  {"id":"theordinary-nmf","marka":"The Ordinary","isim":"Natural Moisturizing Factors + HA","kategori":"nemlendirici","renk_adi":"Hafif Krem","hex":"#F0F0EE","finish":"krem","undertone_uyum":["tüm ciltler"],"cilt_tipi_uyum":["kuru","normal","karma","yağlı"],"gorsel":"","aciklama":"Cildin doğal nemlendirici faktörlerini taklit eden minimal formül.","icerik_ozeti":"NMF kompleksi, Hyalüronik Asit, Glycerin","yorum":"The Ordinary'nin fiyat-kalite şampiyonu nemlendirici — üzerine makyaj mükemmel oturuyor."},
+  {"id":"drunk-elephant-lala","marka":"Drunk Elephant","isim":"Lala Retro Whipped Cream","kategori":"nemlendirici","renk_adi":"Yoğun Krem","hex":"#FFF5E0","finish":"zengin krem","undertone_uyum":["kuru","hassas","onarım"],"cilt_tipi_uyum":["kuru","normal","hassas"],"gorsel":"","aciklama":"Fermente kırmızı böğürtlen tohumları ve süt proteini içerikli lüks nemlendirici.","icerik_ozeti":"Fermente Kırmızı Ahududu, Süt Proteini, Ceramide","yorum":"Fiyatına değiyor mu? Kuru ciltlerin büyük çoğunluğu 'evet' diyecek — o yoğun krem dokusu eşsiz."},
+  {"id":"avene-skin-recovery","marka":"Avène","isim":"Skin Recovery Cream","kategori":"nemlendirici","renk_adi":"Onarıcı Krem","hex":"#EEF5F8","finish":"zengin krem","undertone_uyum":["hassas","onarım"],"cilt_tipi_uyum":["kuru","hassas"],"gorsel":"","aciklama":"Avène termal suyu içerikli aşırı hassas ciltler için onarıcı bakım kremi.","icerik_ozeti":"Avène Termal Suyu, Presqualene, White Petrolatum","yorum":"Cildin aşırı hassas ve tahriş eğilimli mi? Avène bu konuda tartışmasız en iyi marka."}
 ]

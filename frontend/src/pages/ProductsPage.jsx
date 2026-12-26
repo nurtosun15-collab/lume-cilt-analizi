@@ -75,6 +75,10 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
             className="h-20 w-20 object-contain"
             onError={() => setImgFailed(true)}
           />
+        ) : SKINCARE_CATS.has(product.kategori) ? (
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-2xl ring-1 ring-slate-100">
+            {product.kategori === "temizleyici" ? "🧴" : product.kategori === "serum" ? "💧" : "🌿"}
+          </span>
         ) : (
           <span
             className="h-14 w-14 rounded-full ring-2 ring-white shadow-soft"
@@ -84,13 +88,21 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
       </div>
 
       <div className="mb-1 flex items-center gap-1.5">
-        <HexSwatch hex={product.hex} size={14} />
+        {!SKINCARE_CATS.has(product.kategori) && <HexSwatch hex={product.hex} size={14} />}
         <span className="text-[10px] font-semibold uppercase tracking-wide text-blush-500 truncate">
           {product.marka}
         </span>
       </div>
       <p className="text-xs font-semibold leading-snug text-slate-800 line-clamp-2">{product.isim}</p>
-      <p className="mt-0.5 text-[11px] text-slate-500 truncate">{product.renk_adi}</p>
+      {SKINCARE_CATS.has(product.kategori) ? (
+        product.cilt_tipi_uyum && (
+          <p className="mt-0.5 text-[11px] text-slate-500 truncate">
+            {Array.isArray(product.cilt_tipi_uyum) ? product.cilt_tipi_uyum.join(", ") : product.cilt_tipi_uyum}
+          </p>
+        )
+      ) : (
+        <p className="mt-0.5 text-[11px] text-slate-500 truncate">{product.renk_adi}</p>
+      )}
       <span className="mt-1.5 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">
         {product.finish}
       </span>
