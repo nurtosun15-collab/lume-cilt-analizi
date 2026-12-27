@@ -9,10 +9,25 @@ Akış:
 
 import base64
 import json as _json
+import os
 import re as _re
+import tempfile
+import threading
 import urllib.request
 import urllib.parse
 from dotenv import load_dotenv
+
+try:
+    from PIL import Image, ImageChops, ImageFilter
+    _PIL_OK = True
+except ImportError:
+    _PIL_OK = False
+
+try:
+    from gradio_client import Client as _GradioClient, handle_file as _hf_file
+    _GRADIO_OK = True
+except ImportError:
+    _GRADIO_OK = False
 
 load_dotenv()
 
@@ -485,6 +500,205 @@ def analyze_color():
         return jsonify({"error": "Renk analizi yapılamadı."}), 500
 
     return jsonify(result), 200
+
+
+_CLOTHES_LABELS = {"Upper-clothes", "Skirt", "Dress", "Scarf", "Belt"}
+_HF_SEG_URL = "https://api-inference.huggingface.co/models/mattmdjaga/segformer_b2_clothes"
+
+
+def _hf_segment_clothes(image_b64: str, hf_token: str | None) -> list:
+    """HF Inference API → segformer_b2_clothes segmentasyon sonucu döner."""
+    img_bytes = base64.b64decode(image_b64)
+    headers = {"Content-Type": "application/octet-stream"}
+    if hf_token:
+        headers["Authorization"] = f"Bearer {hf_token}"
+    req = urllib.request.Request(_HF_SEG_URL, data=img_bytes, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return _json.loads(r.read())
+
+
+def _make_clothes_mask_png(image_b64: str, segments: list) -> str | None:
+    """Kıyafet sınıflarının maskelerini birleştirip temizlenmiş PNG maskesi döner."""
+    if not _PIL_OK:
+        return None
+    import io
+
+    img_bytes = base64.b64decode(image_b64)
+    orig = Image.open(io.BytesIO(img_bytes)).convert("RGBA")
+    W, H = orig.size
+
+    combined = Image.new("L", (W, H), 0)
+    found_any = False
+    for seg in segments:
+        if seg.get("label") not in _CLOTHES_LABELS:
+            continue
+        mask_data = seg.get("mask", "")
+        if not mask_data:
+            continue
+        if mask_data.startswith("data:"):
+            mask_data = mask_data.split(",", 1)[1]
+        try:
+            mask_bytes = base64.b64decode(mask_data)
+            m = Image.open(io.BytesIO(mask_bytes)).convert("L").resize((W, H), Image.LANCZOS)
+            combined = ImageChops.lighter(combined, m)
+            found_any = True
+        except Exception:
+            continue
+
+    if not found_any:
+        return None
+
+    # Erozyon: 2 geçiş → 2 piksel kenar kırpma
+    cleaned = combined.filter(ImageFilter.MinFilter(3))
+    cleaned = cleaned.filter(ImageFilter.MinFilter(3))
+    # Delik doldurma: MaxFilter ile açılma
+    cleaned = cleaned.filter(ImageFilter.MaxFilter(3))
+    # Kenar yumuşatma
+    cleaned = cleaned.filter(ImageFilter.GaussianBlur(1.5))
+
+    # Maskeyi orijinal görsele uygula
+    orig.putalpha(cleaned)
+    buf = io.BytesIO()
+    orig.save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+@app.post("/api/segment-clothes")
+def segment_clothes():
+    """
+    Kıyafet segmentasyonu — segformer_b2_clothes sınıf etiketleri.
+    Sadece Upper-clothes, Dress, Skirt, Scarf, Belt sınıflarını tutar.
+    Döner: { "image_base64": "<png>", "media_type": "image/png" }
+    """
+    data = request.get_json(silent=True) or {}
+    image_b64_raw = data.get("image_base64", "")
+    if not image_b64_raw:
+        return jsonify({"error": "image_base64 gerekli"}), 400
+
+    image_b64, err = _decode_image(image_b64_raw, "Görsel")
+    if err:
+        return jsonify({"error": err}), 400
+
+    hf_token = os.environ.get("HF_TOKEN")
+
+    try:
+        segments = _hf_segment_clothes(image_b64, hf_token)
+    except Exception as exc:
+        print(f"[segment-clothes] HF API hatası: {exc}")
+        return jsonify({"error": "Segmentasyon servisi şu an kullanılamıyor."}), 503
+
+    result_b64 = _make_clothes_mask_png(image_b64, segments)
+    if not result_b64:
+        return jsonify({"error": "Kıyafet maskesi oluşturulamadı."}), 422
+
+    return jsonify({"image_base64": result_b64, "media_type": "image/png"})
+
+
+# IDM-VTON — Gerçekçi sanal prova
+_VTON_SPACES = ["yisol/IDM-VTON"]
+_VTON_TIMEOUT = 90  # saniye
+
+
+def _call_vton_space(person_path: str, garment_path: str, hf_token: str | None) -> str:
+    """Gradio Space'e bağlanıp giydirilmiş sonucu PNG yolu olarak döner."""
+    for space in _VTON_SPACES:
+        try:
+            client = _GradioClient(space, hf_token=hf_token)
+            result = client.predict(
+                vton_img=_hf_file(person_path),
+                garm_img=_hf_file(garment_path),
+                garment_des="",
+                is_checked=True,
+                is_checked_crop=False,
+                denoise_steps=20,
+                seed=42,
+                api_name="/tryon",
+            )
+            # result = (output_img_path, masked_person_path)
+            return result[0] if isinstance(result, (list, tuple)) else result
+        except Exception as exc:
+            print(f"[realistic-tryon] {space} hatası: {exc}")
+    raise RuntimeError("Hiçbir IDM-VTON Space yanıt vermedi")
+
+
+@app.post("/api/realistic-tryon")
+def realistic_tryon():
+    """
+    IDM-VTON ile gerçekçi sanal prova.
+    Zorunlu: person_image_base64, garment_image_base64
+    Döner: { "image_base64": "<png>", "media_type": "image/png" }
+    Hata/timeout durumunda 503 döner; frontend hızlı önizlemeye döner.
+    """
+    if not _GRADIO_OK:
+        return jsonify({"error": "gradio_client kurulu değil — sunucu yapılandırması eksik."}), 503
+
+    data = request.get_json(silent=True) or {}
+    person_raw = data.get("person_image_base64", "")
+    garment_raw = data.get("garment_image_base64", "")
+
+    if not person_raw or not garment_raw:
+        return jsonify({"error": "person_image_base64 ve garment_image_base64 gerekli."}), 400
+
+    person_b64, err = _decode_image(person_raw, "Selfie")
+    if err:
+        return jsonify({"error": err}), 400
+    garment_b64, err = _decode_image(garment_raw, "Kıyafet")
+    if err:
+        return jsonify({"error": err}), 400
+
+    hf_token = os.environ.get("HF_TOKEN")
+
+    # Geçici dosyalara yaz (gradio_client handle_file gerektirir)
+    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as pf:
+        pf.write(base64.b64decode(person_b64))
+        person_path = pf.name
+    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as gf:
+        gf.write(base64.b64decode(garment_b64))
+        garment_path = gf.name
+
+    result_path = None
+    exc_msg = None
+
+    def _worker():
+        nonlocal result_path, exc_msg
+        try:
+            result_path = _call_vton_space(person_path, garment_path, hf_token)
+        except Exception as e:
+            exc_msg = str(e)
+
+    t = threading.Thread(target=_worker, daemon=True)
+    t.start()
+    t.join(timeout=_VTON_TIMEOUT)
+
+    # Geçici dosyaları temizle
+    for p in (person_path, garment_path):
+        try:
+            os.unlink(p)
+        except Exception:
+            pass
+
+    if t.is_alive():
+        return jsonify({"error": "timeout"}), 503
+
+    if exc_msg or not result_path:
+        msg = exc_msg or "Sonuç alınamadı"
+        print(f"[realistic-tryon] Hata: {msg}")
+        return jsonify({"error": msg}), 503
+
+    try:
+        with open(result_path, "rb") as f:
+            result_bytes = f.read()
+        try:
+            os.unlink(result_path)
+        except Exception:
+            pass
+        return jsonify({
+            "image_base64": base64.b64encode(result_bytes).decode(),
+            "media_type": "image/png",
+        })
+    except Exception as exc:
+        print(f"[realistic-tryon] Sonuç okuma hatası: {exc}")
+        return jsonify({"error": "Sonuç işlenemedi."}), 500
 
 
 @app.errorhandler(413)

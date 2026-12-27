@@ -95,6 +95,26 @@ export async function segmentHair(imgEl) {
 }
 
 /**
+ * Selfie'den vücut kontrol noktalarını döner (piecewise affine warp için).
+ * @returns {Promise<{landmarks:object|null, faceLandmarks:object|null}>}
+ */
+export async function getBodyKeyPoints(imgEl) {
+  try {
+    await initMediaPipe();
+    const [poseResult, faceResult] = await Promise.all([
+      _poseLandmarker.detect(imgEl),
+      _faceLandmarker.detect(imgEl),
+    ]);
+    return {
+      landmarks: poseResult?.landmarks?.[0] || null,
+      faceLandmarks: faceResult?.faceLandmarks?.[0] || null,
+    };
+  } catch {
+    return { landmarks: null, faceLandmarks: null };
+  }
+}
+
+/**
  * Poz ve yüz noktalarından ürün konumu hesaplar.
  * @returns {Promise<{pos:{x,y,w,h,angle}|null, reason:string|null}>}
  */

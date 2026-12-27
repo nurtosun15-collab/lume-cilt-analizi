@@ -50,11 +50,7 @@ function CameraCapture({ onCapture, onCancel }) {
     const c = document.createElement("canvas");
     c.width = v.videoWidth;
     c.height = v.videoHeight;
-    const ctx = c.getContext("2d");
-    // Ön kameranın ayna görüntüsünü düzelt
-    ctx.translate(v.videoWidth, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(v, 0, 0);
+    c.getContext("2d").drawImage(v, 0, 0);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     onCapture(c.toDataURL("image/jpeg", 0.9), "image/jpeg");
   }
@@ -62,8 +58,7 @@ function CameraCapture({ onCapture, onCancel }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="relative w-full max-w-xs overflow-hidden rounded-xl bg-black" style={{ aspectRatio: "4/3" }}>
-        <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover"
-          style={{ transform: "scaleX(-1)" }} />
+        <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
         {!ready && (
           <div className="absolute inset-0 flex items-center justify-center text-xs text-white/70">
             Kamera açılıyor…

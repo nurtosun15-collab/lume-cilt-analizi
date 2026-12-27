@@ -183,3 +183,43 @@ export async function analyzeProductMatch({
     selected_color_hex: selectedColorHex || null,
   });
 }
+
+/** segformer_b2_clothes ile kıyafet-only segmentasyon. Hata varsa null döner. */
+export async function segmentClothes(imageBase64) {
+  try {
+    const response = await fetch(`${API_URL}/api/segment-clothes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_base64: imageBase64 }),
+      signal: AbortSignal.timeout(35000),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data.image_base64) return null;
+    return `data:${data.media_type};base64,${data.image_base64}`;
+  } catch {
+    return null;
+  }
+}
+
+/** IDM-VTON gerçekçi prova. Hata/timeout durumunda null döner. */
+export async function realisticTryOn(personImageBase64, garmentImageBase64, onStage) {
+  onStage?.("Sıra bekleniyor…");
+  try {
+    const response = await fetch(`${API_URL}/api/realistic-tryon`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        person_image_base64: personImageBase64,
+        garment_image_base64: garmentImageBase64,
+      }),
+      signal: AbortSignal.timeout(100000),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data.image_base64) return null;
+    return `data:${data.media_type};base64,${data.image_base64}`;
+  } catch {
+    return null;
+  }
+}

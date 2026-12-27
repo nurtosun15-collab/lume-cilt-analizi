@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { Camera } from "lucide-react";
-import { analyzeColorMatchStream, analyzeProductMatch, fetchProductImage } from "../api.js";
+import { analyzeColorMatchStream, analyzeProductMatch, fetchProductImage, realisticTryOn } from "../api.js";
 import { removeBackgroundAI } from "../utils/bgRemoval.js";
-import { getAutoPosition, segmentHair } from "../utils/mediapipe.js";
+import { getAutoPosition, getBodyKeyPoints, segmentHair } from "../utils/mediapipe.js";
 
 /* ─── Renk yardımcıları ─────────────────────────────────────────────────── */
 function hexToRgb(hex){return[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
@@ -39,6 +39,50 @@ function sampleBrightness(pixels, imgW, rx, ry, rw, rh) {
     }
   }
   return count > 0 ? sum / count : 128;
+}
+
+/* ─── Piecewise affine warp yardımcıları ───────────────────────────────── */
+
+/**
+ * 3 nokta çiftinden affine matris hesaplar.
+ * Kaynak pikseli (sx, sy) → tuval (dx, dy) dönüşümü için ctx.setTransform'a geçilir.
+ */
+function _computeAffine(sx1,sy1,sx2,sy2,sx3,sy3,dx1,dy1,dx2,dy2,dx3,dy3){
+  const denom=(sy1-sy2)*sx3+(sy2-sy3)*sx1+(sy3-sy1)*sx2;
+  if(Math.abs(denom)<1e-9)return null;
+  const a=((dy1-dy2)*sx3+(dy2-dy3)*sx1+(dy3-dy1)*sx2)/denom;
+  const b=((dy1-dy2)*(sy3-sy2)+(dy2-dy3)*(sy1-sy2))/(-denom);
+  const c=((dx1-dx2)*sy3+(dx2-dx3)*sy1+(dx3-dx1)*sy2)/denom;
+  const d=((dx1-dx2)*(sy3-sy2)+(dx2-dx3)*(sy1-sy2))/(-denom);
+  const e=dx1-a*sx1-c*sy1;
+  const f=dy1-b*sx1-d*sy1;
+  return{a,b,c,d,e,f};
+}
+
+/**
+ * Kaynak tuvalinden hedef tuvaline tek üçgen affine warp çizer.
+ * Hedef üçgen clip bölgesidir; kaynak dönüşümü ctx.setTransform ile uygulanır.
+ */
+function _drawAffineTriangle(ctx,srcCanvas,sx1,sy1,sx2,sy2,sx3,sy3,dx1,dy1,dx2,dy2,dx3,dy3){
+  const M=_computeAffine(sx1,sy1,sx2,sy2,sx3,sy3,dx1,dy1,dx2,dy2,dx3,dy3);
+  if(!M)return;
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(dx1,dy1);ctx.lineTo(dx2,dy2);ctx.lineTo(dx3,dy3);ctx.closePath();ctx.clip();
+  ctx.setTransform(M.a,M.b,M.c,M.d,M.e,M.f);
+  ctx.drawImage(srcCanvas,0,0);
+  ctx.restore();
+}
+
+/**
+ * Dikdörtgen kaynak görseli hedef dörtgene piecewise affine ile çizer.
+ * Dörtgen: TL→TR→BR→BL (saat yönü).
+ */
+function _warpRectToQuad(ctx,srcCanvas,dtl,dtr,dbr,dbl){
+  const sw=srcCanvas.width,sh=srcCanvas.height;
+  // Üçgen 1: TL–TR–BL
+  _drawAffineTriangle(ctx,srcCanvas, 0,0, sw,0, 0,sh, dtl.x,dtl.y, dtr.x,dtr.y, dbl.x,dbl.y);
+  // Üçgen 2: TR–BR–BL
+  _drawAffineTriangle(ctx,srcCanvas, sw,0, sw,sh, 0,sh, dtr.x,dtr.y, dbr.x,dbr.y, dbl.x,dbl.y);
 }
 
 /* ─── Renk paleti (kıyafet) ─────────────────────────────────────────────── */
@@ -88,13 +132,18 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
   const[transform,setTransform]=useState(null);
   const[autoPositionFailed,setAutoPositionFailed]=useState(null);
   const[hairMask,setHairMask]=useState(null);
+  const[bodyKP,setBodyKP]=useState(null); // {landmarks, faceLandmarks}
   const[showHandles,setShowHandles]=useState(false);
   const autoTransRef=useRef(null);
   const dragRef=useRef(null);
   const pinchRef=useRef(null);
 
   useEffect(()=>{if(!selfieUrl){setSelfieImg(null);return;}const img=new Image();img.onload=()=>setSelfieImg(img);img.src=selfieUrl;},[selfieUrl]);
-  useEffect(()=>{if(!selfieImg){setHairMask(null);return;}segmentHair(selfieImg).then(r=>setHairMask(r)).catch(()=>{});},[selfieImg]);
+  useEffect(()=>{
+    if(!selfieImg){setHairMask(null);setBodyKP(null);return;}
+    segmentHair(selfieImg).then(r=>setHairMask(r)).catch(()=>{});
+    getBodyKeyPoints(selfieImg).then(kp=>setBodyKP(kp)).catch(()=>{});
+  },[selfieImg]);
 
   useEffect(()=>{if(productPng)setShowHandles(false);},[productPng]);
   useEffect(()=>{
@@ -169,40 +218,93 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
     const{x,y,w,h,angle,skewX=0}=transform;
     const cx=x+w/2, cy=y+h/2;
 
-    ctx.save();
-    ctx.translate(cx,cy);
-    ctx.rotate(angle);
-    if(skewX!==0)ctx.transform(1,0,skewX,1,0,0);
-    if(productKind==="makeup"){ctx.globalAlpha=0.72;ctx.globalCompositeOperation="multiply";}
-    ctx.drawImage(tmp,-w/2,-h/2,w,h);
-    ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+    // Piecewise affine quad warp: kıyafet + pose noktaları var + elle ayar kapalı
+    const canUseWarp = productKind==="clothing" && !showHandles && bodyKP?.landmarks;
 
-    // Directional lighting overlay for clothing (matches selfie light direction)
-    if(productKind==="clothing"&&selfiePixels){
-      const lBright=sampleBrightness(selfiePixels,cv.width,x,y,w/2,h);
-      const rBright=sampleBrightness(selfiePixels,cv.width,x+w/2,y,w/2,h);
-      const diff=(lBright-rBright)/255;
-      if(Math.abs(diff)>0.04){
-        const grad=ctx.createLinearGradient(-w/2,0,w/2,0);
-        const lo=Math.min(0.11,Math.abs(diff)*0.45);
-        if(diff>0){
-          grad.addColorStop(0,`rgba(255,255,255,${lo})`);
-          grad.addColorStop(1,`rgba(0,0,0,${lo*0.65})`);
-        }else{
-          grad.addColorStop(0,`rgba(0,0,0,${lo*0.65})`);
-          grad.addColorStop(1,`rgba(255,255,255,${lo})`);
-        }
-        ctx.globalCompositeOperation="soft-light";
-        ctx.globalAlpha=0.6;
-        ctx.fillStyle=grad;
-        ctx.fillRect(-w/2,-h/2,w,h);
-        ctx.globalAlpha=1;
-        ctx.globalCompositeOperation="source-over";
+    if(canUseWarp){
+      const lms=bodyKP.landmarks;
+      const W=cv.width,H=cv.height;
+      const ls=lms[11],rs=lms[12],lh=lms[23],rh=lms[24];
+      const lsX=ls?.x*W??x, lsY=ls?.y*H??y;
+      const rsX=rs?.x*W??x+w, rsY=rs?.y*H??y;
+      const shoulderW=Math.abs(rsX-lsX)||w;
+
+      // Üst köşeler: transform'dan gelen x,y (çene altı, otomatik konumlandırma)
+      const TL={x, y};
+      const TR={x:x+w, y};
+
+      // Alt köşeler: kalça noktalarına göre trapez
+      let BL={x, y:y+h};
+      let BR={x:x+w, y:y+h};
+      if(lh&&rh&&lh.y<1.0&&rh.y<1.0){
+        const hipLX=lh.x*W, hipLY=lh.y*H;
+        const hipRX=rh.x*W, hipRY=rh.y*H;
+        const hipWidth=Math.abs(hipRX-hipLX);
+        const hipMidX=(hipLX+hipRX)/2;
+        const hipMidY=(hipLY+hipRY)/2;
+        // Kalça genişliği/omuz genişliği oranını ±%30 ile sınırla
+        const ratio=Math.max(0.75,Math.min(1.35,hipWidth/shoulderW));
+        const bottomW=w*ratio;
+        BL={x:hipMidX-bottomW/2, y:hipMidY};
+        BR={x:hipMidX+bottomW/2, y:hipMidY};
       }
-    }
-    ctx.restore();
 
-    // Restore hair pixels over clothing overlay
+      // Makeup için yarı şeffaf çarpmalı mod
+      if(productKind==="makeup"){ctx.globalAlpha=0.72;ctx.globalCompositeOperation="multiply";}
+      _warpRectToQuad(ctx,tmp,TL,TR,BR,BL);
+      ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+
+      // Yönlü ışıklandırma (quad bounding box'a uygula)
+      if(selfiePixels){
+        const bx=Math.min(TL.x,BL.x),bw=Math.max(TR.x,BR.x)-bx;
+        const by=Math.min(TL.y,TR.y),bh=Math.max(BL.y,BR.y)-by;
+        const lBright=sampleBrightness(selfiePixels,W,bx,by,bw/2,bh);
+        const rBright=sampleBrightness(selfiePixels,W,bx+bw/2,by,bw/2,bh);
+        const diff=(lBright-rBright)/255;
+        if(Math.abs(diff)>0.04){
+          const lo=Math.min(0.11,Math.abs(diff)*0.45);
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(TL.x,TL.y);ctx.lineTo(TR.x,TR.y);ctx.lineTo(BR.x,BR.y);ctx.lineTo(BL.x,BL.y);
+          ctx.closePath();ctx.clip();
+          const grad=ctx.createLinearGradient(bx,0,bx+bw,0);
+          if(diff>0){grad.addColorStop(0,`rgba(255,255,255,${lo})`);grad.addColorStop(1,`rgba(0,0,0,${lo*0.65})`);}
+          else{grad.addColorStop(0,`rgba(0,0,0,${lo*0.65})`);grad.addColorStop(1,`rgba(255,255,255,${lo})`);}
+          ctx.globalCompositeOperation="soft-light";ctx.globalAlpha=0.6;
+          ctx.fillStyle=grad;ctx.fillRect(bx,by,bw,bh);
+          ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+          ctx.restore();
+        }
+      }
+    } else {
+      // Orijinal dikdörtgen çizim
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate(angle);
+      if(skewX!==0)ctx.transform(1,0,skewX,1,0,0);
+      if(productKind==="makeup"){ctx.globalAlpha=0.72;ctx.globalCompositeOperation="multiply";}
+      ctx.drawImage(tmp,-w/2,-h/2,w,h);
+      ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+
+      // Yönlü ışıklandırma
+      if(productKind==="clothing"&&selfiePixels){
+        const lBright=sampleBrightness(selfiePixels,cv.width,x,y,w/2,h);
+        const rBright=sampleBrightness(selfiePixels,cv.width,x+w/2,y,w/2,h);
+        const diff=(lBright-rBright)/255;
+        if(Math.abs(diff)>0.04){
+          const grad=ctx.createLinearGradient(-w/2,0,w/2,0);
+          const lo=Math.min(0.11,Math.abs(diff)*0.45);
+          if(diff>0){grad.addColorStop(0,`rgba(255,255,255,${lo})`);grad.addColorStop(1,`rgba(0,0,0,${lo*0.65})`);}
+          else{grad.addColorStop(0,`rgba(0,0,0,${lo*0.65})`);grad.addColorStop(1,`rgba(255,255,255,${lo})`);}
+          ctx.globalCompositeOperation="soft-light";ctx.globalAlpha=0.6;
+          ctx.fillStyle=grad;ctx.fillRect(-w/2,-h/2,w,h);
+          ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+        }
+      }
+      ctx.restore();
+    }
+
+    // Saç piksellerini kıyafet katmanının üstüne geri getir
     if(selfiePixels&&hairMask){
       const{mask,width:mw,height:mh}=hairMask;
       const imgData=ctx.getImageData(0,0,cv.width,cv.height);
@@ -216,7 +318,7 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
       ctx.putImageData(imgData,0,0);
     }
     if(showHandles)_drawHandles(ctx,transform);
-  },[selfieImg,productImg,transform,selectedColor,domHue,productKind,hairMask,showHandles]);
+  },[selfieImg,productImg,transform,selectedColor,domHue,productKind,hairMask,showHandles,bodyKP]);
 
   function _drawHandles(ctx,t){
     if(!t)return;
@@ -493,15 +595,12 @@ function CameraCapture({onCapture,onCancel}){
   function capture(){
     const v=videoRef.current;const c=document.createElement("canvas");
     c.width=v.videoWidth;c.height=v.videoHeight;
-    const ctx=c.getContext("2d");
-    // Ön kameranın ayna görüntüsünü düzelt (gerçek yön)
-    ctx.translate(v.videoWidth,0);ctx.scale(-1,1);ctx.drawImage(v,0,0);
+    c.getContext("2d").drawImage(v,0,0);
     streamRef.current?.getTracks().forEach(t=>t.stop());
     onCapture(c.toDataURL("image/jpeg",0.9),"image/jpeg");
   }
   return(<div className="flex flex-col items-center gap-3 p-3"><div className="relative w-full overflow-hidden rounded-xl bg-black" style={{aspectRatio:"4/3"}}>
-    {/* style scaleX(-1) → önizleme gerçek yönde görünür */}
-    <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" style={{transform:"scaleX(-1)"}}/>
+    <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover"/>
     {!ready&&<div className="absolute inset-0 flex items-center justify-center text-xs text-white/70">Kamera açılıyor…</div>}</div><div className="flex gap-2"><button onClick={capture} disabled={!ready} className="btn-primary disabled:opacity-50">Çek</button><button onClick={onCancel} className="btn-secondary">İptal</button></div></div>);
 }
 
@@ -636,6 +735,10 @@ export default function TryOnPage(){
   const[hairYorum,setHairYorum]=useState(null);
   const[hairYorumLoading,setHairYorumLoading]=useState(false);
   const[hairYorumError,setHairYorumError]=useState(null);
+  const[realisticResult,setRealisticResult]=useState(null);
+  const[realisticLoading,setRealisticLoading]=useState(false);
+  const[realisticStage,setRealisticStage]=useState("");
+  const[realisticFallback,setRealisticFallback]=useState(false);
 
   const colorDebRef=useRef(null);
   const colorCacheRef=useRef({});
@@ -651,7 +754,7 @@ export default function TryOnPage(){
     }catch(_){}
   },[]);
 
-  useEffect(()=>{autoTriggeredRef.current=false;},[productDataUrl,selfieUrl]);
+  useEffect(()=>{autoTriggeredRef.current=false;setRealisticResult(null);setRealisticFallback(false);},[productDataUrl,selfieUrl]);
 
   useEffect(()=>{
     if(!productDataUrl){setProductPng(null);setBgStatus("idle");return;}
@@ -659,7 +762,7 @@ export default function TryOnPage(){
     removeBackgroundAI(productDataUrl,(info)=>{
       if(info.status==="download"){setBgStatus("downloading");if(info.total)setBgPct(Math.round((info.loaded/info.total)*100));}
       else if(info.status==="ready")setBgStatus("processing");
-    }).then(png=>{setProductPng(png);setBgStatus("done");}).catch(err=>{console.error("BG removal:",err);setProductPng(productDataUrl);setBgStatus("done");});
+    }, productKind).then(png=>{setProductPng(png);setBgStatus("done");}).catch(err=>{console.error("BG removal:",err);setProductPng(productDataUrl);setBgStatus("done");});
   },[productDataUrl]);
 
   useEffect(()=>{
@@ -723,6 +826,20 @@ export default function TryOnPage(){
     colorDebRef.current=setTimeout(()=>runHairYorum(color),1000);
   }
 
+  async function runRealisticTryOn(){
+    if(!selfieUrl||!productDataUrl)return;
+    setRealisticLoading(true);setRealisticResult(null);setRealisticFallback(false);setRealisticStage("İşleniyor…");
+    const selfieB64=selfieUrl.includes(",")?selfieUrl.split(",")[1]:selfieUrl;
+    const garmentB64=productDataUrl.includes(",")?productDataUrl.split(",")[1]:productDataUrl;
+    const result=await realisticTryOn(selfieB64,garmentB64,setRealisticStage);
+    if(result){
+      setRealisticResult(result);
+    }else{
+      setRealisticFallback(true);
+    }
+    setRealisticLoading(false);setRealisticStage("");
+  }
+
   async function runFullAnalysis(){
     if(!productDataUrl)return;
     const now=Date.now();
@@ -782,9 +899,46 @@ export default function TryOnPage(){
       {isHairMode?(
         <HairCanvas selfieUrl={selfieUrl} selectedColor={hairColor} intensity={hairIntensity} showOriginal={hairShowOriginal}/>
       ):(
-        (productPng||selfieUrl)&&(
-          <TryOnCanvas productPng={productPng} selfieUrl={selfieUrl} selectedColor={selectedColor} productKind={productKind}/>
-        )
+        <>
+          {/* Hızlı önizleme canvas */}
+          {(productPng||selfieUrl)&&!realisticResult&&(
+            <TryOnCanvas productPng={productPng} selfieUrl={selfieUrl} selectedColor={selectedColor} productKind={productKind}/>
+          )}
+          {/* Gerçekçi prova sonucu */}
+          {realisticResult&&(
+            <div className="mt-6 space-y-3 animate-fade-up">
+              <div className="relative overflow-hidden rounded-xl ring-1 ring-slate-200 bg-slate-50">
+                <img src={realisticResult} alt="Gerçekçi prova sonucu" className="w-full block"/>
+                <span className="absolute top-2 left-2 rounded-full bg-blush-600 text-white text-[10px] font-semibold px-2 py-0.5">IDM-VTON</span>
+              </div>
+              <div className="flex gap-2 flex-wrap">
+                <button onClick={()=>{setRealisticResult(null);}} className="btn-secondary text-xs px-3 py-1.5">Hızlı Önizlemeye Dön</button>
+                <button onClick={()=>{const a=document.createElement("a");a.download="tenlab-gercekci-prova.jpg";a.href=realisticResult;a.click();}} className="btn-primary text-xs px-4 py-1.5 ml-auto">İndir</button>
+              </div>
+            </div>
+          )}
+          {/* Gerçekçi prova butonu + yükleme */}
+          {productKind==="clothing"&&selfieUrl&&productDataUrl&&!isHairMode&&(
+            <div className="mt-4 animate-fade-up">
+              {realisticFallback&&(
+                <p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg mb-2">
+                  Gerçekçi prova şu an yoğun, hızlı önizleme gösteriliyor.
+                </p>
+              )}
+              {realisticLoading?(
+                <div className="flex items-center gap-3 text-xs text-blush-600">
+                  <div className="flex gap-1">{[0,120,240].map(d=><span key={d} className="h-2 w-2 rounded-full bg-blush-400 animate-bounce" style={{animationDelay:`${d}ms`}}/>)}</div>
+                  <span>{realisticStage||"İşleniyor… (30-90 saniye)"}</span>
+                </div>
+              ):(
+                <button onClick={runRealisticTryOn} disabled={realisticLoading||bgStatus!=="done"}
+                  className="btn-secondary text-xs px-4 py-2 disabled:opacity-50">
+                  Gerçekçi Prova (IDM-VTON)
+                </button>
+              )}
+            </div>
+          )}
+        </>
       )}
 
       {/* Saç rengi paleti */}

@@ -1,7 +1,7 @@
 /**
- * AI arka plan silici — briaai/RMBG-1.4 modeli ile.
+ * AI arka plan silici — briaai/RMBG-1.4 + segformer_b2_clothes.
+ * RMBG genel arka planı siler, segformer sadece kıyafet piksellerini tutar.
  * İlk kullanımda ~40 MB model indirir ve tarayıcıda önbelleğe alır.
- * Sonraki çağrılar anında çalışır.
  */
 
 let _pipe = null;
@@ -46,12 +46,13 @@ export async function loadBgRemover(onProgress) {
 
 /**
  * Verilen data-URL'den arka planı siler.
- * Şeffaf PNG data-URL döner.
+ * Kıyafet ürünlerinde segformer ile ikincil maske uygular (ten/boyun/arka plan kalıntılarını kaldırır).
  * @param {string} dataUrl
  * @param {(info: object) => void=} onProgress
+ * @param {"clothing"|"makeup"|"hair"|string=} productKind - "clothing" için segformer devreye girer
  * @returns {Promise<string>} transparent PNG data URL
  */
-export async function removeBackgroundAI(dataUrl, onProgress) {
+export async function removeBackgroundAI(dataUrl, onProgress, productKind) {
   const { RawImage } = await import("@huggingface/transformers");
   const { model, processor } = await loadBgRemover(onProgress);
 
@@ -94,7 +95,80 @@ export async function removeBackgroundAI(dataUrl, onProgress) {
   // En büyük bağlı bileşeni tut, küçük kalıntıları kaldır
   _keepLargestComponent(canvas);
 
-  return canvas.toDataURL("image/png");
+  const rmbgPng = canvas.toDataURL("image/png");
+
+  // Kıyafet için ek temizlik: segformer_b2_clothes ile sadece kıyafet piksellerini tut
+  if (productKind === "clothing") {
+    try {
+      const refined = await _refineWithClothesSegmentation(rmbgPng, dataUrl);
+      if (refined) return refined;
+    } catch (_) {
+      // segformer başarısız → RMBG sonucuyla devam et
+    }
+  }
+
+  return rmbgPng;
+}
+
+/**
+ * Backend segformer_b2_clothes endpoint'ini çağırır.
+ * Orijinal görseli gönderir; dönen kıyafet maskesini RMBG sonucuyla kesiştirir.
+ */
+async function _refineWithClothesSegmentation(rmbgPng, originalDataUrl) {
+  // Orijinal görseli backend'e gönder (RMBG değil — segformer orijinalden daha iyi çalışır)
+  const b64 = originalDataUrl.includes(",") ? originalDataUrl.split(",")[1] : originalDataUrl;
+
+  let segUrl = "";
+  if (typeof window !== "undefined" && window.__VITE_API_URL__) {
+    segUrl = window.__VITE_API_URL__;
+  } else if (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_URL) {
+    segUrl = import.meta.env.VITE_API_URL;
+  }
+
+  const resp = await fetch(`${segUrl}/api/segment-clothes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ image_base64: b64 }),
+    signal: AbortSignal.timeout(35000),
+  });
+  if (!resp.ok) return null;
+  const result = await resp.json();
+  if (!result.image_base64) return null;
+
+  // segformer, kıyafet maskesiyle RMBG maskesini kesiştirir
+  // → sadece her iki maskenin de "beyaz" gördüğü pikseller kalır
+  const segPng = `data:${result.media_type};base64,${result.image_base64}`;
+  return _intersectAlphaMasks(rmbgPng, segPng);
+}
+
+/** İki PNG'nin alfa kanallarının kesişimini (AND) alır. */
+async function _intersectAlphaMasks(png1, png2) {
+  const [img1, img2] = await Promise.all([_loadImg(png1), _loadImg(png2)]);
+  const W = img1.width, H = img1.height;
+  const cv1 = _imgToCanvas(img1, W, H);
+  const cv2 = _imgToCanvas(img2, W, H);
+  const ctx = cv1.getContext("2d");
+  const d1 = ctx.getImageData(0, 0, W, H);
+  const cv2ctx = cv2.getContext("2d");
+  const d2 = cv2ctx.getImageData(0, 0, W, H);
+  for (let i = 3; i < d1.data.length; i += 4) {
+    d1.data[i] = Math.min(d1.data[i], d2.data[i]);
+  }
+  ctx.putImageData(d1, 0, 0);
+  _keepLargestComponent(cv1);
+  return cv1.toDataURL("image/png");
+}
+
+function _loadImg(src) {
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = src;
+  });
+}
+
+function _imgToCanvas(img, W, H) {
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  cv.getContext("2d").drawImage(img, 0, 0, W, H);
+  return cv;
 }
 
 function _erodeAlpha(canvas) {
