@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import allProducts from "../data/products.json";
 import { compareProducts } from "../api.js";
+import { isFavorite, toggleFavorite } from "../utils/storage.js";
 import Loader from "../components/Loader.jsx";
 
 /* ─── Ürün tipi SVG ikonları ──────────────────────────────────────────────── */
@@ -81,6 +82,35 @@ function ProductSvgIcon({ kategori, hex }) {
   );
 }
 
+/* ─── Satın alma linkleri ────────────────────────────────────────────────── */
+function buildPurchaseLinks(product) {
+  const q = encodeURIComponent(`${product.marka} ${product.isim}`);
+  const affId = import.meta.env.VITE_TRENDYOL_AFFILIATE_ID || "";
+  const trendyolUrl = affId
+    ? `https://www.trendyol.com/sr?q=${q}&tag=${encodeURIComponent(affId)}`
+    : `https://www.trendyol.com/sr?q=${q}`;
+  return {
+    trendyol: trendyolUrl,
+    gratis: `https://www.gratis.com/search?q=${q}`,
+    watsons: `https://www.watsons.com.tr/arama?q=${q}`,
+  };
+}
+
+/* ─── Tona uyum kontrolü ─────────────────────────────────────────────────── */
+function _hexDist(h1, h2) {
+  if (!h1 || !h2 || h1.length < 7 || h2.length < 7) return 999;
+  const r = (h) => parseInt(h.slice(1, 3), 16);
+  const g = (h) => parseInt(h.slice(3, 5), 16);
+  const b = (h) => parseInt(h.slice(5, 7), 16);
+  return Math.sqrt((r(h1)-r(h2))**2 + (g(h1)-g(h2))**2 + (b(h1)-b(h2))**2);
+}
+
+function isToneMatch(product, skinAnalysis) {
+  if (!skinAnalysis || !product.hex || SKINCARE_CATS.has(product.kategori)) return false;
+  const uyumlu = skinAnalysis.mevsimsel_renk_analizi?.uyumlu_renkler || [];
+  return uyumlu.some((c) => c.hex && _hexDist(product.hex, c.hex) < 55);
+}
+
 const MAKEUP_CAT_LIST = [
   { value: "ruj",         label: "Ruj" },
   { value: "fondoten",    label: "Fondöten" },
@@ -120,11 +150,14 @@ function HexSwatch({ hex, size = 20 }) {
   );
 }
 
-function ProductCard({ product, selected, onToggle, disabled, index }) {
+function ProductCard({ product, selected, onToggle, disabled, index, skinAnalysis, favIds, onToggleFav }) {
   const isSelected = selected.some((p) => p.id === product.id);
   const canSelect  = !isSelected && selected.length >= 3;
   const [imgFailed, setImgFailed] = useState(false);
   const [yorumExpanded, setYorumExpanded] = useState(false);
+  const [showBuy, setShowBuy] = useState(false);
+  const fav = favIds?.includes(product.id);
+  const toneMatch = isToneMatch(product, skinAnalysis);
 
   return (
     <div
@@ -144,6 +177,14 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
           {selected.findIndex((p) => p.id === product.id) + 1}
         </span>
       )}
+      {/* Favori butonu */}
+      <button
+        onClick={(e) => { e.stopPropagation(); onToggleFav?.(product.id); }}
+        title={fav ? "Favorilerden çıkar" : "Favorilere ekle"}
+        className={`absolute left-2 top-2 text-base transition ${fav ? "text-blush-500" : "text-slate-300 hover:text-blush-400"}`}
+      >
+        {fav ? "♥" : "♡"}
+      </button>
 
       <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-lg overflow-hidden bg-white ring-1 ring-slate-100">
         {product.gorsel && !imgFailed ? (
@@ -199,6 +240,37 @@ function ProductCard({ product, selected, onToggle, disabled, index }) {
           )}
         </div>
       )}
+
+      {toneMatch && (
+        <span className="mt-1.5 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-100">
+          Tona Uygun
+        </span>
+      )}
+
+      {/* Satın al / mağazalar */}
+      <div className="mt-2" onClick={(e) => e.stopPropagation()}>
+        <button
+          onClick={() => setShowBuy((v) => !v)}
+          className="w-full rounded-lg bg-slate-50 py-1.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-100 transition hover:bg-blush-50 hover:text-blush-600"
+        >
+          {showBuy ? "Kapat" : "Nereden Alınır"}
+        </button>
+        {showBuy && (
+          <div className="mt-1.5 flex flex-col gap-1">
+            {Object.entries(buildPurchaseLinks(product)).map(([store, url]) => (
+              <a
+                key={store}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg bg-white px-2 py-1 text-center text-[10px] font-semibold capitalize text-slate-600 ring-1 ring-slate-100 transition hover:bg-blush-50 hover:text-blush-600"
+              >
+                {store === "trendyol" ? "Trendyol" : store === "gratis" ? "Gratis" : "Watsons"}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -385,10 +457,11 @@ export default function ProductsPage() {
   const [compResult,   setCompResult]   = useState(null);
   const [error,        setError]        = useState(null);
   const [skinAnalysis, setSkinAnalysis] = useState(null);
+  const [favIds,       setFavIds]       = useState(() => { try { return JSON.parse(localStorage.getItem("tenlab_favorites") || "[]"); } catch { return []; } });
   const tabsRef = useRef(null);
 
   const activeCatList = mainTab === "makyaj" ? MAKEUP_CAT_LIST : SKINCARE_CAT_LIST;
-  const filtered = allProducts.filter((p) => p.kategori === kategori);
+  const filtered = allProducts.filter((p) => p.kategori === kategori && !p.hidden);
 
   useEffect(() => {
     try {
@@ -396,6 +469,14 @@ export default function ProductsPage() {
       if (saved) setSkinAnalysis(JSON.parse(saved));
     } catch (_) {}
   }, []);
+
+  function handleToggleFav(id) {
+    setFavIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      localStorage.setItem("tenlab_favorites", JSON.stringify(next));
+      return next;
+    });
+  }
 
   function toggleProduct(product) {
     setSelected((prev) => {
@@ -497,6 +578,9 @@ export default function ProductsPage() {
             onToggle={toggleProduct}
             disabled={loading}
             index={i}
+            skinAnalysis={skinAnalysis}
+            favIds={favIds}
+            onToggleFav={handleToggleFav}
           />
         ))}
       </div>

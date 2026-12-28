@@ -5,6 +5,9 @@ import ResultView from "./components/ResultView.jsx";
 import Loader from "./components/Loader.jsx";
 import ProductsPage from "./pages/ProductsPage.jsx";
 import TryOnPage from "./pages/TryOnPage.jsx";
+import KayitlilarimPage from "./pages/KayitlilarimPage.jsx";
+import GizlilikPage from "./pages/GizlilikPage.jsx";
+import KullanimKosullariPage from "./pages/KullanimKosullariPage.jsx";
 import BrowMapOverlay from "./components/BrowMapOverlay.jsx";
 import Logo, { LogoMark } from "./components/Logo.jsx";
 import { analyzeImage } from "./api.js";
@@ -13,9 +16,10 @@ import { AlertTriangle } from "lucide-react";
 function NavBar() {
   const { pathname } = useLocation();
   const links = [
-    { to: "/",        label: "Analiz" },
-    { to: "/urunler", label: "Karşılaştırma" },
-    { to: "/prova",   label: "Prova" },
+    { to: "/",             label: "Analiz" },
+    { to: "/urunler",      label: "Karşılaştırma" },
+    { to: "/prova",        label: "Prova" },
+    { to: "/kayitlilarim", label: "Kayıtlılarım" },
   ];
   return (
     <nav className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-100 animate-fade-up">
@@ -23,12 +27,12 @@ function NavBar() {
         <Link to="/">
           <Logo size={34} />
         </Link>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 overflow-x-auto">
           {links.map(({ to, label }) => (
             <Link
               key={to}
               to={to}
-              className={`text-sm font-medium transition-colors ${
+              className={`whitespace-nowrap text-sm font-medium transition-colors ${
                 pathname === to
                   ? "text-blush-600"
                   : "text-slate-500 hover:text-slate-900"
@@ -58,6 +62,39 @@ function Hero() {
   );
 }
 
+function ConsentBanner({ onAccept }) {
+  const [checked, setChecked] = useState(false);
+  return (
+    <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm animate-scale-in">
+      <h2 className="mb-3 text-base font-semibold text-slate-800">Fotoğraf İzni</h2>
+      <p className="text-sm text-slate-600 leading-relaxed mb-4">
+        Yüklediğiniz fotoğraf yalnızca cilt tonu analizi amacıyla işlenecektir. Fotoğraf sunucularımızda
+        kalıcı olarak saklanmaz; analiz tamamlandıktan sonra geçici kopya silinir. Analiz, Anthropic Claude
+        Vision servisi aracılığıyla gerçekleştirilmektedir.
+      </p>
+      <label className="flex items-start gap-3 cursor-pointer mb-5">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => setChecked(e.target.checked)}
+          className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-blush-500 cursor-pointer flex-shrink-0"
+        />
+        <span className="text-sm text-slate-600">
+          Fotoğrafımın yukarıda belirtilen koşullar kapsamında işlenmesine onay veriyorum ve{" "}
+          <Link to="/gizlilik" className="text-blush-600 underline">Gizlilik Politikası</Link>'nı okudum.
+        </span>
+      </label>
+      <button
+        onClick={onAccept}
+        disabled={!checked}
+        className="btn-primary w-full disabled:opacity-40"
+      >
+        Devam Et
+      </button>
+    </div>
+  );
+}
+
 function AnalysisPage() {
   const [status,     setStatus]     = useState("idle");
   const [result,     setResult]     = useState(null);
@@ -65,6 +102,9 @@ function AnalysisPage() {
   const [errorMsg,   setErrorMsg]   = useState(null);
   const [backendReady, setBackendReady] = useState(false);
   const [warming,    setWarming]    = useState(false);
+  const [consented,  setConsented]  = useState(() => {
+    try { return !!sessionStorage.getItem("photo_consent"); } catch { return false; }
+  });
 
   useEffect(() => {
     (window.__backendReady || Promise.resolve(true)).then(() => setBackendReady(true));
@@ -105,9 +145,22 @@ function AnalysisPage() {
     setPreviewUrl(null);
   }
 
+  function handleConsent() {
+    try { sessionStorage.setItem("photo_consent", "1"); } catch {}
+    setConsented(true);
+  }
+
   return (
     <main>
-      {status === "idle" && (
+      {status === "idle" && !consented && (
+        <div className="animate-fade-in">
+          <Hero />
+          <div className="mt-2">
+            <ConsentBanner onAccept={handleConsent} />
+          </div>
+        </div>
+      )}
+      {status === "idle" && consented && (
         <div className="animate-fade-in">
           <Hero />
           <UploadForm onSubmit={handleAnalyze} warming={warming} />
@@ -146,14 +199,23 @@ export default function App() {
       <div className="pt-10">
         <div key={pathname} className="animate-fade-in">
           <Routes>
-            <Route path="/"        element={<AnalysisPage />} />
-            <Route path="/urunler" element={<ProductsPage />} />
-            <Route path="/prova"   element={<TryOnPage />} />
+            <Route path="/"                     element={<AnalysisPage />} />
+            <Route path="/urunler"              element={<ProductsPage />} />
+            <Route path="/prova"                element={<TryOnPage />} />
+            <Route path="/kayitlilarim"         element={<KayitlilarimPage />} />
+            <Route path="/gizlilik"             element={<GizlilikPage />} />
+            <Route path="/kvkk"                 element={<GizlilikPage />} />
+            <Route path="/privacy"              element={<GizlilikPage />} />
+            <Route path="/kullanim-kosullari"   element={<KullanimKosullariPage />} />
           </Routes>
         </div>
       </div>
-      <footer className="mt-20 flex flex-col items-center gap-2 text-center">
+      <footer className="mt-20 flex flex-col items-center gap-3 text-center border-t border-slate-100 pt-8">
         <LogoMark size={24} className="opacity-40" />
+        <div className="flex justify-center gap-5 flex-wrap text-xs text-slate-400">
+          <Link to="/gizlilik" className="hover:text-blush-500 transition-colors">Gizlilik ve KVKK</Link>
+          <Link to="/kullanim-kosullari" className="hover:text-blush-500 transition-colors">Kullanım Koşulları</Link>
+        </div>
         <p className="text-xs text-slate-400">
           TenLab ·{" "}
           <a

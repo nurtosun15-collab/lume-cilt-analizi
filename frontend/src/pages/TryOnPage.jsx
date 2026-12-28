@@ -967,9 +967,28 @@ export default function TryOnPage(){
                 </p>
               )}
               {realisticLoading?(
-                <div className="flex items-center gap-3 text-xs text-blush-600">
-                  <div className="flex gap-1">{[0,120,240].map(d=><span key={d} className="h-2 w-2 rounded-full bg-blush-400 animate-bounce" style={{animationDelay:`${d}ms`}}/>)}</div>
-                  <span>{realisticStage||"İşleniyor… (30-120 saniye)"}</span>
+                <div className="space-y-2">
+                  {/* Aşama adımları */}
+                  <div className="flex gap-2 text-[11px]">
+                    {[["Sıraya alındı","queued"],["Hazırlanıyor","processing"],["Tamamlanıyor","done"]].map(([lbl,key])=>{
+                      const active=realisticStage?.includes(lbl.split(" ")[0])||
+                        (key==="queued"&&realisticStage?.includes("Sıra"))||
+                        (key==="processing"&&(realisticStage?.includes("Hazır")||realisticStage?.includes("Tamamlan")||realisticStage?.includes("Son")))||
+                        (key==="done"&&false);
+                      return(
+                        <span key={key} className={`px-2 py-0.5 rounded-full border transition ${active?"bg-blush-100 border-blush-400 text-blush-700 font-medium":"border-slate-200 text-slate-400"}`}>
+                          {lbl}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div className="h-full bg-blush-400 rounded-full animate-pulse" style={{width: realisticStage?.includes("Son")||realisticStage?.includes("Tamamlan")?"85%":realisticStage?.includes("Hazır")?"50%":"20%", transition:"width 1s"}}/>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <div className="flex gap-1">{[0,120,240].map(d=><span key={d} className="h-1.5 w-1.5 rounded-full bg-blush-400 animate-bounce" style={{animationDelay:`${d}ms`}}/>)}</div>
+                    <span>{realisticStage||"İşleniyor…"} · tahmini 1-3 dk</span>
+                  </div>
                 </div>
               ):(
                 <button onClick={runRealisticTryOn} disabled={realisticLoading||bgStatus!=="done"}

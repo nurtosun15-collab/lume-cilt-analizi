@@ -135,6 +135,7 @@ export default function UploadForm({ onSubmit, warming = false }) {
   const [imageBase64, setImageBase64] = useState(null);
   const [mediaType,   setMediaType]   = useState(null);
   const [fileError,   setFileError]   = useState(null);
+  const [consent,     setConsent]     = useState(false);
 
   const [reportPreviewUrl,   setReportPreviewUrl]   = useState(null);
   const [reportBase64,       setReportBase64]       = useState(null);
@@ -315,10 +316,26 @@ export default function UploadForm({ onSubmit, warming = false }) {
         </div>
       </div>
 
+      <label className="mt-6 flex items-start gap-2 cursor-pointer">
+        <input
+          type="checkbox"
+          className="mt-0.5 h-4 w-4 accent-blush-600 cursor-pointer"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+        />
+        <span className="text-xs text-slate-500 leading-relaxed">
+          Yüklediğim fotoğrafın analiz amacıyla işleneceğini ve{" "}
+          <a href="/gizlilik" target="_blank" className="text-blush-600 underline">
+            Gizlilik Politikası
+          </a>
+          'nı okuduğumu onaylıyorum.
+        </span>
+      </label>
+
       <button
         type="submit"
-        disabled={!imageBase64 || warming}
-        className="btn-primary mt-8 w-full py-3.5 text-base"
+        disabled={!imageBase64 || warming || !consent}
+        className="btn-primary mt-4 w-full py-3.5 text-base disabled:opacity-40 disabled:cursor-not-allowed"
       >
         {warming ? "Hazırlanıyor…" : "Analiz Et"}
       </button>

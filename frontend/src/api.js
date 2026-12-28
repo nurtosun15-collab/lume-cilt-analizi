@@ -54,6 +54,10 @@ async function _post(path, body) {
     throw new Error(`Sunucudan geçersiz yanıt alındı (HTTP ${response.status}). Lütfen tekrar deneyin.`);
   }
 
+  if (response.status === 429) {
+    throw new Error(data?.error || "Günlük analiz limitinize ulaştınız. Lütfen yarın tekrar deneyin.");
+  }
+
   if (!response.ok) {
     throw new Error(data?.error || "Bir hata oluştu.");
   }
@@ -202,11 +206,18 @@ export async function segmentClothes(imageBase64) {
   }
 }
 
-/** IDM-VTON gerçekçi prova. { result: dataUrl|null, errorType: string|null } döner. */
+/**
+ * IDM-VTON gerçekçi prova — iş kuyruğu ile.
+ * POST ile işi başlatır, 3sn'de bir status pollayarak sonucu bekler.
+ * { result: dataUrl|null, errorType: string|null } döner.
+ */
 export async function realisticTryOn(personImageBase64, garmentImageBase64, onStage, garmentDescription) {
-  onStage?.("Sıraya girildi…");
+  onStage?.("Sıraya alındı…");
+
+  // İşi başlat
+  let startData;
   try {
-    const response = await fetch(`${API_URL}/api/realistic-tryon`, {
+    const res = await fetch(`${API_URL}/api/realistic-tryon`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -214,16 +225,48 @@ export async function realisticTryOn(personImageBase64, garmentImageBase64, onSt
         garment_image_base64: garmentImageBase64,
         garment_description: garmentDescription || "",
       }),
-      signal: AbortSignal.timeout(220000),
+      signal: AbortSignal.timeout(30000),
     });
-    if (!response.ok) {
-      const data = await response.json().catch(() => ({}));
-      return { result: null, errorType: data.error_type || "unavailable" };
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      return { result: null, errorType: d.error_type || "unavailable" };
     }
-    const data = await response.json();
-    if (!data.image_base64) return { result: null, errorType: "unavailable" };
-    return { result: `data:${data.media_type};base64,${data.image_base64}`, errorType: null };
+    startData = await res.json();
   } catch {
     return { result: null, errorType: "unavailable" };
   }
+
+  const jobId = startData?.job_id;
+  if (!jobId) return { result: null, errorType: "unavailable" };
+
+  // 3sn'de bir pollayarak durumu sorgula (maks 70 × 3s = 210sn)
+  const MAX_POLLS = 70;
+  for (let i = 0; i < MAX_POLLS; i++) {
+    await new Promise(r => setTimeout(r, 3000));
+    let pollData;
+    try {
+      const res = await fetch(`${API_URL}/api/realistic-tryon/${jobId}`, {
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!res.ok) continue;
+      pollData = await res.json();
+    } catch { continue; }
+
+    const { status } = pollData;
+    if (status === "queued") {
+      onStage?.("Sıraya alındı…");
+    } else if (status === "processing") {
+      const elapsed = i * 3;
+      if (elapsed < 30) onStage?.("Hazırlanıyor…");
+      else if (elapsed < 90) onStage?.("Tamamlanıyor… (1-3 dk)");
+      else onStage?.("Son işlemler yapılıyor…");
+    } else if (status === "done") {
+      if (!pollData.image_base64) return { result: null, errorType: "unavailable" };
+      return { result: `data:${pollData.media_type};base64,${pollData.image_base64}`, errorType: null };
+    } else if (status === "error") {
+      return { result: null, errorType: pollData.error_type || "unavailable" };
+    }
+  }
+
+  return { result: null, errorType: "timeout" };
 }

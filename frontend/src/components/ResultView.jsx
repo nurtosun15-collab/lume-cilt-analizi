@@ -500,6 +500,11 @@ export default function ResultView({ result, previewUrl, onReset }) {
       <div className="animate-fade-up delay-700">
         <ChatInterface skinAnalysis={result} />
       </div>
+
+      {/* Tıbbi uyarı */}
+      <p className="text-xs text-slate-400 text-center leading-relaxed animate-fade-up">
+        Bu analiz tıbbi teşhis veya tedavi yerine geçmez. Cilt sorunları için bir dermatoloğa danışılması önerilir.
+      </p>
     </div>
   );
 }
