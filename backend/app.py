@@ -13,6 +13,8 @@ import os
 import re as _re
 import tempfile
 import threading
+import time
+import uuid
 import urllib.request
 import urllib.parse
 from dotenv import load_dotenv
@@ -33,6 +35,8 @@ load_dotenv()
 
 from flask import Flask, request, jsonify, Response, stream_with_context
 from flask_cors import CORS
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from claude_client import (
     analyze_skin, chat_followup, compare_products, analyze_tryon,
     analyze_color_match, analyze_color_match_stream, ClaudeError,
@@ -46,6 +50,19 @@ CORS(app)
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024
 ALLOWED_MEDIA_TYPES = {"image/jpeg", "image/png"}
+
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=[],
+    storage_uri=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
+)
+DAILY_LIMIT = os.getenv("DAILY_ANALYSIS_LIMIT", "30 per day")
+
+
+@app.errorhandler(429)
+def ratelimit_handler(e):
+    return jsonify({"error": "Günlük analiz limitinize ulaştınız. Lütfen yarın tekrar deneyin."}), 429
 
 
 def _decode_image(b64_raw: str, field_name: str = "Görsel"):
@@ -299,6 +316,7 @@ def fetch_product_image():
 
 
 @app.post("/api/analyze")
+@limiter.limit(DAILY_LIMIT)
 def analyze():
     """
     Zorunlu: image_base64, media_type
@@ -596,7 +614,20 @@ def segment_clothes():
 
 # IDM-VTON — Gerçekçi sanal prova
 _VTON_SPACES = ["yisol/IDM-VTON"]
-_VTON_TIMEOUT = 150  # saniye — ZeroGPU queue + processing
+_VTON_JOB_TTL = 600  # saniye — 10 dk sonra bellekten sil
+
+# İş kuyruğu: { job_id: { status, result_b64, error, error_type, started_at } }
+_VTON_JOBS: dict = {}
+_VTON_JOB_LOCK = threading.Lock()
+
+
+def _vton_cleanup():
+    """10 dakikadan eski işleri bellekten temizle."""
+    cutoff = time.time() - _VTON_JOB_TTL
+    with _VTON_JOB_LOCK:
+        old_ids = [jid for jid, j in _VTON_JOBS.items() if j["started_at"] < cutoff]
+        for jid in old_ids:
+            _VTON_JOBS.pop(jid, None)
 
 
 def _call_vton_space(person_path: str, garment_path: str, hf_token: str | None, garment_des: str = "casual garment") -> str:
@@ -634,12 +665,10 @@ def _call_vton_space(person_path: str, garment_path: str, hf_token: str | None, 
 
 
 @app.post("/api/realistic-tryon")
-def realistic_tryon():
+def realistic_tryon_start():
     """
-    IDM-VTON ile gerçekçi sanal prova.
-    Zorunlu: person_image_base64, garment_image_base64
-    Döner: { "image_base64": "<png>", "media_type": "image/png" }
-    Hata/timeout durumunda 503 döner; frontend hızlı önizlemeye döner.
+    IDM-VTON işini kuyruğa alır; hemen { job_id, status } döner.
+    Frontend 3sn'de bir GET /api/realistic-tryon/<job_id> ile durumu sorgular.
     """
     if not _GRADIO_OK:
         print("[realistic-tryon] HATA: gradio_client kurulu değil")
@@ -660,67 +689,103 @@ def realistic_tryon():
     if err:
         return jsonify({"error": err}), 400
 
+    _vton_cleanup()
+
+    job_id = str(uuid.uuid4())
     hf_token = os.environ.get("HF_TOKEN")
 
-    # Geçici dosyalara yaz (gradio_client handle_file gerektirir)
-    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as pf:
-        pf.write(base64.b64decode(person_b64))
-        person_path = pf.name
-    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as gf:
-        gf.write(base64.b64decode(garment_b64))
-        garment_path = gf.name
-
-    result_path = None
-    exc_msg = None
+    with _VTON_JOB_LOCK:
+        _VTON_JOBS[job_id] = {
+            "status": "queued",
+            "result_b64": None,
+            "error": None,
+            "error_type": None,
+            "started_at": time.time(),
+        }
 
     def _worker():
-        nonlocal result_path, exc_msg
+        # Geçici dosyaları yaz
+        try:
+            with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as pf:
+                pf.write(base64.b64decode(person_b64))
+                person_path = pf.name
+            with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as gf:
+                gf.write(base64.b64decode(garment_b64))
+                garment_path = gf.name
+        except Exception as e:
+            with _VTON_JOB_LOCK:
+                _VTON_JOBS[job_id].update({"status": "error", "error": str(e), "error_type": "unavailable"})
+            return
+
+        with _VTON_JOB_LOCK:
+            if job_id in _VTON_JOBS:
+                _VTON_JOBS[job_id]["status"] = "processing"
+
+        result_path = None
+        exc_msg = None
         try:
             result_path = _call_vton_space(person_path, garment_path, hf_token, garment_des)
         except Exception as e:
             exc_msg = str(e)
 
-    t = threading.Thread(target=_worker, daemon=True)
-    t.start()
-    t.join(timeout=_VTON_TIMEOUT)
+        for p in (person_path, garment_path):
+            try:
+                os.unlink(p)
+            except Exception:
+                pass
 
-    # Geçici dosyaları temizle
-    for p in (person_path, garment_path):
+        if exc_msg or not result_path:
+            msg = exc_msg or "Sonuç alınamadı"
+            err_lower = msg.lower()
+            if any(k in err_lower for k in ["quota", "zerogpu", "run limit", "daily limit", "exceeded", "rate"]):
+                error_type = "quota"
+            elif "timeout" in err_lower or "timed out" in err_lower:
+                error_type = "timeout"
+            else:
+                error_type = "unavailable"
+            print(f"[realistic-tryon] {job_id[:8]} Hata ({error_type}): {msg}")
+            with _VTON_JOB_LOCK:
+                if job_id in _VTON_JOBS:
+                    _VTON_JOBS[job_id].update({"status": "error", "error": msg, "error_type": error_type})
+            return
+
         try:
-            os.unlink(p)
-        except Exception:
-            pass
+            with open(result_path, "rb") as f:
+                result_bytes = f.read()
+            try:
+                os.unlink(result_path)
+            except Exception:
+                pass
+            result_b64 = base64.b64encode(result_bytes).decode()
+            print(f"[realistic-tryon] {job_id[:8]} Tamamlandı ({len(result_bytes)//1024}KB)")
+            with _VTON_JOB_LOCK:
+                if job_id in _VTON_JOBS:
+                    _VTON_JOBS[job_id].update({"status": "done", "result_b64": result_b64})
+        except Exception as e:
+            with _VTON_JOB_LOCK:
+                if job_id in _VTON_JOBS:
+                    _VTON_JOBS[job_id].update({"status": "error", "error": str(e), "error_type": "unavailable"})
 
-    if t.is_alive():
-        print("[realistic-tryon] Zaman aşımı")
-        return jsonify({"error": "Zaman aşımı", "error_type": "timeout"}), 503
+    threading.Thread(target=_worker, daemon=True).start()
+    print(f"[realistic-tryon] {job_id[:8]} Kuyruğa alındı")
+    return jsonify({"job_id": job_id, "status": "queued"})
 
-    if exc_msg or not result_path:
-        msg = exc_msg or "Sonuç alınamadı"
-        err_lower = msg.lower()
-        if any(k in err_lower for k in ["quota", "zerogpu", "run limit", "daily limit", "exceeded", "rate"]):
-            error_type = "quota"
-        elif "timeout" in err_lower or "timed out" in err_lower:
-            error_type = "timeout"
-        else:
-            error_type = "unavailable"
-        print(f"[realistic-tryon] Hata ({error_type}): {msg}")
-        return jsonify({"error": msg, "error_type": error_type}), 503
 
-    try:
-        with open(result_path, "rb") as f:
-            result_bytes = f.read()
-        try:
-            os.unlink(result_path)
-        except Exception:
-            pass
-        return jsonify({
-            "image_base64": base64.b64encode(result_bytes).decode(),
-            "media_type": "image/png",
-        })
-    except Exception as exc:
-        print(f"[realistic-tryon] Sonuç okuma hatası: {exc}")
-        return jsonify({"error": "Sonuç işlenemedi."}), 500
+@app.get("/api/realistic-tryon/<job_id>")
+def realistic_tryon_status(job_id: str):
+    """İş durumunu sorgula."""
+    with _VTON_JOB_LOCK:
+        job = _VTON_JOBS.get(job_id)
+    if not job:
+        return jsonify({"status": "not_found"}), 404
+    resp: dict = {"status": job["status"]}
+    if job["status"] == "done":
+        resp["image_base64"] = job["result_b64"]
+        resp["media_type"] = "image/png"
+    elif job["status"] == "error":
+        resp["error"] = job["error"]
+        resp["error_type"] = job["error_type"]
+    return jsonify(resp)
 
 
 @app.errorhandler(413)
