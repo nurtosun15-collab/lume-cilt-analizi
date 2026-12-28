@@ -202,9 +202,9 @@ export async function segmentClothes(imageBase64) {
   }
 }
 
-/** IDM-VTON gerçekçi prova. Hata/timeout durumunda null döner. */
-export async function realisticTryOn(personImageBase64, garmentImageBase64, onStage) {
-  onStage?.("Sıra bekleniyor…");
+/** IDM-VTON gerçekçi prova. { result: dataUrl|null, errorType: string|null } döner. */
+export async function realisticTryOn(personImageBase64, garmentImageBase64, onStage, garmentDescription) {
+  onStage?.("Sıraya girildi…");
   try {
     const response = await fetch(`${API_URL}/api/realistic-tryon`, {
       method: "POST",
@@ -212,14 +212,18 @@ export async function realisticTryOn(personImageBase64, garmentImageBase64, onSt
       body: JSON.stringify({
         person_image_base64: personImageBase64,
         garment_image_base64: garmentImageBase64,
+        garment_description: garmentDescription || "",
       }),
-      signal: AbortSignal.timeout(100000),
+      signal: AbortSignal.timeout(220000),
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      return { result: null, errorType: data.error_type || "unavailable" };
+    }
     const data = await response.json();
-    if (!data.image_base64) return null;
-    return `data:${data.media_type};base64,${data.image_base64}`;
+    if (!data.image_base64) return { result: null, errorType: "unavailable" };
+    return { result: `data:${data.media_type};base64,${data.image_base64}`, errorType: null };
   } catch {
-    return null;
+    return { result: null, errorType: "unavailable" };
   }
 }

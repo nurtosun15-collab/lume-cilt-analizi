@@ -5,6 +5,7 @@ import ResultView from "./components/ResultView.jsx";
 import Loader from "./components/Loader.jsx";
 import ProductsPage from "./pages/ProductsPage.jsx";
 import TryOnPage from "./pages/TryOnPage.jsx";
+import BrowMapOverlay from "./components/BrowMapOverlay.jsx";
 import Logo, { LogoMark } from "./components/Logo.jsx";
 import { analyzeImage } from "./api.js";
 import { AlertTriangle } from "lucide-react";
@@ -114,7 +115,12 @@ function AnalysisPage() {
       )}
       {status === "loading" && <Loader />}
       {status === "result" && (
-        <ResultView result={result} previewUrl={previewUrl} onReset={handleReset} />
+        <>
+          <ResultView result={result} previewUrl={previewUrl} onReset={handleReset} />
+          <div className="mx-auto max-w-2xl px-2 mt-2">
+            <BrowMapOverlay selfieUrl={previewUrl} />
+          </div>
+        </>
       )}
       {status === "error" && (
         <div className="mx-auto max-w-md bg-white border border-slate-200 rounded-2xl p-8 text-center shadow-sm animate-scale-in">

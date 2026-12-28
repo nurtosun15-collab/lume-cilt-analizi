@@ -596,28 +596,40 @@ def segment_clothes():
 
 # IDM-VTON — Gerçekçi sanal prova
 _VTON_SPACES = ["yisol/IDM-VTON"]
-_VTON_TIMEOUT = 90  # saniye
+_VTON_TIMEOUT = 150  # saniye — ZeroGPU queue + processing
 
 
-def _call_vton_space(person_path: str, garment_path: str, hf_token: str | None) -> str:
+def _call_vton_space(person_path: str, garment_path: str, hf_token: str | None, garment_des: str = "casual garment") -> str:
     """Gradio Space'e bağlanıp giydirilmiş sonucu PNG yolu olarak döner."""
     for space in _VTON_SPACES:
         try:
-            client = _GradioClient(space, hf_token=hf_token)
+            # gradio_client >= 1.0 uses token=, older versions use hf_token=
+            try:
+                client = _GradioClient(space, token=hf_token)
+            except TypeError:
+                client = _GradioClient(space, hf_token=hf_token)
+
+            # Space uses ImageEditor for person image — wrap with dict
             result = client.predict(
-                vton_img=_hf_file(person_path),
+                **{
+                    "dict": {
+                        "background": _hf_file(person_path),
+                        "layers": [],
+                        "composite": None,
+                    }
+                },
                 garm_img=_hf_file(garment_path),
-                garment_des="",
+                garment_des=garment_des,
                 is_checked=True,
-                is_checked_crop=False,
-                denoise_steps=20,
+                is_checked_crop=True,
+                denoise_steps=25,
                 seed=42,
                 api_name="/tryon",
             )
             # result = (output_img_path, masked_person_path)
             return result[0] if isinstance(result, (list, tuple)) else result
         except Exception as exc:
-            print(f"[realistic-tryon] {space} hatası: {exc}")
+            print(f"[realistic-tryon] {space} hatası ({type(exc).__name__}): {exc}")
     raise RuntimeError("Hiçbir IDM-VTON Space yanıt vermedi")
 
 
@@ -630,11 +642,13 @@ def realistic_tryon():
     Hata/timeout durumunda 503 döner; frontend hızlı önizlemeye döner.
     """
     if not _GRADIO_OK:
-        return jsonify({"error": "gradio_client kurulu değil — sunucu yapılandırması eksik."}), 503
+        print("[realistic-tryon] HATA: gradio_client kurulu değil")
+        return jsonify({"error": "gradio_client kurulu değil", "error_type": "unavailable"}), 503
 
     data = request.get_json(silent=True) or {}
     person_raw = data.get("person_image_base64", "")
     garment_raw = data.get("garment_image_base64", "")
+    garment_des = (data.get("garment_description") or "casual garment")[:120]
 
     if not person_raw or not garment_raw:
         return jsonify({"error": "person_image_base64 ve garment_image_base64 gerekli."}), 400
@@ -662,7 +676,7 @@ def realistic_tryon():
     def _worker():
         nonlocal result_path, exc_msg
         try:
-            result_path = _call_vton_space(person_path, garment_path, hf_token)
+            result_path = _call_vton_space(person_path, garment_path, hf_token, garment_des)
         except Exception as e:
             exc_msg = str(e)
 
@@ -678,12 +692,20 @@ def realistic_tryon():
             pass
 
     if t.is_alive():
-        return jsonify({"error": "timeout"}), 503
+        print("[realistic-tryon] Zaman aşımı")
+        return jsonify({"error": "Zaman aşımı", "error_type": "timeout"}), 503
 
     if exc_msg or not result_path:
         msg = exc_msg or "Sonuç alınamadı"
-        print(f"[realistic-tryon] Hata: {msg}")
-        return jsonify({"error": msg}), 503
+        err_lower = msg.lower()
+        if any(k in err_lower for k in ["quota", "zerogpu", "run limit", "daily limit", "exceeded", "rate"]):
+            error_type = "quota"
+        elif "timeout" in err_lower or "timed out" in err_lower:
+            error_type = "timeout"
+        else:
+            error_type = "unavailable"
+        print(f"[realistic-tryon] Hata ({error_type}): {msg}")
+        return jsonify({"error": msg, "error_type": error_type}), 503
 
     try:
         with open(result_path, "rb") as f:

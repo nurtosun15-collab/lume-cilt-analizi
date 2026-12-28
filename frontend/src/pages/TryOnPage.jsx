@@ -3,6 +3,7 @@ import { Camera } from "lucide-react";
 import { analyzeColorMatchStream, analyzeProductMatch, fetchProductImage, realisticTryOn } from "../api.js";
 import { removeBackgroundAI } from "../utils/bgRemoval.js";
 import { getAutoPosition, getBodyKeyPoints, segmentHair } from "../utils/mediapipe.js";
+import BrowMapOverlay from "../components/BrowMapOverlay.jsx";
 
 /* ─── Renk yardımcıları ─────────────────────────────────────────────────── */
 function hexToRgb(hex){return[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
@@ -83,6 +84,16 @@ function _warpRectToQuad(ctx,srcCanvas,dtl,dtr,dbr,dbl){
   _drawAffineTriangle(ctx,srcCanvas, 0,0, sw,0, 0,sh, dtl.x,dtl.y, dtr.x,dtr.y, dbl.x,dbl.y);
   // Üçgen 2: TR–BR–BL
   _drawAffineTriangle(ctx,srcCanvas, sw,0, sw,sh, 0,sh, dtr.x,dtr.y, dbr.x,dbr.y, dbl.x,dbl.y);
+}
+
+/** Dörtgenin geometrik olarak geçerli olup olmadığını kontrol eder. */
+function _isValidQuad(TL,TR,BR,BL){
+  const topY = (TL.y + TR.y) / 2;
+  const botY = (BL.y + BR.y) / 2;
+  if (botY - topY < 20) return false; // çok kısa
+  if (topY >= botY) return false;     // ters dörtgen
+  if (TL.x >= TR.x || BL.x >= BR.x) return false; // sol/sağ kenarlar çakışıyor
+  return true;
 }
 
 /* ─── Renk paleti (kıyafet) ─────────────────────────────────────────────── */
@@ -218,65 +229,78 @@ function TryOnCanvas({productPng,selfieUrl,selectedColor,productKind}){
     const{x,y,w,h,angle,skewX=0}=transform;
     const cx=x+w/2, cy=y+h/2;
 
-    // Piecewise affine quad warp: kıyafet + pose noktaları var + elle ayar kapalı
-    const canUseWarp = productKind==="clothing" && !showHandles && bodyKP?.landmarks;
+    const W=cv.width,H=cv.height;
+    let usedWarp=false;
 
-    if(canUseWarp){
+    // Piecewise affine quad warp: kıyafet + omuzlar yeterince geniş görünüyorsa
+    if(productKind==="clothing" && !showHandles && bodyKP?.landmarks){
       const lms=bodyKP.landmarks;
-      const W=cv.width,H=cv.height;
-      const ls=lms[11],rs=lms[12],lh=lms[23],rh=lms[24];
+      const ls=lms[11],rs=lms[12];
+      const lsVis=(ls?.visibility??1)>=0.5, rsVis=(rs?.visibility??1)>=0.5;
       const lsX=ls?.x*W??x, lsY=ls?.y*H??y;
       const rsX=rs?.x*W??x+w, rsY=rs?.y*H??y;
-      const shoulderW=Math.abs(rsX-lsX)||w;
+      const shoulderW=Math.abs(rsX-lsX);
+      const shoulderCx=(lsX+rsX)/2;
+      const shoulderMidY=(lsY+rsY)/2;
 
-      // Üst köşeler: transform'dan gelen x,y (çene altı, otomatik konumlandırma)
-      const TL={x, y};
-      const TR={x:x+w, y};
+      // Kalite kapısı: iki omuz da görünmeli ve yeterli genişlikte
+      if(lsVis && rsVis && shoulderW>=W*0.14){
+        const lh=lms[23],rh=lms[24];
+        const lhVis=(lh?.visibility??0)>=0.5, rhVis=(rh?.visibility??0)>=0.5;
+        const hipsInFrame=lhVis&&rhVis&&lh.y<1.0&&rh.y<1.0;
 
-      // Alt köşeler: kalça noktalarına göre trapez
-      let BL={x, y:y+h};
-      let BR={x:x+w, y:y+h};
-      if(lh&&rh&&lh.y<1.0&&rh.y<1.0){
-        const hipLX=lh.x*W, hipLY=lh.y*H;
-        const hipRX=rh.x*W, hipRY=rh.y*H;
-        const hipWidth=Math.abs(hipRX-hipLX);
-        const hipMidX=(hipLX+hipRX)/2;
-        const hipMidY=(hipLY+hipRY)/2;
-        // Kalça genişliği/omuz genişliği oranını ±%30 ile sınırla
-        const ratio=Math.max(0.75,Math.min(1.35,hipWidth/shoulderW));
-        const bottomW=w*ratio;
-        BL={x:hipMidX-bottomW/2, y:hipMidY};
-        BR={x:hipMidX+bottomW/2, y:hipMidY};
-      }
+        const TL={x, y};
+        const TR={x:x+w, y};
+        let BL,BR;
 
-      // Makeup için yarı şeffaf çarpmalı mod
-      if(productKind==="makeup"){ctx.globalAlpha=0.72;ctx.globalCompositeOperation="multiply";}
-      _warpRectToQuad(ctx,tmp,TL,TR,BR,BL);
-      ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+        if(hipsInFrame){
+          const hipLX=lh.x*W, hipLY=lh.y*H;
+          const hipRX=rh.x*W, hipRY=rh.y*H;
+          const hipWidth=Math.abs(hipRX-hipLX);
+          const hipMidX=(hipLX+hipRX)/2;
+          const hipMidY=(hipLY+hipRY)/2;
+          const ratio=Math.max(0.75,Math.min(1.35,hipWidth/(shoulderW||1)));
+          const bottomW=w*ratio;
+          BL={x:hipMidX-bottomW/2, y:hipMidY};
+          BR={x:hipMidX+bottomW/2, y:hipMidY};
+        } else {
+          // Kalça yok — omuz genişliği × 1.3 aşağısını tahmin et
+          const estHipY=Math.min(shoulderMidY+shoulderW*1.3, H+h*0.3);
+          BL={x:shoulderCx-w/2, y:estHipY};
+          BR={x:shoulderCx+w/2, y:estHipY};
+        }
 
-      // Yönlü ışıklandırma (quad bounding box'a uygula)
-      if(selfiePixels){
-        const bx=Math.min(TL.x,BL.x),bw=Math.max(TR.x,BR.x)-bx;
-        const by=Math.min(TL.y,TR.y),bh=Math.max(BL.y,BR.y)-by;
-        const lBright=sampleBrightness(selfiePixels,W,bx,by,bw/2,bh);
-        const rBright=sampleBrightness(selfiePixels,W,bx+bw/2,by,bw/2,bh);
-        const diff=(lBright-rBright)/255;
-        if(Math.abs(diff)>0.04){
-          const lo=Math.min(0.11,Math.abs(diff)*0.45);
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(TL.x,TL.y);ctx.lineTo(TR.x,TR.y);ctx.lineTo(BR.x,BR.y);ctx.lineTo(BL.x,BL.y);
-          ctx.closePath();ctx.clip();
-          const grad=ctx.createLinearGradient(bx,0,bx+bw,0);
-          if(diff>0){grad.addColorStop(0,`rgba(255,255,255,${lo})`);grad.addColorStop(1,`rgba(0,0,0,${lo*0.65})`);}
-          else{grad.addColorStop(0,`rgba(0,0,0,${lo*0.65})`);grad.addColorStop(1,`rgba(255,255,255,${lo})`);}
-          ctx.globalCompositeOperation="soft-light";ctx.globalAlpha=0.6;
-          ctx.fillStyle=grad;ctx.fillRect(bx,by,bw,bh);
+        if(_isValidQuad(TL,TR,BR,BL)){
+          if(productKind==="makeup"){ctx.globalAlpha=0.72;ctx.globalCompositeOperation="multiply";}
+          _warpRectToQuad(ctx,tmp,TL,TR,BR,BL);
           ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
-          ctx.restore();
+
+          // Yönlü ışıklandırma
+          if(selfiePixels){
+            const bx=Math.min(TL.x,BL.x),bw=Math.max(TR.x,BR.x)-bx;
+            const by=Math.min(TL.y,TR.y),bh=Math.max(BL.y,BR.y)-by;
+            const lBright=sampleBrightness(selfiePixels,W,bx,by,bw/2,bh);
+            const rBright=sampleBrightness(selfiePixels,W,bx+bw/2,by,bw/2,bh);
+            const diff=(lBright-rBright)/255;
+            if(Math.abs(diff)>0.04){
+              const lo=Math.min(0.11,Math.abs(diff)*0.45);
+              ctx.save();
+              ctx.beginPath();ctx.moveTo(TL.x,TL.y);ctx.lineTo(TR.x,TR.y);ctx.lineTo(BR.x,BR.y);ctx.lineTo(BL.x,BL.y);ctx.closePath();ctx.clip();
+              const grad=ctx.createLinearGradient(bx,0,bx+bw,0);
+              if(diff>0){grad.addColorStop(0,`rgba(255,255,255,${lo})`);grad.addColorStop(1,`rgba(0,0,0,${lo*0.65})`);}
+              else{grad.addColorStop(0,`rgba(0,0,0,${lo*0.65})`);grad.addColorStop(1,`rgba(255,255,255,${lo})`);}
+              ctx.globalCompositeOperation="soft-light";ctx.globalAlpha=0.6;
+              ctx.fillStyle=grad;ctx.fillRect(bx,by,bw,bh);
+              ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+              ctx.restore();
+            }
+          }
+          usedWarp=true;
         }
       }
-    } else {
+    }
+
+    if(!usedWarp){
       // Orijinal dikdörtgen çizim
       ctx.save();
       ctx.translate(cx,cy);
@@ -738,7 +762,7 @@ export default function TryOnPage(){
   const[realisticResult,setRealisticResult]=useState(null);
   const[realisticLoading,setRealisticLoading]=useState(false);
   const[realisticStage,setRealisticStage]=useState("");
-  const[realisticFallback,setRealisticFallback]=useState(false);
+  const[realisticErrorType,setRealisticErrorType]=useState(null); // "quota"|"timeout"|"unavailable"|null
 
   const colorDebRef=useRef(null);
   const colorCacheRef=useRef({});
@@ -828,14 +852,16 @@ export default function TryOnPage(){
 
   async function runRealisticTryOn(){
     if(!selfieUrl||!productDataUrl)return;
-    setRealisticLoading(true);setRealisticResult(null);setRealisticFallback(false);setRealisticStage("İşleniyor…");
+    setRealisticLoading(true);setRealisticResult(null);setRealisticErrorType(null);setRealisticStage("İşleniyor…");
     const selfieB64=selfieUrl.includes(",")?selfieUrl.split(",")[1]:selfieUrl;
     const garmentB64=productDataUrl.includes(",")?productDataUrl.split(",")[1]:productDataUrl;
-    const result=await realisticTryOn(selfieB64,garmentB64,setRealisticStage);
+    const garmentDesc=selectedColor?`${selectedColor.isim} garment`:"casual garment";
+    const{result,errorType}=await realisticTryOn(selfieB64,garmentB64,setRealisticStage,garmentDesc);
     if(result){
       setRealisticResult(result);
+      setRealisticErrorType(null);
     }else{
-      setRealisticFallback(true);
+      setRealisticErrorType(errorType||"unavailable");
     }
     setRealisticLoading(false);setRealisticStage("");
   }
@@ -886,7 +912,12 @@ export default function TryOnPage(){
       {!isHairMode?(
         <div className="grid gap-5 sm:grid-cols-2 animate-fade-up delay-75">
           <ProductInputZone preview={productDataUrl} onLoad={(url,type)=>{setProductDataUrl(url);setProductType(type);}}/>
-          <UploadZone label="Senin Fotoğrafın (opsiyonel)" hint="Selfie ekle, üzerine giydirip dene" preview={selfieUrl} onFile={url=>setSelfieUrl(url)}/>
+          <div>
+            <UploadZone label="Senin Fotoğrafın (opsiyonel)" hint="Selfie ekle, üzerine giydirip dene" preview={selfieUrl} onFile={url=>setSelfieUrl(url)}/>
+            {selfieUrl&&productKind==="clothing"&&(
+              <p className="mt-1.5 text-[11px] text-slate-400 leading-relaxed">En iyi sonuç için omuzlarından beline kadar görünen, önden bir fotoğraf kullan.</p>
+            )}
+          </div>
         </div>
       ):(
         <div className="animate-fade-up delay-75">
@@ -920,15 +951,25 @@ export default function TryOnPage(){
           {/* Gerçekçi prova butonu + yükleme */}
           {productKind==="clothing"&&selfieUrl&&productDataUrl&&!isHairMode&&(
             <div className="mt-4 animate-fade-up">
-              {realisticFallback&&(
+              {realisticErrorType==="quota"&&(
                 <p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg mb-2">
-                  Gerçekçi prova şu an yoğun, hızlı önizleme gösteriliyor.
+                  Bugünkü ücretsiz gerçekçi prova hakkı doldu, hızlı önizleme gösteriliyor.
+                </p>
+              )}
+              {realisticErrorType==="timeout"&&(
+                <p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg mb-2">
+                  Gerçekçi prova zaman aşımına uğradı, hızlı önizleme gösteriliyor.
+                </p>
+              )}
+              {realisticErrorType&&realisticErrorType!=="quota"&&realisticErrorType!=="timeout"&&(
+                <p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg mb-2">
+                  Gerçekçi prova şu an kullanılamıyor, hızlı önizleme gösteriliyor.
                 </p>
               )}
               {realisticLoading?(
                 <div className="flex items-center gap-3 text-xs text-blush-600">
                   <div className="flex gap-1">{[0,120,240].map(d=><span key={d} className="h-2 w-2 rounded-full bg-blush-400 animate-bounce" style={{animationDelay:`${d}ms`}}/>)}</div>
-                  <span>{realisticStage||"İşleniyor… (30-90 saniye)"}</span>
+                  <span>{realisticStage||"İşleniyor… (30-120 saniye)"}</span>
                 </div>
               ):(
                 <button onClick={runRealisticTryOn} disabled={realisticLoading||bgStatus!=="done"}
@@ -937,6 +978,10 @@ export default function TryOnPage(){
                 </button>
               )}
             </div>
+          )}
+          {/* Kaş Haritası — kıyafet/makyaj modlarında selfie yüklenince */}
+          {selfieUrl&&(productKind==="clothing"||productKind==="makeup")&&(
+            <BrowMapOverlay selfieUrl={selfieUrl}/>
           )}
         </>
       )}

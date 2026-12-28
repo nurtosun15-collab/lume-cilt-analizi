@@ -95,6 +95,73 @@ export async function segmentHair(imgEl) {
 }
 
 /**
+ * Kaş haritası için yüz landmark verisi döner.
+ * Iris dahil 478 nokta (tam model) veya 468 (lite model).
+ */
+export async function computeBrowMap(imgEl) {
+  try {
+    await initMediaPipe();
+    const result = _faceLandmarker.detect(imgEl);
+    const lms = result?.faceLandmarks?.[0];
+    if (!lms || lms.length < 468) return null;
+
+    const W = imgEl.naturalWidth || imgEl.width;
+    const H = imgEl.naturalHeight || imgEl.height;
+    const hasIris = lms.length >= 478;
+
+    // Yüz dönüklük tahmini (burun-yanak oranı)
+    const noseTip  = lms[1];
+    const leftFace = lms[234];
+    const rightFace= lms[454];
+    const faceW = Math.abs(rightFace.x - leftFace.x);
+    const noseRatio = faceW > 0 ? (noseTip.x - leftFace.x) / faceW : 0.5;
+    const yawDeg = Math.abs(noseRatio - 0.5) / 0.5 * 90;
+
+    // Göz genişliği (eşik hesabı için)
+    const lInner = lms[133]; const lOuter = lms[33];
+    const rInner = lms[362]; const rOuter = lms[263];
+    const eyeW = Math.abs((lOuter.x - lInner.x) * W);
+    const threshold = eyeW * 0.08;
+
+    // Iris dış kenarı: sol göz (görüntü solu) → 471, sağ göz → 474
+    const lIrisOuter = hasIris ? lms[471] : { x: lInner.x + (lOuter.x - lInner.x) * 0.6, y: lInner.y + (lOuter.y - lInner.y) * 0.6 };
+    const rIrisOuter = hasIris ? lms[474] : { x: rInner.x + (rOuter.x - rInner.x) * 0.6, y: rInner.y + (rOuter.y - rInner.y) * 0.6 };
+
+    // Kaş noktaları: sol (görüntü solu = kişinin sağ kaşı), sağ (kişinin sol kaşı)
+    const lBrowIds = [70, 63, 105, 66, 107, 46, 53, 52, 65, 55];
+    const rBrowIds = [300, 293, 334, 296, 336, 276, 283, 282, 295, 285];
+    const lBrow = lBrowIds.map(i => lms[i]);
+    const rBrow = rBrowIds.map(i => lms[i]);
+
+    // İçten dışa sıralama: sol tarafta iç = yüksek x, dış = düşük x
+    const lBrowStart = lBrow.reduce((a, b) => a.x > b.x ? a : b);
+    const lBrowPeak  = lBrow.reduce((a, b) => a.y < b.y ? a : b);
+    const lBrowEnd   = lBrow.reduce((a, b) => a.x < b.x ? a : b);
+    // Sağ tarafta iç = düşük x, dış = yüksek x
+    const rBrowStart = rBrow.reduce((a, b) => a.x < b.x ? a : b);
+    const rBrowPeak  = rBrow.reduce((a, b) => a.y < b.y ? a : b);
+    const rBrowEnd   = rBrow.reduce((a, b) => a.x > b.x ? a : b);
+
+    return {
+      W, H, hasIris, yawDeg, eyeW, threshold,
+      left: { // görüntü solu = kişinin SAĞ kaşı
+        noseAla: lms[129],
+        startRef: lInner,  archRef: lIrisOuter, endRef: lOuter,
+        browStart: lBrowStart, browPeak: lBrowPeak, browEnd: lBrowEnd,
+      },
+      right: { // görüntü sağı = kişinin SOL kaşı
+        noseAla: lms[358],
+        startRef: rInner, archRef: rIrisOuter, endRef: rOuter,
+        browStart: rBrowStart, browPeak: rBrowPeak, browEnd: rBrowEnd,
+      },
+    };
+  } catch (err) {
+    console.warn("computeBrowMap hatası:", err);
+    return null;
+  }
+}
+
+/**
  * Selfie'den vücut kontrol noktalarını döner (piecewise affine warp için).
  * @returns {Promise<{landmarks:object|null, faceLandmarks:object|null}>}
  */
@@ -138,32 +205,31 @@ export async function getAutoPosition(imgEl, productAspect, productKind, canvasW
   }
 }
 
+function _lmVisible(lm) {
+  return lm && (lm.visibility === undefined || lm.visibility >= 0.5);
+}
+
 function _clothingPosition(poseResult, faceResult, aspect, W, H) {
   const landmarks = poseResult?.landmarks?.[0];
 
-  if (!landmarks) {
-    const facePos = _clothingFromFace(faceResult, aspect, W, H);
-    if (!facePos) {
-      return {
-        pos: null,
-        reason: "Omuz ve yüz algılanamadı — belden yukarısını gösteren, aydınlık bir fotoğraf dene",
-      };
-    }
-    return { pos: facePos, reason: null };
+  const ls = landmarks?.[11]; // sol omuz
+  const rs = landmarks?.[12]; // sağ omuz
+
+  if (!_lmVisible(ls) || !_lmVisible(rs)) {
+    // Omuzlar görünmüyor → yüzden geniş yerleştirme
+    const facePos = _clothingFromFace(faceResult, aspect, W, H, 2.6);
+    return facePos
+      ? { pos: facePos, reason: null }
+      : { pos: null, reason: "Omuz ve yüz algılanamadı — belden yukarısını gösteren, aydınlık bir fotoğraf dene" };
   }
 
-  const ls = landmarks[11]; // sol omuz
-  const rs = landmarks[12]; // sağ omuz
-  if (!ls || !rs) {
-    return { pos: null, reason: "Omuzlar görünmüyor — belden yukarısını gösteren bir fotoğraf dene" };
-  }
-
-  const lh = landmarks[23]; // sol kalça
-  const rh = landmarks[24]; // sağ kalça
+  const lh = landmarks?.[23]; // sol kalça
+  const rh = landmarks?.[24]; // sağ kalça
 
   const lx = ls.x * W, ly = ls.y * H;
   const rx = rs.x * W, ry = rs.y * H;
   const shoulderW = Math.abs(rx - lx);
+  const shoulderMidY = (ly + ry) / 2;
 
   // Omuz eğiminden kıyafet açısı; ±15° ile sınırla
   const rawAngle = Math.atan2(ry - ly, rx - lx);
@@ -171,14 +237,21 @@ function _clothingPosition(poseResult, faceResult, aspect, W, H) {
 
   const pw = Math.max(shoulderW * 1.35, W * 0.4);
 
-  let ph;
-  if (lh && rh) {
+  // Kalça görünürlük kontrolü — görünmüyorsa omuz genişliği × 1.3 ile tahmin
+  const hipsOk = _lmVisible(lh) && _lmVisible(rh) && lh.y < 1.0 && rh.y < 1.0;
+  let ph, estimatedHipMidX;
+  if (hipsOk) {
     const hipY = ((lh.y + rh.y) / 2) * H;
-    const shoulderY = ((ls.y + rs.y) / 2) * H;
-    const torsoH = hipY - shoulderY;
+    const torsoH = hipY - shoulderMidY;
     ph = torsoH > 20 ? Math.max(pw * aspect, torsoH * 1.15) : pw * aspect;
+    estimatedHipMidX = ((lh.x + rh.x) / 2) * W;
   } else {
-    ph = pw * aspect;
+    // Kalça görünmüyor: omuz genişliğinden gövde yüksekliği tahmin et
+    const torsoH = shoulderW * 1.3;
+    ph = Math.max(pw * aspect, torsoH * 1.15);
+    // Kadrajın dışına taşmasını engelle
+    ph = Math.min(ph, (H - shoulderMidY) * 1.3);
+    estimatedHipMidX = (lx + rx) / 2;
   }
 
   const shoulderCx = (lx + rx) / 2;
@@ -194,19 +267,17 @@ function _clothingPosition(poseResult, faceResult, aspect, W, H) {
     py = shoulderY - ph * 0.08;
   }
 
-  // Perspective skew from shoulder–hip lean: how much the body tilts sideways.
-  // skewX = horizontal drift per unit of vertical height (clamped to ±0.25).
+  // Yalnızca kalçalar çerçeve içindeyken skew hesapla
   let skewX = 0;
-  if (lh && rh) {
-    const hipMidX = ((lh.x + rh.x) / 2) * W;
+  if (hipsOk) {
     const torsoH = ph || 1;
-    skewX = Math.max(-0.25, Math.min(0.25, (hipMidX - shoulderCx) / torsoH));
+    skewX = Math.max(-0.25, Math.min(0.25, (estimatedHipMidX - shoulderCx) / torsoH));
   }
 
   return { pos: { x: px, y: py, w: pw, h: ph, angle, skewX }, reason: null };
 }
 
-function _clothingFromFace(faceResult, aspect, W, H) {
+function _clothingFromFace(faceResult, aspect, W, H, widthMul = 2.1) {
   const faceLandmarks = faceResult?.faceLandmarks?.[0];
   if (!faceLandmarks) return null;
 
@@ -214,7 +285,7 @@ function _clothingFromFace(faceResult, aspect, W, H) {
   const rightCheek = faceLandmarks[454];
   const faceW = Math.abs((rightCheek.x - leftCheek.x) * W);
 
-  const pw = Math.max(faceW * 2.1, W * 0.4);
+  const pw = Math.max(faceW * widthMul, W * 0.4);
   const ph = pw * aspect;
   const faceCx = ((leftCheek.x + rightCheek.x) / 2) * W;
   const px = faceCx - pw / 2;
