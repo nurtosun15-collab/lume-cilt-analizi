@@ -2,8 +2,8 @@ name: Backend Keepalive
 
 on:
   schedule:
-    # Her 10 dakikada bir çalışır (Render ücretsiz plan 15 dakika sonra uyuyor)
-    - cron: "*/10 * * * *"
+    # Her 5 dakikada bir çalışır (Render ücretsiz plan 15 dakika sonra uyuyor)
+    - cron: "*/5 * * * *"
   workflow_dispatch: # Elle de çalıştırılabilir
 
 jobs:

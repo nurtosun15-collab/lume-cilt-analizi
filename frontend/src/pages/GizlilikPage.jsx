@@ -27,10 +27,20 @@ export default function GizlilikPage() {
 
       <section>
         <h2 className="font-semibold text-slate-800 mb-2">4. Üçüncü Taraflarla Paylaşım</h2>
-        <p>
-          Fotoğraf verileri, gerçekçi prova özelliği kullanıldığında Hugging Face altyapısında çalışan IDM-VTON
-          modeline iletilir. Bu hizmet Hugging Face gizlilik politikasına tabidir.
-        </p>
+        <ul className="list-disc list-inside space-y-1 text-sm">
+          <li>
+            <strong>Cilt tonu analizi:</strong> Fotoğraf verileri, Groq API üzerindeki açık kaynak yapay zeka
+            modelleriyle (Llama) işlenmektedir. Bu hizmet Groq gizlilik politikasına tabidir.
+          </li>
+          <li>
+            <strong>Gerçekçi Prova (IDM-VTON):</strong> Fotoğraf verileri, Hugging Face altyapısında çalışan
+            IDM-VTON modeline iletilir. Bu hizmet Hugging Face gizlilik politikasına tabidir.
+          </li>
+          <li>
+            <strong>Hızlı prova ve kaş haritası:</strong> Tamamen tarayıcınızda çalışır; veriler sunucuya
+            gönderilmez (MediaPipe).
+          </li>
+        </ul>
       </section>
 
       <section>

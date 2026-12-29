@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Component } from "react";
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 import UploadForm from "./components/UploadForm.jsx";
 import ResultView from "./components/ResultView.jsx";
@@ -69,8 +69,8 @@ function ConsentBanner({ onAccept }) {
       <h2 className="mb-3 text-base font-semibold text-slate-800">Fotoğraf İzni</h2>
       <p className="text-sm text-slate-600 leading-relaxed mb-4">
         Yüklediğiniz fotoğraf yalnızca cilt tonu analizi amacıyla işlenecektir. Fotoğraf sunucularımızda
-        kalıcı olarak saklanmaz; analiz tamamlandıktan sonra geçici kopya silinir. Analiz, Anthropic Claude
-        Vision servisi aracılığıyla gerçekleştirilmektedir.
+        kalıcı olarak saklanmaz; analiz tamamlandıktan sonra geçici kopya silinir. Analiz, Groq API
+        üzerindeki açık kaynak yapay zeka modelleriyle (Llama) gerçekleştirilmektedir.
       </p>
       <label className="flex items-start gap-3 cursor-pointer mb-5">
         <input
@@ -100,6 +100,7 @@ function AnalysisPage() {
   const [result,     setResult]     = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [errorMsg,   setErrorMsg]   = useState(null);
+  const [warmingMsg, setWarmingMsg] = useState(null);
   const [backendReady, setBackendReady] = useState(false);
   const [warming,    setWarming]    = useState(false);
   const [consented,  setConsented]  = useState(() => {
@@ -110,9 +111,10 @@ function AnalysisPage() {
     (window.__backendReady || Promise.resolve(true)).then(() => setBackendReady(true));
   }, []);
 
-  async function handleAnalyze({ imageBase64, mediaType, previewUrl, reportBase64, reportMediaType, form }) {
-    setPreviewUrl(previewUrl);
+  async function handleAnalyze({ imageBase64, mediaType, previewUrl: pUrl, reportBase64, reportMediaType, form }) {
+    setPreviewUrl(pUrl);
     setErrorMsg(null);
+    setWarmingMsg(null);
     if (!backendReady) {
       setWarming(true);
       await (window.__backendReady || Promise.resolve(true));
@@ -120,21 +122,36 @@ function AnalysisPage() {
       setBackendReady(true);
     }
     setStatus("loading");
-    try {
-      const data = await analyzeImage({ imageBase64, mediaType, form, reportBase64, reportMediaType });
-      setResult(data);
-      setStatus("result");
-      try { localStorage.setItem("skin_analysis", JSON.stringify(data)); } catch (_) {}
-    } catch (err) {
-      const msg = err.message || "";
-      if (/429|rate.?limit|too.?many|yoğunluk|groq|openai|api.?key|çağrısı başarısız/i.test(msg)) {
-        setErrorMsg("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.");
-      } else if (/json|parse|base64|geçersiz yanıt|sunucudan geçersiz/i.test(msg)) {
-        setErrorMsg("Analiz şu an tamamlanamadı. Lütfen birkaç saniye sonra tekrar dene.");
-      } else {
-        setErrorMsg(msg || "Analiz şu an tamamlanamadı. Lütfen birkaç saniye sonra tekrar dene.");
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const data = await analyzeImage({ imageBase64, mediaType, form, reportBase64, reportMediaType });
+        setResult(data);
+        setStatus("result");
+        setWarmingMsg(null);
+        try { localStorage.setItem("skin_analysis", JSON.stringify(data)); } catch (_) {}
+        return;
+      } catch (err) {
+        const msg = err.message || "";
+        const isConnErr = /uzun sürdü|bağlanılamadı|timeout/i.test(msg);
+        if (isConnErr && attempt < 2) {
+          setWarmingMsg("Sunucu hazırlanıyor, birkaç saniye sürebilir…");
+          await new Promise(r => setTimeout(r, 8000));
+          setWarmingMsg(null);
+          continue;
+        }
+        if (/günlük|limit.*doldu|limit.*ulaş|quota/i.test(msg)) {
+          setErrorMsg("Bugünkü ücretsiz analiz hakkı doldu, yarın tekrar dene.");
+        } else if (/429|rate.?limit|too.?many|yoğunluk|groq|openai|api.?key|çağrısı başarısız/i.test(msg)) {
+          setErrorMsg("Şu an yoğunluk var, lütfen 1 dakika sonra tekrar dene.");
+        } else if (/json|parse|base64|geçersiz yanıt|sunucudan geçersiz/i.test(msg)) {
+          setErrorMsg("Analiz şu an tamamlanamadı. Lütfen birkaç saniye sonra tekrar dene.");
+        } else {
+          setErrorMsg(msg || "Analiz şu an tamamlanamadı. Lütfen birkaç saniye sonra tekrar dene.");
+        }
+        setStatus("error");
+        setWarmingMsg(null);
+        return;
       }
-      setStatus("error");
     }
   }
 
@@ -166,7 +183,16 @@ function AnalysisPage() {
           <UploadForm onSubmit={handleAnalyze} warming={warming} />
         </div>
       )}
-      {status === "loading" && <Loader />}
+      {status === "loading" && (
+        <>
+          <Loader />
+          {warmingMsg && (
+            <div className="mx-auto mt-4 max-w-md rounded-xl bg-amber-50 border border-amber-100 px-4 py-3 text-sm text-amber-700 text-center animate-fade-up">
+              {warmingMsg}
+            </div>
+          )}
+        </>
+      )}
       {status === "result" && (
         <>
           <ResultView result={result} previewUrl={previewUrl} onReset={handleReset} />
@@ -191,6 +217,34 @@ function AnalysisPage() {
   );
 }
 
+class TryOnErrorBoundary extends Component {
+  constructor(props) { super(props); this.state = { hasError: false }; }
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch(error, info) { console.error("Prova yüklenemedi:", error, info?.componentStack?.split("\n")[1]?.trim()); }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="mx-auto max-w-md bg-white border border-slate-200 rounded-2xl p-8 text-center shadow-sm animate-scale-in">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50">
+            <AlertTriangle className="h-6 w-6 text-amber-500" strokeWidth={1.5} />
+          </div>
+          <h2 className="mb-2 text-lg font-semibold text-slate-800">Prova bu cihazda yüklenemedi</h2>
+          <p className="mb-6 text-sm text-slate-500">
+            Tarayıcı WebGL veya MediaPipe model yüklemesini desteklemeyebilir. Farklı bir tarayıcıyla dene.
+          </p>
+          <button
+            onClick={() => { this.setState({ hasError: false }); window.location.reload(); }}
+            className="btn-primary w-full"
+          >
+            Yenile
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const { pathname } = useLocation();
   return (
@@ -201,7 +255,7 @@ export default function App() {
           <Routes>
             <Route path="/"                     element={<AnalysisPage />} />
             <Route path="/urunler"              element={<ProductsPage />} />
-            <Route path="/prova"                element={<TryOnPage />} />
+            <Route path="/prova"                element={<TryOnErrorBoundary><TryOnPage /></TryOnErrorBoundary>} />
             <Route path="/kayitlilarim"         element={<KayitlilarimPage />} />
             <Route path="/gizlilik"             element={<GizlilikPage />} />
             <Route path="/kvkk"                 element={<GizlilikPage />} />

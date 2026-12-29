@@ -57,12 +57,16 @@ limiter = Limiter(
     default_limits=[],
     storage_uri=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
 )
-DAILY_LIMIT = os.getenv("DAILY_ANALYSIS_LIMIT", "30 per day")
+DAILY_LIMIT          = os.getenv("DAILY_ANALYSIS_LIMIT",          "30 per day")
+DAILY_TRYON          = os.getenv("DAILY_TRYON_LIMIT",             "50 per day")
+DAILY_REALISTIC_VTON = os.getenv("DAILY_REALISTIC_TRYON_LIMIT",   "5 per day")
+DAILY_SEGMENT        = os.getenv("DAILY_SEGMENT_LIMIT",           "60 per day")
+DAILY_CHAT           = os.getenv("DAILY_CHAT_LIMIT",              "60 per day")
 
 
 @app.errorhandler(429)
 def ratelimit_handler(e):
-    return jsonify({"error": "Günlük analiz limitinize ulaştınız. Lütfen yarın tekrar deneyin."}), 429
+    return jsonify({"error": "Günlük kullanım limitine ulaşıldı. Lütfen yarın tekrar deneyin.", "error_type": "quota"}), 429
 
 
 def _decode_image(b64_raw: str, field_name: str = "Görsel"):
@@ -359,6 +363,7 @@ def analyze():
 
 
 @app.post("/api/chat")
+@limiter.limit(DAILY_CHAT)
 def chat():
     """
     conversation_history: [{"role": "user"|"assistant", "content": "..."}]
@@ -412,6 +417,7 @@ def compare():
 
 
 @app.post("/api/tryon")
+@limiter.limit(DAILY_TRYON)
 def tryon():
     """
     Zorunlu: product_image_base64, product_media_type
@@ -582,6 +588,7 @@ def _make_clothes_mask_png(image_b64: str, segments: list) -> str | None:
 
 
 @app.post("/api/segment-clothes")
+@limiter.limit(DAILY_SEGMENT)
 def segment_clothes():
     """
     Kıyafet segmentasyonu — segformer_b2_clothes sınıf etiketleri.
@@ -665,6 +672,7 @@ def _call_vton_space(person_path: str, garment_path: str, hf_token: str | None, 
 
 
 @app.post("/api/realistic-tryon")
+@limiter.limit(DAILY_REALISTIC_VTON)
 def realistic_tryon_start():
     """
     IDM-VTON işini kuyruğa alır; hemen { job_id, status } döner.

@@ -131,15 +131,16 @@ export default function KayitlilarimPage() {
                     <span className="text-[11px] text-slate-500">{product.renk_adi}</span>
                   </div>
                 )}
-                <div className="mt-2 flex gap-1">
-                  <a
-                    href={`https://www.trendyol.com/sr?q=${encodeURIComponent(`${product.marka} ${product.isim}`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 rounded-lg bg-slate-50 py-1 text-center text-[10px] font-semibold text-slate-600 ring-1 ring-slate-100 hover:bg-blush-50 hover:text-blush-600 transition"
-                  >
-                    Trendyol
-                  </a>
+                <div className="mt-2 flex gap-1 flex-wrap">
+                  {[
+                    { label: "Trendyol", href: `https://www.trendyol.com/sr?q=${encodeURIComponent(`${product.marka} ${product.isim}`)}` },
+                    { label: "Gratis", href: `https://www.gratis.com/search?q=${encodeURIComponent(`${product.marka} ${product.isim}`)}` },
+                    { label: "Watsons", href: `https://www.watsons.com.tr/arama?q=${encodeURIComponent(`${product.marka} ${product.isim}`)}` },
+                  ].map(({ label, href }) => (
+                    <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+                      className="flex-1 rounded-lg bg-slate-50 py-1 text-center text-[10px] font-semibold text-slate-600 ring-1 ring-slate-100 hover:bg-blush-50 hover:text-blush-600 transition min-w-[52px]"
+                    >{label}</a>
+                  ))}
                   <button
                     onClick={() => {
                       const dataUrl = (() => {

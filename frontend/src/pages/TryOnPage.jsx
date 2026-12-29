@@ -647,20 +647,58 @@ function UploadZone({label,hint,onFile,preview}){
         </button>
         {preview&&<button onClick={()=>onFile(null,null)} className="text-xs text-slate-400 hover:text-blush-500 transition">Kaldır</button>}
       </div>
+      {!preview&&hint&&hint.includes("Selfie")&&(
+        <p className="mt-1 text-[11px] text-slate-400 leading-relaxed">
+          İyi bir selfie için: bol ışıklı ortam, kameraya dik bakış, omuzdan yukarısı görünür olsun.
+        </p>
+      )}
     </div>
   );
 }
 
-/* ─── Ürün upload ────────────────────────────────────────────────────────── */
-const _ERR_LINK_MSG="Bu linkten görsel alınamadı. Trendyol'da ürün görseline sağ tıklayıp 'Resim Adresini Kopyala' de ve buraya yapıştır, ya da görseli bu kutuya sürükle.";
+/* ─── Örnek kıyafetler (SVG tabanlı) ───────────────────────────────────── */
+const SAMPLE_CLOTHES=[
+  {id:"bluz",label:"Bluz",hex:"#E8C8D0",svg:'<svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M30 20 Q60 10 90 20 L105 55 Q90 50 90 55 L90 130 Q75 135 60 135 Q45 135 30 130 L30 55 Q30 50 15 55 Z" fill="{hex}"/><path d="M30 20 Q40 5 60 2 Q80 5 90 20" fill="{hex}" stroke="{hex}" stroke-width="1"/></svg>'},
+  {id:"tshirt",label:"T-Shirt",hex:"#B0C8D8",svg:'<svg viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M35 15 Q60 8 85 15 L105 50 L90 55 L90 125 L30 125 L30 55 L15 50 Z" fill="{hex}"/></svg>'},
+  {id:"elbise",label:"Elbise",hex:"#D8B0C8",svg:'<svg viewBox="0 0 120 180" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M40 15 Q60 8 80 15 L95 45 Q80 42 80 50 L90 175 Q70 180 60 180 Q50 180 30 175 L40 50 Q40 42 25 45 Z" fill="{hex}"/></svg>'},
+  {id:"ceket",label:"Ceket",hex:"#8090A8",svg:'<svg viewBox="0 0 120 150" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M28 18 Q50 8 60 10 Q70 8 92 18 L108 55 Q92 50 92 56 L92 140 L28 140 L28 56 Q28 50 12 55 Z" fill="{hex}"/><path d="M60 10 L60 140" stroke="white" stroke-width="2" stroke-dasharray="4 2"/><path d="M60 10 L45 30 Q50 60 55 70" stroke="white" stroke-width="1.5" fill="none"/><path d="M60 10 L75 30 Q70 60 65 70" stroke="white" stroke-width="1.5" fill="none"/></svg>'},
+  {id:"kazak",label:"Kazak",hex:"#A0785A",svg:'<svg viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M30 25 Q45 10 60 10 Q75 10 90 25 L106 55 Q90 50 90 56 L90 132 Q75 136 60 136 Q45 136 30 132 L30 56 Q30 50 14 55 Z" fill="{hex}"/><path d="M44 10 Q52 18 60 10 Q68 18 76 10" fill="none" stroke="{hex}" stroke-width="6" stroke-linecap="round"/></svg>'},
+  {id:"sort",label:"Şort",hex:"#607890",svg:'<svg viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 10 L40 10 L60 60 L80 10 L102 10 L102 105 L64 105 L60 75 L56 105 L18 105 Z" fill="{hex}"/></svg>'},
+];
 
-function ProductInputZone({onLoad,preview}){
+function _sampleClothCanvas(sample) {
+  const cv = document.createElement("canvas");
+  cv.width = 400; cv.height = 500;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, 400, 500);
+  const svgStr = sample.svg.replace(/\{hex\}/g, sample.hex);
+  const img = new Image();
+  img.width = 400; img.height = 500;
+  const blob = new Blob([svgStr], {type:"image/svg+xml"});
+  const url = URL.createObjectURL(blob);
+  return new Promise((resolve) => {
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, 400, 500);
+      URL.revokeObjectURL(url);
+      resolve(cv.toDataURL("image/png"));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+
+/* ─── Ürün upload ────────────────────────────────────────────────────────── */
+const _ERR_LINK_MSG="Bu linkten görsel yüklenemedi. Görseli doğrudan bu kutuya sürükleyebilir veya 'Fotoğraf' sekmesinden yükleyebilirsiniz.";
+
+function ProductInputZone({onLoad,preview,productKind}){
   const inputRef=useRef();
   const[dragging,setDragging]=useState(false);
   const[mode,setMode]=useState("file");
   const[urlVal,setUrlVal]=useState("");
   const[urlLoading,setUrlLoading]=useState(false);
   const[urlErr,setUrlErr]=useState(null);
+  const[sampleLoading,setSampleLoading]=useState(null);
 
   function handleFile(file){if(!file)return;const r=new FileReader();r.onload=e=>onLoad(e.target.result,file.type);r.readAsDataURL(file);}
 
@@ -704,11 +742,12 @@ function ProductInputZone({onLoad,preview}){
 
   return(
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <label className="text-sm font-semibold text-slate-700">Ürün Fotoğrafı <span className="text-blush-500">*</span></label>
         <div className="flex gap-0.5 rounded-full bg-slate-100 p-0.5 text-xs">
           <button onClick={()=>setMode("file")} className={`rounded-full px-2.5 py-1 transition ${mode==="file"?"bg-white font-semibold text-blush-600 shadow-sm":"text-slate-500"}`}>Fotoğraf</button>
           <button onClick={()=>setMode("url")} className={`rounded-full px-2.5 py-1 transition ${mode==="url"?"bg-white font-semibold text-blush-600 shadow-sm":"text-slate-500"}`}>Link</button>
+          {productKind==="clothing"&&<button onClick={()=>setMode("sample")} className={`rounded-full px-2.5 py-1 transition ${mode==="sample"?"bg-white font-semibold text-blush-600 shadow-sm":"text-slate-500"}`}>Örnek</button>}
         </div>
       </div>
       {mode==="url"?(
@@ -719,6 +758,20 @@ function ProductInputZone({onLoad,preview}){
           </div>
           {urlErr&&<p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg">{urlErr}</p>}
           {preview&&(<div className="relative overflow-hidden rounded-xl"><img src={preview} alt="Ürün önizleme" className="max-h-36 w-full object-contain rounded-xl bg-slate-50"/><button onClick={()=>{onLoad(null,null);setUrlVal("");}} className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs text-slate-500 shadow hover:text-blush-500">x</button></div>)}
+        </div>
+      ):mode==="sample"?(
+        <div className="grid grid-cols-3 gap-2">
+          {SAMPLE_CLOTHES.map(s=>(
+            <button key={s.id} onClick={async()=>{
+              setSampleLoading(s.id);
+              const url=await _sampleClothCanvas(s);
+              setSampleLoading(null);
+              if(url)onLoad(url,"image/png");
+            }} className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 transition ${sampleLoading===s.id?"border-blush-300 bg-blush-50":"border-slate-200 bg-white hover:border-blush-300"}`}>
+              <div className="h-14 w-10 flex items-center justify-center" dangerouslySetInnerHTML={{__html:s.svg.replace(/\{hex\}/g,s.hex)}}/>
+              <span className="text-[10px] font-medium text-slate-600">{s.label}</span>
+            </button>
+          ))}
         </div>
       ):(
         <>
@@ -734,6 +787,74 @@ function ProductInputZone({onLoad,preview}){
       )}
     </div>
   );
+}
+
+/* ─── Önce/Sonra slider ─────────────────────────────────────────────────── */
+function BeforeAfterSlider({before, after}){
+  const [pos, setPos] = useState(50);
+  const ref = useRef();
+  const dragging = useRef(false);
+
+  function clamp(e){
+    const r = ref.current.getBoundingClientRect();
+    const x = (e.touches?.[0]?.clientX) ?? (e.clientX ?? 0);
+    return Math.max(0, Math.min(100, ((x - r.left) / r.width) * 100));
+  }
+
+  return (
+    <div ref={ref} className="relative overflow-hidden rounded-xl ring-1 ring-slate-200"
+      style={{touchAction:"none",cursor:"ew-resize",userSelect:"none"}}
+      onPointerDown={e=>{dragging.current=true;ref.current.setPointerCapture(e.pointerId);setPos(clamp(e));}}
+      onPointerMove={e=>{if(dragging.current)setPos(clamp(e));}}
+      onPointerUp={()=>{dragging.current=false;}}
+      onPointerCancel={()=>{dragging.current=false;}}
+    >
+      <img src={after} alt="Sonra" className="w-full block" draggable={false}/>
+      <div className="absolute inset-0 overflow-hidden" style={{width:`${pos}%`}}>
+        <img src={before} alt="Önce" draggable={false}
+          className="absolute inset-0 w-full h-full object-cover object-top"/>
+      </div>
+      <div className="absolute top-0 bottom-0 w-px bg-white/90 shadow-sm" style={{left:`${pos}%`,transform:"translateX(-50%)"}}/>
+      <div className="absolute top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/95 shadow-md flex items-center justify-center ring-1 ring-slate-100"
+        style={{left:`${pos}%`}}>
+        <span className="text-[8px] font-bold text-slate-500 tracking-tighter">◀▶</span>
+      </div>
+      <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-white">Önce</span>
+      <span className="pointer-events-none absolute top-2 right-2 rounded-full bg-blush-600 px-2 py-0.5 text-[10px] font-semibold text-white">Sonra</span>
+    </div>
+  );
+}
+
+async function _downloadWithWatermark(dataUrl, filename){
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement("canvas");
+      cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      const ctx = cv.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const fontSize = Math.max(14, Math.round(cv.width / 32));
+      ctx.font = `600 ${fontSize}px serif`;
+      const text = "TenLab";
+      const tw = ctx.measureText(text).width;
+      const pad = fontSize * 0.75;
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.fillText(text, cv.width - tw - pad + 1, cv.height - pad + 1);
+      ctx.fillStyle = "rgba(255,255,255,0.80)";
+      ctx.fillText(text, cv.width - tw - pad, cv.height - pad);
+      const a = document.createElement("a");
+      a.href = cv.toDataURL("image/jpeg", 0.92);
+      a.download = filename;
+      a.click();
+      resolve();
+    };
+    img.onerror = () => {
+      const a = document.createElement("a");
+      a.href = dataUrl; a.download = filename; a.click();
+      resolve();
+    };
+    img.src = dataUrl;
+  });
 }
 
 /* ─── Ana sayfa ─────────────────────────────────────────────────────────── */
@@ -778,7 +899,7 @@ export default function TryOnPage(){
     }catch(_){}
   },[]);
 
-  useEffect(()=>{autoTriggeredRef.current=false;setRealisticResult(null);setRealisticFallback(false);},[productDataUrl,selfieUrl]);
+  useEffect(()=>{autoTriggeredRef.current=false;setRealisticResult(null);setRealisticErrorType(null);},[productDataUrl,selfieUrl]);
 
   useEffect(()=>{
     if(!productDataUrl){setProductPng(null);setBgStatus("idle");return;}
@@ -911,7 +1032,7 @@ export default function TryOnPage(){
       {/* Upload alanı */}
       {!isHairMode?(
         <div className="grid gap-5 sm:grid-cols-2 animate-fade-up delay-75">
-          <ProductInputZone preview={productDataUrl} onLoad={(url,type)=>{setProductDataUrl(url);setProductType(type);}}/>
+          <ProductInputZone preview={productDataUrl} onLoad={(url,type)=>{setProductDataUrl(url);setProductType(type);}} productKind={productKind}/>
           <div>
             <UploadZone label="Senin Fotoğrafın (opsiyonel)" hint="Selfie ekle, üzerine giydirip dene" preview={selfieUrl} onFile={url=>setSelfieUrl(url)}/>
             {selfieUrl&&productKind==="clothing"&&(
@@ -938,13 +1059,31 @@ export default function TryOnPage(){
           {/* Gerçekçi prova sonucu */}
           {realisticResult&&(
             <div className="mt-6 space-y-3 animate-fade-up">
-              <div className="relative overflow-hidden rounded-xl ring-1 ring-slate-200 bg-slate-50">
-                <img src={realisticResult} alt="Gerçekçi prova sonucu" className="w-full block"/>
-                <span className="absolute top-2 left-2 rounded-full bg-blush-600 text-white text-[10px] font-semibold px-2 py-0.5">IDM-VTON</span>
-              </div>
+              {selfieUrl?(
+                <BeforeAfterSlider before={selfieUrl} after={realisticResult}/>
+              ):(
+                <div className="relative overflow-hidden rounded-xl ring-1 ring-slate-200 bg-slate-50">
+                  <img src={realisticResult} alt="Gerçekçi prova sonucu" className="w-full block"/>
+                  <span className="absolute top-2 right-2 rounded-full bg-blush-600 text-white text-[10px] font-semibold px-2 py-0.5">IDM-VTON</span>
+                </div>
+              )}
               <div className="flex gap-2 flex-wrap">
                 <button onClick={()=>{setRealisticResult(null);}} className="btn-secondary text-xs px-3 py-1.5">Hızlı Önizlemeye Dön</button>
-                <button onClick={()=>{const a=document.createElement("a");a.download="tenlab-gercekci-prova.jpg";a.href=realisticResult;a.click();}} className="btn-primary text-xs px-4 py-1.5 ml-auto">İndir</button>
+                <button onClick={()=>_downloadWithWatermark(realisticResult,"tenlab-prova.jpg")} className="btn-primary text-xs px-4 py-1.5 ml-auto">İndir</button>
+                {typeof navigator!=="undefined"&&typeof navigator.share==="function"&&(
+                  <button onClick={async()=>{
+                    try{
+                      const res=await fetch(realisticResult);
+                      const blob=await res.blob();
+                      const file=new File([blob],"tenlab-prova.jpg",{type:"image/jpeg"});
+                      if(navigator.canShare?.({files:[file]})){
+                        await navigator.share({files:[file],title:"TenLab Prova",text:"TenLab ile gerçekçi prova yaptım!"});
+                      }else{
+                        await navigator.share({title:"TenLab Prova",text:"TenLab ile gerçekçi prova yaptım! tenlab.vercel.app"});
+                      }
+                    }catch(_){}
+                  }} className="btn-secondary text-xs px-4 py-1.5">Paylaş</button>
+                )}
               </div>
             </div>
           )}

@@ -29,8 +29,8 @@ export async function warmupBackend() {
 async function _post(path, body) {
   let response;
   try {
-    // /api/analyze için 85 sn timeout — Render free tier 90 sn'de keser
-    const timeoutMs = path.includes("analyze") ? 85000 : 30000;
+    // /api/analyze için 90 sn timeout — Render free tier 90 sn'de keser
+    const timeoutMs = path.includes("analyze") ? 90000 : 30000;
     response = await fetch(`${API_URL}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
