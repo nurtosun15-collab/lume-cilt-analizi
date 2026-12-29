@@ -1,14 +1,26 @@
-name: Keep Backend Alive
+name: Backend Keepalive
 
 on:
   schedule:
-    - cron: "*/5 * * * *"  # her 5 dakikada bir
+    # Her 10 dakikada bir — Render ücretsiz plan 15 dk hareketsizlikte uyuyor
+    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping backend
+      - name: Ping backend health endpoint
         run: |
-          curl -sf https://lume-cilt-analizi.onrender.com/api/health || echo "Backend uyandırılıyor..."
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            --max-time 90 --retry 5 --retry-delay 15 --retry-all-errors \
+            https://lume-cilt-analizi.onrender.com/api/health) || {
+            echo "Backend unreachable after 5 retries"
+            exit 1
+          }
+          echo "Backend status: $STATUS"
+          if [ "$STATUS" = "200" ]; then
+            echo "Backend is alive!"
+          else
+            echo "Backend responded with $STATUS (may be starting up — not a failure)"
+          fi
