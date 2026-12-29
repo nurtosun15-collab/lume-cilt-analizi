@@ -101,6 +101,24 @@ function TahminBadge() {
   );
 }
 
+function BuyLinks({ query }) {
+  if (!query) return null;
+  const q = encodeURIComponent(query);
+  return (
+    <div className="mt-1.5 flex gap-1 flex-wrap">
+      {[
+        { label: "Trendyol", href: `https://www.trendyol.com/sr?q=${q}` },
+        { label: "Gratis",   href: `https://www.gratis.com/search?q=${q}` },
+        { label: "Watsons",  href: `https://www.watsons.com.tr/arama?q=${q}` },
+      ].map(({ label, href }) => (
+        <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+          className="rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-100 hover:bg-blush-50 hover:text-blush-600 transition"
+        >{label}</a>
+      ))}
+    </div>
+  );
+}
+
 function ColorSwatch({ hex, isim, size = "h-8 w-8" }) {
   if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return null;
   const displayName = validateColorName(isim, hex) || hexToTurkishName(hex);
@@ -377,6 +395,7 @@ export default function ResultView({ result, previewUrl, onReset }) {
               </div>
               <p className="font-semibold text-slate-800">{item.oneri}</p>
               {item.gerekce && <p className="mt-1.5 text-sm text-slate-500">{item.gerekce}</p>}
+              <BuyLinks query={[item.kategori, item.oneri].filter(Boolean).join(" ")} />
             </div>
           ))}
         </div>
@@ -464,6 +483,7 @@ export default function ResultView({ result, previewUrl, onReset }) {
                 <li key={i}>
                   <p className="font-medium text-slate-800">{item.urun}</p>
                   {item.gerekce && <p className="text-sm text-slate-500">{item.gerekce}</p>}
+                  <BuyLinks query={item.urun} />
                 </li>
               ))}
               {kullanmali.length === 0 && <li className="text-sm text-slate-400">Öneri bulunamadı.</li>}

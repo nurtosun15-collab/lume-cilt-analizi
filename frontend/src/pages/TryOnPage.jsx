@@ -629,7 +629,7 @@ function CameraCapture({onCapture,onCancel}){
 }
 
 /* ─── Selfie upload ──────────────────────────────────────────────────────── */
-function UploadZone({label,hint,onFile,preview}){
+function UploadZone({label,hint,onFile,preview,tip}){
   const inputRef=useRef();const[dragging,setDragging]=useState(false);const[camOpen,setCamOpen]=useState(false);
   function handleFile(file){if(!file)return;const r=new FileReader();r.onload=e=>onFile(e.target.result,file.type);r.readAsDataURL(file);}
   if(camOpen)return(<div className="flex flex-col gap-2"><label className="text-sm font-semibold text-slate-700">{label}</label><div className="rounded-xl border-2 border-blush-200 bg-slate-50"><CameraCapture onCapture={(url,type)=>{onFile(url,type);setCamOpen(false);}} onCancel={()=>setCamOpen(false)}/></div></div>);
@@ -647,11 +647,13 @@ function UploadZone({label,hint,onFile,preview}){
         </button>
         {preview&&<button onClick={()=>onFile(null,null)} className="text-xs text-slate-400 hover:text-blush-500 transition">Kaldır</button>}
       </div>
-      {!preview&&hint&&hint.includes("Selfie")&&(
+      {!preview&&(tip?(
+        <p className="mt-1 text-[11px] text-slate-400 leading-relaxed">{tip}</p>
+      ):(hint&&hint.includes("Selfie")&&(
         <p className="mt-1 text-[11px] text-slate-400 leading-relaxed">
           İyi bir selfie için: bol ışıklı ortam, kameraya dik bakış, omuzdan yukarısı görünür olsun.
         </p>
-      )}
+      )))}
     </div>
   );
 }
@@ -1034,7 +1036,8 @@ export default function TryOnPage(){
         <div className="grid gap-5 sm:grid-cols-2 animate-fade-up delay-75">
           <ProductInputZone preview={productDataUrl} onLoad={(url,type)=>{setProductDataUrl(url);setProductType(type);}} productKind={productKind}/>
           <div>
-            <UploadZone label="Senin Fotoğrafın (opsiyonel)" hint="Selfie ekle, üzerine giydirip dene" preview={selfieUrl} onFile={url=>setSelfieUrl(url)}/>
+            <UploadZone label="Senin Fotoğrafın (opsiyonel)" hint="Selfie ekle, üzerine giydirip dene" preview={selfieUrl} onFile={url=>setSelfieUrl(url)}
+              tip={productKind==="clothing"?"İyi bir sonuç için: bol ışık, kameraya düz bakış, omuzlardan bele kadar görünen bir fotoğraf.":null}/>
             {selfieUrl&&productKind==="clothing"&&(
               <p className="mt-1.5 text-[11px] text-slate-400 leading-relaxed">En iyi sonuç için omuzlarından beline kadar görünen, önden bir fotoğraf kullan.</p>
             )}
